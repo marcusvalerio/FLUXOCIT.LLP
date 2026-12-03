@@ -17,6 +17,7 @@ function getEnv(req: Request): Env {
     EMAIL_FROM_NAME: process.env.EMAIL_FROM_NAME || 'ARGUS.LLP',
     EMAIL_FROM_ADDRESS: process.env.EMAIL_FROM_ADDRESS || 'no-reply@argus.example',
     RESEND_API_KEY: process.env.RESEND_API_KEY,
+    ALLOW_PUBLIC_SIGNUP: process.env.ALLOW_PUBLIC_SIGNUP,
   }
   return env
 }

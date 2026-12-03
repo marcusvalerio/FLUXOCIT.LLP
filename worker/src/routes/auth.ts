@@ -17,11 +17,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const authRoutes = new Hono<{ Bindings: Env }>()
 
-function toPublicUser(user: { id: string; email: string; mustChangePassword: boolean }) {
-  return { id: user.id, email: user.email, mustChangePassword: user.mustChangePassword }
+function toPublicUser(user: { id: string; email: string; mustChangePassword: boolean; isAdmin?: boolean }) {
+  return { id: user.id, email: user.email, mustChangePassword: user.mustChangePassword, isAdmin: user.isAdmin ?? false }
 }
 
 authRoutes.post('/signup', async (c) => {
+  if (c.env.ALLOW_PUBLIC_SIGNUP !== 'true') {
+    return c.json({ error: 'O cadastro é feito por um administrador. Peça seu acesso a ele.' }, 403)
+  }
   const body = await readJsonBody<{ email?: string }>(c)
   const email = body.email?.trim().toLowerCase() ?? ''
   if (!EMAIL_RE.test(email)) {
@@ -69,7 +72,7 @@ authRoutes.post('/login', async (c) => {
 
   await issueSession(c, user.id)
   return c.json({
-    user: toPublicUser({ id: user.id, email: user.email, mustChangePassword: user.must_change_password === 1 }),
+    user: toPublicUser({ id: user.id, email: user.email, mustChangePassword: user.must_change_password === 1, isAdmin: user.is_admin === 1 }),
   })
 })
 
@@ -107,7 +110,7 @@ authRoutes.post('/change-password', async (c) => {
   await deleteAllSessionsForUser(c.env, user.id)
   await issueSession(c, user.id)
 
-  return c.json({ user: toPublicUser({ id: user.id, email: user.email, mustChangePassword: false }) })
+  return c.json({ user: toPublicUser({ id: user.id, email: user.email, mustChangePassword: false, isAdmin: user.is_admin === 1 }) })
 })
 
 authRoutes.post('/forgot-password', async (c) => {

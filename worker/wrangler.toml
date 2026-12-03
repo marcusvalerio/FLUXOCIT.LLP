@@ -18,6 +18,8 @@ FRONTEND_ORIGIN = "https://fluxocid.vercel.app"
 # Nome exibido como remetente nos e-mails transacionais.
 EMAIL_FROM_NAME = "ARGUS.LLP"
 EMAIL_FROM_ADDRESS = "no-reply@argus.example"
+# Cadastro aberto ligado só no Cloudflare/dev local; na Vercel fica desligado e um admin cria as contas.
+ALLOW_PUBLIC_SIGNUP = "true"
 
 # Secrets (nunca commitados — configurados via `wrangler secret put <NOME>`):
 #   RESEND_API_KEY   — chave da API de e-mail transacional (ver docs/DEPLOYMENT.md).

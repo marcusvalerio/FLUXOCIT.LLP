@@ -110,9 +110,9 @@ describe('App — modo conta', () => {
     expect(screen.queryByText('editor-aberto')).not.toBeInTheDocument()
   })
 
-  it('mantém as telas de cadastro e recuperação de senha acessíveis', async () => {
+  it('sem cadastro aberto (/signup leva ao login) e com recuperação de senha acessível', async () => {
     const { unmount } = renderAt('/signup')
-    expect(await screen.findByRole('heading', { name: /criar conta/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /entrar/i })).toBeInTheDocument()
     unmount()
 
     renderAt('/forgot-password')

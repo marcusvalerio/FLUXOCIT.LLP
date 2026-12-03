@@ -54,7 +54,7 @@ export function ChangePasswordPage() {
       {(localError || error) && <ErrorBanner message={localError ?? error ?? ''} />}
       <form onSubmit={handleSubmit} className="space-y-4">
         <TextField
-          label={user?.mustChangePassword ? 'Senha temporária (recebida por e-mail)' : 'Senha atual'}
+          label={user?.mustChangePassword ? 'Senha provisória' : 'Senha atual'}
           type="password"
           autoComplete="current-password"
           required
