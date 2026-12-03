@@ -16,7 +16,16 @@ app.use(
   }),
 )
 
-app.get('/api/health', (c) => c.json({ ok: true }))
+// Saúde da API e do banco: `db` diz se uma consulta trivial respondeu (sem expor detalhes do erro).
+app.get('/api/health', async (c) => {
+  let db = false
+  try {
+    db = (await c.env.DB.prepare('SELECT 1 AS ok').first<{ ok: number }>())?.ok == 1
+  } catch (err) {
+    console.error('health: banco indisponível', err)
+  }
+  return c.json({ ok: true, db }, db ? 200 : 503)
+})
 app.route('/api/auth', authRoutes)
 app.route('/api/projects', projectRoutes)
 app.route('/api/admin', adminRoutes)
