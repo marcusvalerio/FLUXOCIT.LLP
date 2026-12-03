@@ -9,12 +9,12 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "argus-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "dd2ce6ff-3ad9-4610-8de3-fbda9214d17a"
 migrations_dir = "migrations"
 
 [vars]
 # Origem do frontend liberada para CORS + cookies de sessão em dev local.
-FRONTEND_ORIGIN = "http://localhost:5173"
+FRONTEND_ORIGIN = "https://fluxocid.vercel.app"
 # Nome exibido como remetente nos e-mails transacionais.
 EMAIL_FROM_NAME = "ARGUS.LLP"
 EMAIL_FROM_ADDRESS = "no-reply@argus.example"

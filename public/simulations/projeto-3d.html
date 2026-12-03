@@ -18,6 +18,12 @@
   button.on { background: var(--accent); border-color: var(--accent); }
   #modes { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; z-index: 5;
     background: var(--panel); border: 1px solid var(--line); border-radius: 12px; max-width: calc(100vw - 16px); overflow-x: auto; }
+  #views { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 3px; z-index: 5;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  #views button { padding: 3px 8px; font-size: 12px; }
+  #heatLegend { position: fixed; right: 8px; bottom: 156px; width: 210px; padding: 6px 8px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); z-index: 5; display: none; font-size: 11px; color: var(--muted); }
+  #heatLegend i { display: block; height: 8px; border-radius: 4px; margin: 4px 0 2px; background: linear-gradient(90deg, #2563eb, #22c55e, #facc15, #dc2626); }
+  #heatLegend span { display: flex; justify-content: space-between; }
   #info { position: fixed; top: 8px; left: 8px; width: 250px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; z-index: 4; }
   #info h1 { font-size: 14px; margin: 0 0 6px; }
   #info dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 0; }
@@ -25,7 +31,7 @@
   #info .warn { margin-top: 8px; color: #fcd34d; font-size: 12px; }
   #info .credit { margin-top: 8px; color: var(--muted); font-size: 11px; } #info .credit a { color: #93c5fd; }
   #info .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  #alert { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: rgba(220, 38, 38, .92); font-weight: 600; z-index: 6; display: none; }
+  #alert { position: fixed; top: 100px; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: rgba(220, 38, 38, .92); font-weight: 600; z-index: 6; display: none; }
   #alert.warn { background: rgba(217, 119, 6, .92); }
   #help { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); z-index: 5; max-width: calc(100vw - 230px); text-align: center; }
   #help kbd { background: #334155; color: #fff; border-radius: 4px; padding: 0 5px; font: 11px monospace; }
@@ -60,6 +66,9 @@
   <button data-mode="edit" id="editBtn" style="display:none">✏️ Editar</button>
   <button id="infoBtn" style="display:none">ℹ</button>
 </header>
+<nav id="views" aria-label="Câmeras prontas">
+  <button data-view="iso">Isométrica</button><button data-view="front">Frente</button><button data-view="side">Lateral</button><button data-view="corner">Canto</button><button data-view="top">Topo</button>
+</nav>
 <aside id="info">
   <h1 id="pname">Projeto</h1>
   <dl>
@@ -73,11 +82,14 @@
     <button id="t-anim" class="on">⏸ Animação</button>
     <button id="t-labels" class="on">Rótulos</button>
     <button id="t-roof" class="on">Teto</button>
+    <button id="t-heat" title="Onde os agentes do Fluxo mais circulam e esperam">Mapa de calor</button>
+    <button id="t-hq" title="Oclusão de ambiente, sombras finas e antisserrilhado">Alta qualidade</button>
     <button id="t-usd" title="Modelos 3D realistas da NVIDIA (SimReady)">Modelos NVIDIA</button>
   </div>
   <div id="i-usd" class="credit"></div>
 </aside>
 <div id="alert"></div>
+<div id="heatLegend">Mapa de calor de circulação<i></i><span><em>pouco</em><em>gargalo</em></span></div>
 <div id="editbar">
   <div class="sel"><b id="e-name">Nenhum objeto selecionado</b><small id="e-meta">Clique em um objeto para selecionar</small></div>
   <div class="acts">
@@ -126,6 +138,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 const STORAGE_KEY = 'argus:3d-project'
 const ROOF_H = 9
@@ -162,6 +178,58 @@ scene.add(sun, sun.target)
 // reflexos suaves de um ambiente interno: metais e plásticos deixam de parecer chapados
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture
 scene.environmentIntensity = 0.35
+// ---------------------------------------------------------------- qualidade: oclusão de ambiente + MSAA, com queda automática
+const QUALITY_KEY = 'argus:3d-quality'
+let hq = (() => { try { return localStorage.getItem(QUALITY_KEY) !== 'low' } catch { return true } })() && !matchMedia('(pointer: coarse)').matches
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }))
+composer.setPixelRatio(Math.min(devicePixelRatio, 2)); composer.setSize(innerWidth, innerHeight)
+composer.addPass(new RenderPass(scene, camera))
+const aoPass = new GTAOPass(scene, camera, innerWidth, innerHeight)
+aoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1.2 }); aoPass.blendIntensity = 0.85
+composer.addPass(aoPass); composer.addPass(new OutputPass())
+function setQuality(on, save = true) {
+  hq = on
+  renderer.shadowMap.type = on ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap
+  sun.shadow.mapSize.set(on ? 4096 : 1024, on ? 4096 : 1024); sun.shadow.map?.dispose(); sun.shadow.map = null
+  const pr = Math.min(devicePixelRatio, on ? 2 : 1); renderer.setPixelRatio(pr); composer.setPixelRatio(pr)
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight)
+  const b = document.getElementById('t-hq'); if (b) b.classList.toggle('on', on)
+  if (save) try { localStorage.setItem(QUALITY_KEY, on ? 'high' : 'low') } catch { /* só nesta sessão */ }
+}
+// mede o FPS e desliga a alta qualidade sozinha se a máquina não acompanhar (uma vez por sessão)
+const perf = { t: 0, n: 0, slow: 0, downgraded: false }
+function watchPerf(dt) {
+  perf.t += dt; perf.n++
+  if (perf.t < 2) return
+  const fps = perf.n / perf.t; perf.t = perf.n = 0
+  perf.slow = fps < 28 ? perf.slow + 1 : 0
+  if (hq && perf.slow >= 2 && !perf.downgraded) { perf.downgraded = true; setQuality(false, false); flash('Qualidade reduzida para manter a fluidez') }
+}
+
+// piso de concreto procedural: manchas, poros e juntas de dilatação a cada 6 m (textura repetida por metro)
+function concreteTexture() {
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N
+  const g = c.getContext('2d'), R = rng(7)
+  g.fillStyle = '#cfccc5'; g.fillRect(0, 0, N, N)
+  for (let i = 0; i < 260; i++) {
+    const x = R() * N, y = R() * N, r = 10 + R() * 60, v = 190 + R() * 30 | 0
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${v},${v - 3},${v - 8},.07)`); gr.addColorStop(1, 'rgba(0,0,0,0)')
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r)
+  }
+  for (let i = 0; i < 9000; i++) { const v = R() < 0.5 ? 150 : 230; g.fillStyle = `rgba(${v},${v},${v},${0.04 + R() * 0.06})`; g.fillRect(R() * N, R() * N, 1 + R() * 1.5, 1 + R() * 1.5) }
+  g.strokeStyle = "rgba(90,88,84,.3)"; g.lineWidth = 2; g.strokeRect(1, 1, N - 2, N - 2)
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t
+}
+const concrete = concreteTexture()
+// fita de demarcação zebrada amarela/preta (NR-26) para contornar áreas e zonas de risco
+const hazardTex = (() => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 16; const g = c.getContext('2d')
+  g.fillStyle = '#facc15'; g.fillRect(0, 0, 64, 16); g.fillStyle = '#111827'
+  for (let x = -16; x < 80; x += 32) { g.beginPath(); g.moveTo(x, 16); g.lineTo(x + 16, 0); g.lineTo(x + 32, 0); g.lineTo(x + 16, 16); g.fill() }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t
+})()
+
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: '#7c8a76' }))
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground)
 
@@ -343,6 +411,16 @@ function floorPlane(f, color, opacity, y = 0.012) {
   const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(f.w, f.l)), new THREE.LineBasicMaterial({ color }))
   e.rotation.copy(m.rotation); e.position.set(f.cx, y + 0.003, f.cz); root.add(e)
   return m
+}
+function tape(f, { hazard = false, color = '#facc15', width = 0.1 } = {}) {   // fita no piso contornando o retângulo do objeto
+  const mat = hazard ? new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.6 }) : new THREE.MeshStandardMaterial({ color, roughness: 0.6 })
+  for (const [len, x, z, rot] of [[f.w, 0, -f.l / 2, 0], [f.w, 0, f.l / 2, 0], [f.l, -f.w / 2, 0, Math.PI / 2], [f.l, f.w / 2, 0, Math.PI / 2]]) {
+    const geo = new THREE.PlaneGeometry(len + width, width)
+    if (hazard) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (len + width) / 0.4) }
+    const m = new THREE.Mesh(geo, mat)
+    const w = toWorld(f, x, z)
+    m.rotation.set(-Math.PI / 2, f.th + rot, 0, 'YXZ'); m.position.set(w.x, 0.018, w.z); m.receiveShadow = true; root.add(m)
+  }
 }
 
 // ---------------------------------------------------------------- construtores por objectType
@@ -645,13 +723,14 @@ function build(project) {
   stats.objects = objects.length
 
   // casca do galpão: planos com face só para dentro (de fora a câmera vê o interior)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M('#d6d3cd'))
+  const tex = concrete.clone(); tex.needsUpdate = true; tex.repeat.set(W / 6, D / 6)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M('#ffffff', { map: tex, roughness: 0.92 }))
   floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, D / 2); floor.receiveShadow = true; root.add(floor)
   const pts = []
   for (let x = 0; x <= W + 1e-6; x += 1) pts.push(x, 0.004, 0, x, 0.004, D)
   for (let z = 0; z <= D + 1e-6; z += 1) pts.push(0, 0.004, z, W, 0.004, z)
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
-  root.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: '#c4bfb5' })))
+  root.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: '#8f8a80', transparent: true, opacity: 0.18 })))
   for (const [len, rot, x, z] of [[W, 0, W / 2, 0], [W, Math.PI, W / 2, D], [D, Math.PI / 2, 0, D / 2], [D, -Math.PI / 2, W, D / 2]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(len, ROOF_H), M('#e5e7eb')); m.rotation.y = rot; m.position.set(x, ROOF_H / 2, z); m.receiveShadow = true; root.add(m)
   }
@@ -665,12 +744,13 @@ function build(project) {
     const area = t === 'area' ? (o.properties?.areaType || 'custom') : AREA_SUBTYPE[t]
     if (area) {
       const color = AREA_COLORS[area] || '#334155'
-      floorPlane(f, color, 0.25)
+      floorPlane(f, color, 0.2)
+      tape(f)
       label(o.name || AREA_LABELS[area] || 'Área', color, f.cx, 0.3, f.cz)
       continue
     }
     switch (t) {
-      case 'rack': case 'drive-in': case 'push-back': case 'flow-rack': case 'cantilever': case 'shelf': rackLike(o, f, t); break
+      case 'rack': case 'drive-in': case 'push-back': case 'flow-rack': case 'cantilever': case 'shelf': rackLike(o, f, t); tape({ ...f, w: f.w + 0.3, l: f.l + 0.3 }, { width: 0.08 }); break
       case 'storage-block': {
         const R = rng(hash(o.id)), nx = Math.max(1, Math.floor(f.w / 1.1)), nz = Math.max(1, Math.floor(f.l / 1.3)), lv = clamp(+o.properties?.levels || 3, 1, 6)
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
@@ -721,8 +801,13 @@ function build(project) {
       case 'corridor': case 'traffic-lane': case 'flow-route': case 'intersection': {
         floorPlane(f, t === 'flow-route' ? '#2563EB' : '#eab308', t === 'intersection' ? 0.3 : 0.12, 0.014); break
       }
-      case 'pedestrian-lane': floorPlane(f, '#16a34a', 0.4, 0.016); break
-      case 'safety-zone': floorPlane(f, '#dc2626', 0.25, 0.016); break
+      case 'pedestrian-lane': {   // faixa verde com zebrado branco transversal
+        floorPlane(f, '#16a34a', 0.35, 0.016)
+        const along = f.w >= f.l, len = Math.max(f.w, f.l), wid = Math.min(f.w, f.l), n = Math.floor(len / 1.2)
+        for (let k = 0; k < n; k++) { const u = -len / 2 + (k + 0.5) * len / n; along ? B(f, u, 0, 0, 0.4, 0.004, wid * 0.8, '#f8fafc') : B(f, 0, 0, u, wid * 0.8, 0.004, 0.4, '#f8fafc') }
+        break
+      }
+      case 'safety-zone': floorPlane(f, '#dc2626', 0.18, 0.016); tape(f, { hazard: true, width: 0.15 }); break
       case 'directional-arrow': {
         const shape = new THREE.Shape(); const a = f.w / 2, b = f.l / 2
         shape.moveTo(-a, -b * 0.4); shape.lineTo(a * 0.2, -b * 0.4); shape.lineTo(a * 0.2, -b); shape.lineTo(a, 0); shape.lineTo(a * 0.2, b); shape.lineTo(a * 0.2, b * 0.4); shape.lineTo(-a, b * 0.4)
@@ -741,6 +826,7 @@ function build(project) {
   sun.position.set(W / 2 + sz * 0.4, sz, D / 2 + sz * 0.3); sun.target.position.set(W / 2, 0, D / 2)
   Object.assign(sun.shadow.camera, { left: -sz, right: sz, top: sz, bottom: -sz, near: 1, far: sz * 3 }); sun.shadow.camera.updateProjectionMatrix()
   scene.fog = new THREE.Fog('#a9bccf', sz * 2.5, sz * 6)
+  resetHeat()
 
   document.getElementById('pname').textContent = project.name || 'Projeto'
   document.getElementById('i-env').textContent = `${+W.toFixed(1)} × ${+D.toFixed(1)} m`
@@ -874,6 +960,44 @@ function buildAgents(project, objects) {
     stats.routes++
   }
 }
+// ---------------------------------------------------------------- mapa de calor de circulação (onde os agentes mais passam/param)
+const HEAT_RES = 0.5
+let heat = null, heatTex = null, heatMesh = null, heatOn = false, heatT = 0
+function resetHeat() {
+  const gw = Math.ceil(W / HEAT_RES), gd = Math.ceil(D / HEAT_RES)
+  heat = { gw, gd, v: new Float32Array(gw * gd), px: new Uint8Array(gw * gd * 4) }
+  heatTex = new THREE.DataTexture(heat.px, gw, gd); heatTex.magFilter = THREE.LinearFilter; heatTex.needsUpdate = true
+  heatMesh = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({ map: heatTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }))
+  // linha 0 da textura = z 0: espelha o plano em y para casar a grade com o piso
+  heatMesh.rotation.x = -Math.PI / 2; heatMesh.scale.y = -1; heatMesh.position.set(W / 2, 0.03, D / 2)
+  heatMesh.visible = heatOn; heatMesh.renderOrder = 5; root.add(heatMesh)
+}
+const HEAT_RAMP = [[0, [37, 99, 235]], [0.35, [34, 197, 94]], [0.65, [250, 204, 21]], [1, [220, 38, 38]]]
+function rampColor(t) {
+  for (let i = 1; i < HEAT_RAMP.length; i++) if (t <= HEAT_RAMP[i][0]) {
+    const [t0, a] = HEAT_RAMP[i - 1], [t1, b] = HEAT_RAMP[i], k = (t - t0) / (t1 - t0)
+    return a.map((c, j) => c + (b[j] - c) * k)
+  }
+  return HEAT_RAMP[HEAT_RAMP.length - 1][1]
+}
+function accumulateHeat(dt) {
+  if (!heat) return
+  for (const a of agents) {
+    const i = Math.floor(a.x / HEAT_RES), j = Math.floor(a.z / HEAT_RES)
+    if (i < 0 || j < 0 || i >= heat.gw || j >= heat.gd) continue
+    heat.v[j * heat.gw + i] += dt * (a.v < 0.2 ? 2 : 1)   // parado (fila/espera) pesa o dobro
+  }
+  heatT += dt
+  if (!heatOn || heatT < 0.5) return
+  heatT = 0
+  let max = 0; for (const v of heat.v) if (v > max) max = v
+  if (!max) return
+  for (let k = 0; k < heat.v.length; k++) {
+    const t = Math.sqrt(heat.v[k] / max), [r, g, b] = rampColor(t)
+    heat.px.set([r, g, b, heat.v[k] ? 60 + t * 150 : 0], k * 4)
+  }
+  heatTex.needsUpdate = true
+}
 function stepAgents(dt) {
   for (const a of agents) {
     if (a.wait > 0) { a.wait -= dt; continue }
@@ -940,12 +1064,30 @@ const HELP = {
   edit: 'Clique para selecionar · arraste para mover',
   drive: isTouch ? 'Joystick: acelerar/virar · botões para o garfo' : '<kbd>W/S</kbd> acelerar/ré · <kbd>A/D</kbd> virar · <kbd>R/F</kbd> garfo · <kbd>E</kbd> ajustar ao pallet · <kbd>V</kbd> cabine/externa · <kbd>Espaço</kbd> freio',
 }
-function resetCamera(m) {
-  const sz = Math.max(W, D)
-  if (m === 'top') camera.position.set(W / 2, sz * 1.15, D / 2 + 0.01)
-  else camera.position.set(W / 2 - sz * 0.45, sz * 0.75, D + sz * 0.55)
-  controls.target.set(W / 2, 0, D / 2)
+let camTween = null
+function viewPose(v) {
+  const sz = Math.max(W, D), c = [W / 2, 0, D / 2]
+  return {
+    top: [[W / 2, sz * 1.15, D / 2 + 0.01], c],
+    iso: [[W / 2 - sz * 0.45, sz * 0.75, D + sz * 0.55], c],
+    front: [[W / 2, sz * 0.28, D + sz * 0.75], [W / 2, 1.5, D / 2]],
+    side: [[W + sz * 0.75, sz * 0.28, D / 2], [W / 2, 1.5, D / 2]],
+    corner: [[-sz * 0.15, sz * 0.4, -sz * 0.15], c],
+  }[v]
 }
+function flyTo(v, instant = false) {
+  const [p, t] = viewPose(v)
+  if (instant) { camera.position.set(...p); controls.target.set(...t); camTween = null; return }
+  camTween = { k: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...p), t1: new THREE.Vector3(...t) }
+}
+function stepTween(dt) {
+  if (!camTween) return
+  camTween.k = Math.min(1, camTween.k + dt / 0.9)
+  const e = camTween.k < 0.5 ? 4 * camTween.k ** 3 : 1 - (-2 * camTween.k + 2) ** 3 / 2   // easeInOutCubic
+  camera.position.lerpVectors(camTween.p0, camTween.p1, e); controls.target.lerpVectors(camTween.t0, camTween.t1, e)
+  if (camTween.k >= 1) camTween = null
+}
+function resetCamera(m, instant = false) { flyTo(m === 'top' ? 'top' : 'iso', instant) }
 function setMode(m) {
   if (m === 'follow' && !agents.length) { flash('Nenhuma rota do Fluxo vinculada ao Layout para seguir'); return }
   mode = m
@@ -960,6 +1102,8 @@ function setMode(m) {
   user.g.visible = m === 'drive'
   if (m !== 'walk' && document.pointerLockElement) document.exitPointerLock()
   if (m === 'orbit' || m === 'top') resetCamera(m)
+  if (m !== 'orbit' && m !== 'top' && m !== 'edit') camTween = null
+  document.getElementById('views').style.display = m === 'orbit' || m === 'edit' ? 'flex' : 'none'
   if (m === 'edit' && (prevMode === 'walk' || prevMode === 'drive' || prevMode === 'follow')) resetCamera('orbit')
   document.getElementById('editbar').style.display = m === 'edit' ? 'flex' : 'none'
   document.getElementById('help').style.display = m === 'edit' ? 'none' : ''
@@ -1274,6 +1418,13 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyQ') editAct.rotl()
   else if (e.code === 'KeyE') editAct.rotr()
   else if (e.code === 'Escape') select(null)
+  else if (e.code.startsWith('Arrow') && selectedId) {
+    e.preventDefault()
+    const i = objInfo.find((q) => q.id === selectedId); if (!i) return
+    const st = e.shiftKey ? 100 : 10, o = i.o
+    const dx = e.code === 'ArrowLeft' ? -st : e.code === 'ArrowRight' ? st : 0, dy = e.code === 'ArrowUp' ? -st : e.code === 'ArrowDown' ? st : 0
+    send('move', { id: o.id, x: Math.round(clamp(o.x + dx, 0, W * 100 - o.width)), y: Math.round(clamp(o.y + dy, 0, D * 100 - o.length)) })
+  }
 })
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.data?.type !== 'argus:selection') return
@@ -1289,7 +1440,7 @@ function load(p) {
   document.getElementById('empty').style.display = 'none'
   build(p)
   if (usdEnabled) loadUsdModels()
-  if (firstBuild) { resetCamera('orbit'); setMode('orbit'); firstBuild = false }
+  if (firstBuild) { resetCamera('orbit', true); setMode('orbit'); camTween = null; firstBuild = false }
 }
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.data?.type !== 'argus:project') return
@@ -1304,6 +1455,10 @@ const t = (id, fn) => document.getElementById(id).addEventListener('click', (e) 
 t('t-anim', (on) => { animOn = on; document.getElementById('t-anim').textContent = on ? '⏸ Animação' : '▶ Animação' })
 t('t-labels', (on) => (document.getElementById('labels').style.display = on ? '' : 'none'))
 t('t-roof', (on) => roof && (roof.visible = on))
+t('t-heat', (on) => { heatOn = on; if (heatMesh) heatMesh.visible = on; heatT = 1; document.getElementById('heatLegend').style.display = on ? 'block' : 'none' })
+document.getElementById('t-hq').addEventListener('click', () => { perf.downgraded = true; setQuality(!hq) })
+document.querySelectorAll('#views button').forEach((b) => b.addEventListener('click', () => { if (mode !== 'orbit' && mode !== 'edit') setMode('orbit'); flyTo(b.dataset.view) }))
+setQuality(hq, false)
 document.getElementById('t-usd').addEventListener('click', () => {
   usdEnabled = !usdEnabled
   try { localStorage.setItem(USD_KEY, usdEnabled ? 'on' : 'off') } catch { /* preferência só nesta sessão */ }
@@ -1313,13 +1468,14 @@ document.getElementById('t-usd').addEventListener('click', () => {
 })
 usdStatus()
 
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight) })
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight) })
 const clock = new THREE.Clock()
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1)
   if (project) {
     if (animOn) {
       stepAgents(dt)
+      accumulateHeat(dt)
       for (const c of conveyorItems) {
         c.u = (c.u + dt * 0.4 / c.len) % 1
         const p = -c.len / 2 + c.u * c.len, lx = c.along ? p : 0, lz = c.along ? 0 : p
@@ -1330,12 +1486,15 @@ renderer.setAnimationLoop(() => {
     if (mode === 'walk') updateWalker(dt)
     if (mode === 'drive') updateUser(dt)
     updateCamera()
-    if (controls.enabled) controls.update()
+    stepTween(dt)
+    if (controls.enabled || camTween) controls.update()
+    watchPerf(dt)
     updateAlert(dt); drawMinimap()
   }
-  renderer.render(scene, camera); labelRenderer.render(scene, camera)
+  if (hq) composer.render(dt); else renderer.render(scene, camera)
+  labelRenderer.render(scene, camera)
 })
-window.__viewer = { cam: (c, t) => { camera.position.set(...c); controls.target.set(...t); controls.update() }, screenOf: (id) => { const i = objInfo.find((q) => q.id === id); if (!i) return null; const v = new THREE.Vector3(i.f.cx, i.h / 2, i.f.cz).project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight } }, selected: () => selectedId, load, setMode, stats: () => stats, agents: () => agents, user, keys, pallets: () => pallets, slots: () => slots, carrying: () => carrying, hint: () => hint }
+window.__viewer = { flyTo, setQuality, quality: () => hq, heat: () => heat, cam: (c, t) => { camera.position.set(...c); controls.target.set(...t); controls.update() }, screenOf: (id) => { const i = objInfo.find((q) => q.id === id); if (!i) return null; const v = new THREE.Vector3(i.f.cx, i.h / 2, i.f.cz).project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight } }, selected: () => selectedId, load, setMode, stats: () => stats, agents: () => agents, user, keys, pallets: () => pallets, slots: () => slots, carrying: () => carrying, hint: () => hint }
 </script>
 </body>
 </html>
