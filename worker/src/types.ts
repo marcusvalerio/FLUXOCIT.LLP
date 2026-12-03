@@ -1,5 +1,16 @@
+/** O subconjunto do D1 que `db.ts` usa — atendido pelo D1 (Cloudflare) e por `pgDb` (Postgres/Vercel). */
+export interface DbStatement {
+  bind(...args: unknown[]): DbStatement
+  first<T = Record<string, unknown>>(): Promise<T | null>
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>
+  run(): Promise<{ meta: { changes?: number } }>
+}
+export interface Db {
+  prepare(sql: string): DbStatement
+}
+
 export interface Env {
-  DB: D1Database
+  DB: Db
   FRONTEND_ORIGIN: string
   EMAIL_FROM_NAME: string
   EMAIL_FROM_ADDRESS: string
