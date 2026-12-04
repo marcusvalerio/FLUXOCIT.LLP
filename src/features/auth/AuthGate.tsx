@@ -39,6 +39,13 @@ export function RequireAuth({ children }: { children: ReactElement }) {
   return children
 }
 
+/** Só administradores — o servidor checa de novo em toda rota de /api/admin. */
+export function RequireAdmin({ children }: { children: ReactElement }) {
+  const user = useAuthStore((s) => s.user)
+  if (!user?.isAdmin) return <Navigate to="/projects" replace />
+  return children
+}
+
 /** Gate for /login, /signup, /forgot-password, /reset-password — an already-authenticated user
  * has no reason to see these again. */
 export function RedirectIfAuthed({ children }: { children: ReactElement }) {

@@ -6,6 +6,7 @@ export interface AuthUser {
   id: string
   email: string
   mustChangePassword: boolean
+  isAdmin?: boolean
 }
 
 /** 'loading' only while the initial session check (bootstrap) is in flight — every other state

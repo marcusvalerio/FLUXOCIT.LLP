@@ -12,6 +12,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply argus-db --remote"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "hono": "^4.13.5"
   },
   "devDependencies": {

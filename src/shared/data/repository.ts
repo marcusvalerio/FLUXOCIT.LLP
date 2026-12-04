@@ -27,6 +27,11 @@ export function activateRemoteRepository(userId: string): void {
 
 /** Switches back to the local-only backend — call on logout so no further remote calls are made
  * (and so a subsequent login for a different user can't see the previous session's data). */
+/** True quando os projetos estão no servidor (modo conta) — usado pelo rascunho de segurança. */
+export function isRemoteRepositoryActive(): boolean {
+  return active !== localRepository
+}
+
 export function activateLocalRepository(): void {
   active = localRepository
 }

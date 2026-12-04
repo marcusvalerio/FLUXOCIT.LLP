@@ -5,12 +5,14 @@
  * default would turn every accidental call into a "Failed to fetch"/CORS error in production).
  * Pointing at a Worker is an explicit opt-in via the env var — see docs/DEPLOYMENT.md.
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ?? ''
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ?? ''
+/** `/` = API no mesmo domínio do site (Vercel: função em /api); senão a URL absoluta do Worker. */
+export const API_BASE_URL = RAW_API_BASE_URL.replace(/\/+$/, '')
 
 /** True only when a Worker API base URL was explicitly configured. Anything that would hit the
  * network (RemoteLayoutRepository, features/auth) must check this first — see apiFetch. */
 export function isRemoteApiConfigured(): boolean {
-  return API_BASE_URL !== ''
+  return RAW_API_BASE_URL !== ''
 }
 
 export class ApiError extends Error {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Box, Copy, LayoutGrid, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Box, Copy, LayoutGrid, LogOut, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { layoutRepository } from '../../shared/data/repository'
 import { DEMO_PROJECT, buildDemoFlow, buildDemoObjects } from '../../shared/data/demoProject'
 import { isAccountModeEnabled } from '../../shared/data/authMode'
@@ -163,6 +163,11 @@ export function LayoutsListPage() {
               <Plus size={18} />
               <span className="hidden sm:inline">Novo projeto</span>
             </Button>
+            {accountMode && user?.isAdmin && (
+              <IconButton label="Usuários" onClick={() => navigate('/admin/users')}>
+                <Users size={18} />
+              </IconButton>
+            )}
             {accountMode && (
               <IconButton label="Sair da conta" onClick={handleLogout}>
                 <LogOut size={18} />

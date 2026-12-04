@@ -287,3 +287,48 @@ export async function duplicateProject(env: Env, source: ProjectRow, newName: st
     .run()
   return row
 }
+
+// --- administração de usuários ---
+
+export interface AdminUserRow {
+  id: string
+  email: string
+  must_change_password: number
+  is_admin: number
+  created_at: string
+}
+
+export async function listUsers(env: Env): Promise<AdminUserRow[]> {
+  const { results } = await env.DB.prepare(
+    'SELECT id, email, must_change_password, is_admin, created_at FROM users ORDER BY created_at ASC',
+  ).all<AdminUserRow>()
+  return results
+}
+
+/** Troca a senha por uma provisória: o usuário é obrigado a definir outra no próximo acesso. */
+export async function setTemporaryPassword(env: Env, userId: string, passwordHash: string): Promise<boolean> {
+  const r = await env.DB.prepare(
+    'UPDATE users SET password_hash = ?1, must_change_password = 1, updated_at = ?2 WHERE id = ?3',
+  )
+    .bind(passwordHash, nowIso(), userId)
+    .run()
+  return (r.meta.changes ?? 0) > 0
+}
+
+export async function setUserAdmin(env: Env, userId: string, isAdmin: boolean): Promise<boolean> {
+  const r = await env.DB.prepare('UPDATE users SET is_admin = ?1, updated_at = ?2 WHERE id = ?3')
+    .bind(isAdmin ? 1 : 0, nowIso(), userId)
+    .run()
+  return (r.meta.changes ?? 0) > 0
+}
+
+export async function countAdmins(env: Env): Promise<number> {
+  const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE is_admin = 1').first<{ n: number | string }>()
+  return Number(row?.n ?? 0)
+}
+
+export async function deleteUser(env: Env, userId: string): Promise<boolean> {
+  // projetos, sessões e tokens saem junto (ON DELETE CASCADE)
+  const r = await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(userId).run()
+  return (r.meta.changes ?? 0) > 0
+}

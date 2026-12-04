@@ -45,5 +45,5 @@ export async function getSessionUser<E extends { Bindings: Env }>(c: Context<E>)
   if (!session) return null
   const user = await findUserById(c.env, session.userId)
   if (!user) return null
-  return { id: user.id, email: user.email, mustChangePassword: user.must_change_password === 1 }
+  return { id: user.id, email: user.email, mustChangePassword: user.must_change_password === 1, isAdmin: user.is_admin === 1 }
 }

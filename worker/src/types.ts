@@ -1,10 +1,23 @@
+/** O subconjunto do D1 que `db.ts` usa — atendido pelo D1 (Cloudflare) e por `pgDb` (Postgres/Vercel). */
+export interface DbStatement {
+  bind(...args: unknown[]): DbStatement
+  first<T = Record<string, unknown>>(): Promise<T | null>
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>
+  run(): Promise<{ meta: { changes?: number } }>
+}
+export interface Db {
+  prepare(sql: string): DbStatement
+}
+
 export interface Env {
-  DB: D1Database
+  DB: Db
   FRONTEND_ORIGIN: string
   EMAIL_FROM_NAME: string
   EMAIL_FROM_ADDRESS: string
   /** Optional — when unset, email sending falls back to logging (see email.ts). */
   RESEND_API_KEY?: string
+  /** 'true' libera o cadastro aberto (/api/auth/signup). Desligado, só um admin cria contas. */
+  ALLOW_PUBLIC_SIGNUP?: string
 }
 
 export interface UserRow {
@@ -12,6 +25,7 @@ export interface UserRow {
   email: string
   password_hash: string
   must_change_password: number
+  is_admin?: number
   created_at: string
   updated_at: string
 }
@@ -38,4 +52,5 @@ export interface SessionUser {
   id: string
   email: string
   mustChangePassword: boolean
+  isAdmin: boolean
 }

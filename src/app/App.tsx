@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LayoutsListPage } from '../features/layouts/LayoutsListPage'
 import { EditorPage } from '../features/editor/EditorPage'
-import { AuthBootstrap, RedirectIfAuthed, RequireAuth } from '../features/auth/AuthGate'
+import { AuthBootstrap, RedirectIfAuthed, RequireAdmin, RequireAuth } from '../features/auth/AuthGate'
+import { AdminUsersPage } from '../features/admin/AdminUsersPage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
-import { SignupPage } from '../features/auth/pages/SignupPage'
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 import { ChangePasswordPage } from '../features/auth/pages/ChangePasswordPage'
@@ -56,14 +56,8 @@ function AccountRoutes() {
             </RedirectIfAuthed>
           }
         />
-        <Route
-          path="/signup"
-          element={
-            <RedirectIfAuthed>
-              <SignupPage />
-            </RedirectIfAuthed>
-          }
-        />
+        {/* Sem cadastro aberto: quem cria contas é um administrador (/admin/users). */}
+        <Route path="/signup" element={<Navigate to="/login" replace />} />
         <Route
           path="/forgot-password"
           element={
@@ -94,6 +88,16 @@ function AccountRoutes() {
           element={
             <RequireAuth>
               <LayoutsListPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <RequireAuth>
+              <RequireAdmin>
+                <AdminUsersPage />
+              </RequireAdmin>
             </RequireAuth>
           }
         />
