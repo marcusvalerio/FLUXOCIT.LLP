@@ -43,7 +43,8 @@ import { Sim3DView } from './sim3d/Sim3DView'
 import { SafetyBadge } from './safety/SafetyBadge'
 import { useEditorStore } from './state/useEditorStore'
 import { getTool, toolForShortcut } from './tools/toolRegistry'
-import { layoutRepository } from '../../shared/data/repository'
+import { isRemoteRepositoryActive, layoutRepository } from '../../shared/data/repository'
+import { clearDraft, draftIsNewer, readDraft, sendOnExit, writeDraft } from '../../shared/data/unsavedDraft'
 import { findStorageOverlaps, getBoundsStatus } from '../../shared/lib/spatialRules'
 import { Button } from '../../shared/ui/Button'
 import { IconButton } from '../../shared/ui/IconButton'
@@ -126,6 +127,8 @@ export function EditorPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
   const [loading, setLoading] = useState(true)
+  /** Alterações que não chegaram ao servidor na última sessão e foram recuperadas do aparelho. */
+  const [recoveredDraft, setRecoveredDraft] = useState(false)
   // Mobile properties sheet: starts collapsed on every new selection (so it never sits on top
   // of a just-inserted/selected object, which appears at the viewport center) and is forced
   // collapsed for the duration of any drag — it only re-expands when the user explicitly taps
@@ -232,7 +235,16 @@ export function EditorPage() {
       if (!layoutId) return
       const layout = await layoutRepository.getLayout(layoutId)
       if (!cancelled && layout) {
-        loadLayout(layout)
+        // Modo conta: se a última sessão fechou com alterações ainda não confirmadas pelo
+        // servidor, o rascunho de segurança traz de volta (e o autosave abaixo as envia).
+        const draft = isRemoteRepositoryActive() ? readDraft(layoutId) : null
+        if (draft && draftIsNewer(draft, layout.updatedAt)) {
+          loadLayout({ ...layout, objects: draft.objects, flowNodes: draft.flowNodes, flowConnections: draft.flowConnections })
+          setRecoveredDraft(true)
+        } else {
+          if (draft) clearDraft(layoutId)
+          loadLayout(layout)
+        }
       }
       if (!cancelled) setLoading(false)
     }
@@ -241,6 +253,47 @@ export function EditorPage() {
       cancelled = true
     }
   }, [layoutId, loadLayout])
+
+  // Rascunho de segurança (modo conta): confirmado pelo servidor → apaga; falhou → guarda no
+  // aparelho; fechando/ocultando a aba com algo pendente → guarda e envia com keepalive.
+  useEffect(() => {
+    if (!layoutId2 || !isRemoteRepositoryActive()) return
+    if (saveStatus === 'saved') clearDraft(layoutId2)
+    else if (saveStatus === 'error') {
+      const st = useEditorStore.getState()
+      writeDraft(layoutId2, { objects: st.objects, flowNodes: st.flowNodes, flowConnections: st.flowConnections })
+    }
+  }, [saveStatus, layoutId2])
+
+  useEffect(() => {
+    if (loading || !layoutId2) return
+    const id = layoutId2
+    function pending(): boolean {
+      const status = useEditorStore.getState().saveStatus
+      return isRemoteRepositoryActive() && (status === 'saving' || status === 'error')
+    }
+    function rescue() {
+      const st = useEditorStore.getState()
+      const data = { objects: st.objects, flowNodes: st.flowNodes, flowConnections: st.flowConnections }
+      writeDraft(id, data)
+      sendOnExit(id, data)
+    }
+    function onBeforeUnload(e: BeforeUnloadEvent) {
+      if (!pending()) return
+      rescue()
+      e.preventDefault() // o navegador pergunta se quer mesmo sair com alterações não salvas
+      e.returnValue = ''
+    }
+    function onHide() {
+      if (document.visibilityState === 'hidden' && pending()) rescue()
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [loading, layoutId2])
 
   // Retry hook for both autosave effects below (Fase 9 § Estados de rede: "nunca apagar
   // silenciosamente trabalho não sincronizado... tentar sincronizar novamente quando apropriado").
@@ -450,6 +503,16 @@ export function EditorPage() {
             </h1>
             <SaveIndicator status={saveStatus} />
           </div>
+          {recoveredDraft && (
+            <button
+              type="button"
+              onClick={() => setRecoveredDraft(false)}
+              className="hidden shrink-0 rounded-md bg-primary/10 px-2 py-1 text-[11px] text-primary md:block"
+              title="Fechar aviso"
+            >
+              Recuperamos alterações que não tinham sido salvas ✕
+            </button>
+          )}
         </div>
 
         {/* Prancheta ativa */}
