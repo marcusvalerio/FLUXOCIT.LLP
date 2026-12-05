@@ -177,11 +177,11 @@ export function LayoutsListPage() {
   return (
     <div className="min-h-dvh bg-bg">
       <header className="border-b border-border bg-surface">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
+        <div className="max-w-4xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-2">
           <div className="flex min-w-0 shrink-0 items-center gap-2.5">
             <BrandMark size={26} title={null} className="text-text-primary" />
             <div className="min-w-0">
-              <h1 className="font-brand text-lg font-bold leading-tight text-text-primary">
+              <h1 className="sr-only font-brand text-lg font-bold leading-tight text-text-primary min-[420px]:not-sr-only">
                 ARGUS<span className="text-primary">.</span>LLP
               </h1>
               <p className="hidden text-[11px] leading-tight text-text-secondary sm:block">
@@ -189,7 +189,7 @@ export function LayoutsListPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             {/* Identidade da conta só existe no modo multiusuário — no modo local não há sessão
                 para exibir nem de onde sair. Ver shared/data/authMode. */}
             {accountMode && user && (
@@ -336,7 +336,7 @@ export function LayoutsListPage() {
         {!loading && !loadError && layouts.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {layouts.map((layout) => (
-              <Panel key={layout.id} className={`p-4 flex flex-col gap-3 ${busyId === layout.id ? 'opacity-60' : ''}`}>
+              <Panel key={layout.id} className={`relative p-4 flex flex-col gap-3 ${busyId === layout.id ? 'opacity-60' : ''}`}>
                 <button
                   onClick={() => navigate(`/editor/${layout.id}`)}
                   className="text-left flex-1"
@@ -389,7 +389,7 @@ export function LayoutsListPage() {
                     ))}
                   </select>
                 )}
-                <div className="relative flex justify-end" data-card-menu>
+                <div className="glass absolute right-6 top-6 z-10 rounded-lg" data-card-menu>
                   <IconButton
                     label="Mais ações do projeto"
                     aria-haspopup="menu"
@@ -403,7 +403,7 @@ export function LayoutsListPage() {
                     <MoreHorizontal size={18} />
                   </IconButton>
                   {menuFor === layout.id && (
-                    <div role="menu" className="absolute bottom-full right-0 z-20 mb-1 min-w-48 rounded-lg border border-border bg-surface-raised p-1 shadow-lg animate-fade-in">
+                    <div role="menu" className="absolute top-full right-0 z-20 mt-1 min-w-48 rounded-lg border border-border bg-surface-raised p-1 shadow-lg animate-fade-in">
                       {accountMode && (
                         <button role="menuitem" className={cardMenuItem} onClick={() => { setMenuFor(null); setInviteFor(layout) }}>
                           <UserPlus size={16} className="text-text-secondary" /> Convidar pessoa
