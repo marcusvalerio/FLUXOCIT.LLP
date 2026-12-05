@@ -1,4 +1,5 @@
 import { getCenter } from './geometry'
+import { rackPositions } from './addressing'
 import { AREA_TYPES, CIRCULATION_TYPES } from './logisticsTypes'
 import type { LayoutObject } from '../../types/layout'
 import type { FlowConnection, FlowNode } from '../../types/flow'
@@ -75,9 +76,7 @@ export function computeProjectMetrics(
       if (o.objectType === 'corridor') comprimentoCorredoresM += Math.max(o.width, o.length) / 100
     }
     if (o.objectType === 'rack') {
-      const bays = Number(o.properties.bays ?? 0)
-      const levels = Number(o.properties.levels ?? 0)
-      posicoesPallet += bays * levels
+      posicoesPallet += rackPositions(o)
     }
     if (o.objectType === 'dock') qtdDocas += 1
     if (AREA_TYPES.has(o.objectType) || o.category === 'area') qtdAreas += 1

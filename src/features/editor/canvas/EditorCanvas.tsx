@@ -65,6 +65,8 @@ export interface EditorCanvasHandle {
    * inteiro quando nada está selecionado). */
   centerOnSelection: () => void
   exportPng: () => void
+  /** A planta inteira como imagem, para a prancha de impressão (PDF). */
+  exportImage: () => { dataUrl: string; widthPx: number; heightPx: number; pxPerMeter: number } | null
 }
 
 interface EditorCanvasProps {
@@ -310,6 +312,16 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
           x: (size.width + RULER_SIZE) / 2 - centerXPx * camera.zoom,
           y: (size.height + RULER_SIZE) / 2 - centerYPx * camera.zoom,
         })
+      },
+      exportImage: () => {
+        const stage = exportStageRef.current
+        if (!stage) return null
+        return {
+          dataUrl: stage.toDataURL({ pixelRatio: 2 }),
+          widthPx: stage.width(),
+          heightPx: stage.height(),
+          pxPerMeter: scalePxPerMeter,
+        }
       },
       exportPng: () => {
         const stage = exportStageRef.current

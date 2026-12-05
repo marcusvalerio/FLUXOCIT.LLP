@@ -26,6 +26,7 @@ import {
   Undo2,
   Warehouse,
   Workflow,
+  Printer,
 } from 'lucide-react'
 import { EditorCanvas, type EditorCanvasHandle } from './canvas/EditorCanvas'
 import { CanvasControls } from './canvas/CanvasControls'
@@ -42,6 +43,7 @@ import { FlowPropertiesPanel } from './flow/FlowPropertiesPanel'
 import { Sim3DView } from './sim3d/Sim3DView'
 import { SafetyBadge } from './safety/SafetyBadge'
 import { useEditorStore } from './state/useEditorStore'
+import { printPlan } from './export/printPlan'
 import { getTool, toolForShortcut } from './tools/toolRegistry'
 import { isRemoteRepositoryActive, layoutRepository } from '../../shared/data/repository'
 import { clearDraft, draftIsNewer, readDraft, sendOnExit, writeDraft } from '../../shared/data/unsavedDraft'
@@ -602,6 +604,18 @@ export function EditorPage() {
                     >
                       <Download size={16} className="text-text-secondary" />
                       Exportar como imagem (PNG)
+                    </button>
+                    <button
+                      role="menuitem"
+                      className={menuItemClass}
+                      onClick={() => {
+                        setMenuOpen(false)
+                        const img = canvasHandleRef.current?.exportImage()
+                        if (img) printPlan(img, useEditorStore.getState())
+                      }}
+                    >
+                      <Printer size={16} className="text-text-secondary" />
+                      Exportar planta em PDF (imprimir)
                     </button>
                     <div aria-hidden="true" className="my-1.5 h-px bg-border" />
                     <button
