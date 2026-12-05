@@ -40,6 +40,7 @@ import { SelectionToolbar } from './properties-panel/SelectionToolbar'
 import { FlowCanvas, type FlowCanvasHandle } from './flow/FlowCanvas'
 import { FlowLibraryPanel } from './flow/FlowLibraryPanel'
 import { FlowPropertiesPanel } from './flow/FlowPropertiesPanel'
+import { FlowSummary } from './flow/FlowSummary'
 import { Sim3DView } from './sim3d/Sim3DView'
 import { SafetyBadge } from './safety/SafetyBadge'
 import { useEditorStore } from './state/useEditorStore'
@@ -73,7 +74,7 @@ const BOARD_OPTIONS: { value: Board; label: string }[] = [
 ]
 
 const SIDE_PANEL_OPTIONS: { value: SidePanelTab; label: string }[] = [
-  { value: 'properties', label: 'Propriedades' },
+  { value: 'properties', label: 'Objeto' },
   { value: 'environment', label: 'Ambiente' },
   { value: 'metrics', label: 'Métricas' },
   { value: 'analysis', label: 'Análise' },
@@ -834,7 +835,7 @@ export function EditorPage() {
                   options={SIDE_PANEL_OPTIONS}
                   value={sidePanelTab}
                   onChange={setSidePanelTab}
-                  className="w-full [&>button]:flex-1"
+                  className="w-full [&>button]:min-w-0 [&>button]:flex-1 [&>button]:truncate [&>button]:px-1 [&>button]:text-[11.5px]"
                 />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto p-3 scrollbar-slim">
@@ -879,7 +880,7 @@ export function EditorPage() {
                     <FlowPropertiesPanel />
                   </div>
                 ) : (
-                  <PropertiesEmptyState />
+                  <FlowSummary />
                 )}
               </div>
             </>

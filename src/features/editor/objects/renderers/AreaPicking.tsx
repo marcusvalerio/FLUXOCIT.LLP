@@ -1,4 +1,5 @@
-import { Line, Rect, Text } from 'react-konva'
+import { Line, Rect } from 'react-konva'
+import { AreaLabel } from './AreaLabel'
 import type { ObjectRenderProps } from '../types'
 
 const COLOR = '#7C3AED'
@@ -29,7 +30,7 @@ export function AreaPicking({ widthPx, lengthPx, obj, compact }: ObjectRenderPro
         lineCap="round"
       />
       {!compact && (
-        <Text text={label} width={widthPx} height={lengthPx} align="center" verticalAlign="middle" fill={COLOR} fontStyle="600" fontSize={14} listening={false} />
+        <AreaLabel text={label} widthPx={widthPx} lengthPx={lengthPx} color={COLOR} />
       )}
     </>
   )

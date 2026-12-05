@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Box, Copy, Factory, LayoutGrid, LogOut, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react'
+import { Box, Copy, Factory, LayoutGrid, LogOut, MoreHorizontal, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react'
+import { LayoutThumbnail } from './LayoutThumbnail'
 import { InviteDialog } from '../../shared/ui/InviteDialog'
 import { listMyTeams, setLayoutTeam, type TeamRef } from '../../shared/data/RemoteLayoutRepository'
 import { layoutRepository } from '../../shared/data/repository'
@@ -19,6 +20,9 @@ import type { LayoutSummary } from '../../types/layout'
 
 /** Ambiente de projetos — a porta de entrada do app. Abre sem conta e sem sessão: os projetos
  * ficam neste dispositivo (LocalLayoutRepository, via a facade shared/data/repository). */
+const cardMenuItem =
+  'flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-surface-alt md:min-h-9'
+
 export function LayoutsListPage() {
   const navigate = useNavigate()
   const accountMode = isAccountModeEnabled()
@@ -34,6 +38,19 @@ export function LayoutsListPage() {
   const [newWidthM, setNewWidthM] = useState(String(DEFAULT_ENV_WIDTH_M))
   const [newHeightM, setNewHeightM] = useState(String(DEFAULT_ENV_HEIGHT_M))
   const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [menuFor, setMenuFor] = useState<string | null>(null)
+  useEffect(() => {
+    if (!menuFor) return
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest('[data-card-menu]')) setMenuFor(null)
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [menuFor])
   const [renameValue, setRenameValue] = useState('')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -325,9 +342,7 @@ export function LayoutsListPage() {
                   className="text-left flex-1"
                   disabled={busyId === layout.id}
                 >
-                  <div className="aspect-video rounded-md bg-surface-alt border border-border mb-3 flex items-center justify-center">
-                    <LayoutGrid size={28} className="text-text-disabled" />
-                  </div>
+                  <LayoutThumbnail id={layout.id} updatedAt={layout.updatedAt} />
                   {renamingId === layout.id ? (
                     <input
                       autoFocus
@@ -374,49 +389,39 @@ export function LayoutsListPage() {
                     ))}
                   </select>
                 )}
-                <div className="flex justify-end gap-1">
-                  {accountMode && (
-                    <IconButton
-                      label="Convidar pessoa para este projeto"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setInviteFor(layout)
-                      }}
-                      disabled={busyId === layout.id}
-                    >
-                      <UserPlus size={16} />
-                    </IconButton>
+                <div className="relative flex justify-end" data-card-menu>
+                  <IconButton
+                    label="Mais ações do projeto"
+                    aria-haspopup="menu"
+                    aria-expanded={menuFor === layout.id}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setMenuFor((v) => (v === layout.id ? null : layout.id))
+                    }}
+                    disabled={busyId === layout.id}
+                  >
+                    <MoreHorizontal size={18} />
+                  </IconButton>
+                  {menuFor === layout.id && (
+                    <div role="menu" className="absolute bottom-full right-0 z-20 mb-1 min-w-48 rounded-lg border border-border bg-surface-raised p-1 shadow-lg animate-fade-in">
+                      {accountMode && (
+                        <button role="menuitem" className={cardMenuItem} onClick={() => { setMenuFor(null); setInviteFor(layout) }}>
+                          <UserPlus size={16} className="text-text-secondary" /> Convidar pessoa
+                        </button>
+                      )}
+                      <button role="menuitem" className={cardMenuItem} onClick={() => { setMenuFor(null); startRename(layout) }}>
+                        <Pencil size={16} className="text-text-secondary" /> Renomear
+                      </button>
+                      <button role="menuitem" className={cardMenuItem} onClick={() => { setMenuFor(null); handleDuplicate(layout.id) }}>
+                        <Copy size={16} className="text-text-secondary" /> Duplicar
+                      </button>
+                      {layout.isOwner !== false && (
+                        <button role="menuitem" className={`${cardMenuItem} text-danger`} onClick={() => { setMenuFor(null); setPendingDeleteId(layout.id) }}>
+                          <Trash2 size={16} /> Excluir projeto
+                        </button>
+                      )}
+                    </div>
                   )}
-                  <IconButton
-                    label="Renomear"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      startRename(layout)
-                    }}
-                    disabled={busyId === layout.id}
-                  >
-                    <Pencil size={16} />
-                  </IconButton>
-                  <IconButton
-                    label="Duplicar"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleDuplicate(layout.id)
-                    }}
-                    disabled={busyId === layout.id}
-                  >
-                    <Copy size={16} />
-                  </IconButton>
-                  {layout.isOwner !== false && <IconButton
-                    label="Excluir projeto"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setPendingDeleteId(layout.id)
-                    }}
-                    disabled={busyId === layout.id}
-                  >
-                    <Trash2 size={16} className="text-danger" />
-                  </IconButton>}
                 </div>
               </Panel>
             ))}

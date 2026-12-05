@@ -1,5 +1,6 @@
-import { Arrow, Rect, Text } from 'react-konva'
+import { Arrow, Rect } from 'react-konva'
 import { AREA_TYPE_COLORS } from '../../../../shared/lib/colors'
+import { AreaLabel } from './AreaLabel'
 import type { ObjectRenderProps } from '../types'
 
 const COLOR = AREA_TYPE_COLORS.receiving
@@ -24,7 +25,7 @@ export function AreaReceiving({ widthPx, lengthPx, obj, compact }: ObjectRenderP
         pointerWidth={arrowSize * 0.3}
       />
       {!compact && (
-        <Text text={label} width={widthPx} height={lengthPx} align="center" verticalAlign="middle" fill={COLOR} fontStyle="600" fontSize={14} listening={false} />
+        <AreaLabel text={label} widthPx={widthPx} lengthPx={lengthPx} color={COLOR} />
       )}
     </>
   )

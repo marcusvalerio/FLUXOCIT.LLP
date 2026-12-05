@@ -1,7 +1,8 @@
-import { Line, Rect, Text } from 'react-konva'
+import { Line, Rect } from 'react-konva'
+import { AreaLabel } from './AreaLabel'
 import type { ObjectRenderProps } from '../types'
 
-const COLOR = '#0EA5E9'
+const COLOR = '#4F46E5'
 
 /** A conference/inspection zone: translucent tinted floor area plus a clipboard-checkmark
  * pictogram. */
@@ -23,7 +24,7 @@ export function AreaInspection({ widthPx, lengthPx, obj, compact }: ObjectRender
         lineJoin="round"
       />
       {!compact && (
-        <Text text={label} width={widthPx} height={lengthPx} align="center" verticalAlign="middle" fill={COLOR} fontStyle="600" fontSize={14} listening={false} />
+        <AreaLabel text={label} widthPx={widthPx} lengthPx={lengthPx} color={COLOR} />
       )}
     </>
   )

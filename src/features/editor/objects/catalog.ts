@@ -174,8 +174,9 @@ export const OBJECT_CATALOG: Record<ObjectTypeKey, ObjectTypeDefinition> = {
     key: 'corridor',
     category: 'storage',
     label: 'Corredor',
-    defaultWidth: 300,
-    defaultLength: 150,
+    // 10 m de comprimento × 3,5 m de largura: o mínimo usual para empilhadeira contrabalançada.
+    defaultWidth: 1000,
+    defaultLength: 350,
     resizable: true,
     render: Corridor,
     propertyFields: [
@@ -190,7 +191,7 @@ export const OBJECT_CATALOG: Record<ObjectTypeKey, ObjectTypeDefinition> = {
         compute: (obj) => `${(getRecommendedCorridorWidthCm(obj.properties.corridorType) / 100).toFixed(2)} m`,
       },
     ],
-    defaultProperties: { corridorType: 'mixed', direction: 'two-way' },
+    defaultProperties: { corridorType: 'forklift', direction: 'two-way' },
   },
   pallet: {
     key: 'pallet',

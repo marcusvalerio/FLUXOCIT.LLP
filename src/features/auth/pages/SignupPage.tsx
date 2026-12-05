@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthLayout, ErrorBanner } from '../AuthLayout'
 import { useAuthStore } from '../state/useAuthStore'
-import { apiFetch } from '../../../shared/data/apiClient'
+import { ApiError, apiFetch } from '../../../shared/data/apiClient'
 import { Button } from '../../../shared/ui/Button'
 import { TextField } from '../../../shared/ui/TextField'
 
@@ -32,7 +32,14 @@ export function SignupPage() {
             : 'Convite válido — é só criar sua conta.',
         ),
       )
-      .catch(() => setLocalError('Esse convite não vale mais. Peça um novo a quem convidou você.'))
+      .catch((err) =>
+        setLocalError(
+          // Só 404/410 significa convite inválido; o resto (sem internet, servidor fora) não é culpa do convite.
+          err instanceof ApiError && (err.status === 404 || err.status === 410)
+            ? 'Esse convite não vale mais. Peça um novo a quem convidou você.'
+            : 'Não deu para conferir o convite agora (sem conexão com o servidor). Você ainda pode se cadastrar com o código.',
+        ),
+      )
   }, [initialCode])
 
   async function handleSubmit(e: FormEvent) {

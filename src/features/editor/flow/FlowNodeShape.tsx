@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Circle, Group, Rect, Text } from 'react-konva'
 import type Konva from 'konva'
 import { FLOW_NODE_SIZE, FLOW_NODE_TYPE_COLORS, FLOW_NODE_TYPE_LABELS, type FlowNode } from '../../../types/flow'
@@ -5,7 +6,15 @@ import { FLOW_NODE_SIZE, FLOW_NODE_TYPE_COLORS, FLOW_NODE_TYPE_LABELS, type Flow
 interface FlowNodeShapeProps {
   node: FlowNode
   selected: boolean
-  linked: boolean
+  /** Nome do objeto do layout ao qual a etapa está ligada (ex.: "Rua A"), ou undefined. */
+  linkedLabel?: string
+  /** Capacidade e tempo já formatados ("120 pallets/h · 15 min"), ou ''. */
+  metric: string
+  bottleneck: boolean
+  /** Esta etapa está sob o cursor enquanto se arrasta uma nova conexão. */
+  dropTarget: boolean
+  /** Há uma conexão sendo criada (mostra as alças de todas as etapas como alvo). */
+  connecting: boolean
   editing: boolean
   onSelect: (id: string) => void
   /** Início do arraste — usado para registrar a posição de origem no histórico. */
@@ -18,16 +27,24 @@ interface FlowNodeShapeProps {
 }
 
 const { width, height } = FLOW_NODE_SIZE
+const INK = '#16181D'
+const MUTE = '#585D66'
+const RED = '#DC2626'
 /** Soft cap on a Fluxo node's name — generous for any real process-step label, just a safety net
  * against pasting something absurdly long into the inline editor (see FlowCanvas's overlay input). */
 export const MAX_NODE_NAME_LENGTH = 80
 
-/** A process-step box: rounded rect tinted by type, name/type label, and a small connect handle
- * on the right edge the user drags to another node to create a directional connection. */
+/** Uma etapa do processo: cartão claro com a barra na cor do tipo, nome numa linha, uma linha
+ * secundária com a área do layout e/ou capacidade e tempo, selo de gargalo, e a alça de conexão
+ * na borda direita, que só aparece ao passar o mouse, na seleção ou enquanto se conecta. */
 export function FlowNodeShape({
   node,
   selected,
-  linked,
+  linkedLabel,
+  metric,
+  bottleneck,
+  dropTarget,
+  connecting,
   editing,
   onSelect,
   onDragStart,
@@ -37,9 +54,14 @@ export function FlowNodeShape({
   onStartEdit,
   registerRef,
 }: FlowNodeShapeProps) {
+  const [hover, setHover] = useState(false)
   const color = FLOW_NODE_TYPE_COLORS[node.type]
-  const defaultLabel = FLOW_NODE_TYPE_LABELS[node.type]
-  const label = node.name?.trim() || defaultLabel
+  const label = node.name?.trim() || FLOW_NODE_TYPE_LABELS[node.type]
+  // Quando a área do layout tem o mesmo nome da etapa, o chip só diz que está ligada.
+  const linkText = linkedLabel ? (linkedLabel.toLowerCase().startsWith(label.toLowerCase().slice(0, 6)) ? '▦' : `▦ ${linkedLabel}`) : ''
+  const sub = [linkText, metric].filter(Boolean).join(' ')
+  const showHandle = hover || selected || connecting
+  const border = dropTarget ? '#0796D7' : bottleneck ? RED : selected ? color : '#CFCAC0'
 
   return (
     <Group
@@ -48,6 +70,8 @@ export function FlowNodeShape({
       x={node.x}
       y={node.y}
       draggable
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
       onDragStart={(e) => onDragStart?.(node.id, e.target.x(), e.target.y())}
       onDragMove={(e) => onDragMove(node.id, e.target.x(), e.target.y())}
       onDragEnd={(e) => onDragEnd(node.id, e.target.x(), e.target.y())}
@@ -56,35 +80,52 @@ export function FlowNodeShape({
       onDblClick={() => onStartEdit(node.id)}
       onDblTap={() => onStartEdit(node.id)}
     >
-      <Rect width={width} height={height} fill={color} opacity={0.14} stroke={color} strokeWidth={selected ? 3 : 1.5} cornerRadius={10} shadowColor="#000000" shadowOpacity={selected ? 0.18 : 0.08} shadowBlur={8} />
+      <Rect
+        width={width}
+        height={height}
+        fill="#FFFFFF"
+        stroke={border}
+        strokeWidth={selected || dropTarget || bottleneck ? 2.5 : 1}
+        cornerRadius={10}
+        shadowColor="#000000"
+        shadowOpacity={selected || dropTarget ? 0.16 : 0.06}
+        shadowBlur={8}
+      />
       <Rect x={0} y={0} width={6} height={height} fill={color} cornerRadius={[10, 0, 0, 10]} />
       {!editing && (
-        <Text
-          text={label}
-          x={14}
-          y={0}
-          width={width - 28}
-          height={height}
-          verticalAlign="middle"
-          fontSize={14}
-          fontStyle="600"
-          fill={color}
-          wrap="word"
-          ellipsis
-        />
+        <>
+          <Text
+            text={label}
+            x={16}
+            y={sub ? 14 : 0}
+            width={width - 30}
+            height={sub ? 18 : height}
+            verticalAlign="middle"
+            fontSize={14}
+            fontStyle="600"
+            fill={INK}
+            wrap="none"
+            ellipsis
+            listening={false}
+          />
+          {sub && (
+            <Text text={sub} x={16} y={36} width={width - 30} fontSize={11} fill={MUTE} wrap="none" ellipsis listening={false} />
+          )}
+        </>
       )}
-      {linked && (
-        <Circle x={width - 14} y={14} radius={4} fill="#16A34A" stroke="#FFFFFF" strokeWidth={1} />
+      {bottleneck && (
+        <Group x={width - 62} y={-10} listening={false}>
+          <Rect width={58} height={18} fill={RED} cornerRadius={9} />
+          <Text text="Gargalo" width={58} height={18} align="center" verticalAlign="middle" fontSize={10} fontStyle="600" fill="#FFFFFF" />
+        </Group>
       )}
-      {/* Connect handle — press-and-drag from here to another node to create a connection.
-          Plain pointer events (no Konva `draggable`) so the gesture is fully driven by
-          FlowCanvas's own stage-level mousemove/touchmove/mouseup, which both draws the
-          rubber-band line and detects the drop target. */}
+      {/* Alça de conexão: pressione e arraste até outra etapa. Eventos simples (sem `draggable`
+          do Konva) — o FlowCanvas desenha a prévia e detecta o alvo no próprio stage. */}
       <Circle
         x={width}
         y={height / 2}
-        radius={9}
-        hitStrokeWidth={12}
+        radius={showHandle ? 7 : 0.01}
+        hitStrokeWidth={showHandle ? 14 : 22}
         fill="#FFFFFF"
         stroke={color}
         strokeWidth={2}

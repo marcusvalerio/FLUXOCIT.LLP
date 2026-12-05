@@ -80,7 +80,7 @@ export const CORRIDOR_MIN_WIDTH_CM: Record<string, number> = {
   picking: 90,
   mixed: 200,
   pallets: 250,
-  forklift: 320,
+  forklift: 350,
 }
 const DEFAULT_CORRIDOR_MIN_WIDTH_CM = 150
 

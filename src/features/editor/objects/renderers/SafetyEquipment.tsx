@@ -6,15 +6,16 @@ const YELLOW = '#FACC15'
 const GREEN = '#16A34A'
 const WHITE = '#FFFFFF'
 
-/** Extintor: a demarcação de piso usual (quadrado vermelho com borda amarela) com o cilindro do
+/** Extintor: demarcação de piso em contorno vermelho (sem preenchimento chapado, para não dominar a planta) com o cilindro do
  * extintor ao centro, visto de cima. */
 export function FireExtinguisher({ widthPx, lengthPx }: ObjectRenderProps) {
   const r = Math.min(widthPx, lengthPx) * 0.22
   return (
     <>
-      <Rect width={widthPx} height={lengthPx} fill={RED} stroke={YELLOW} strokeWidth={Math.max(2, Math.min(widthPx, lengthPx) * 0.1)} />
-      <Circle x={widthPx / 2} y={lengthPx / 2} radius={r} fill={WHITE} stroke="#7F1D1D" strokeWidth={1.5} />
-      <Circle x={widthPx / 2} y={lengthPx / 2} radius={r * 0.4} fill="#111827" />
+      <Rect width={widthPx} height={lengthPx} fill={RED} opacity={0.1} />
+      <Rect width={widthPx} height={lengthPx} stroke={RED} strokeWidth={1.5} cornerRadius={2} />
+      <Circle x={widthPx / 2} y={lengthPx / 2} radius={r} stroke={RED} strokeWidth={1.5} />
+      <Circle x={widthPx / 2} y={lengthPx / 2} radius={r * 0.4} fill={RED} />
     </>
   )
 }
@@ -24,8 +25,9 @@ export function FireHydrant({ widthPx, lengthPx }: ObjectRenderProps) {
   const size = Math.min(widthPx, lengthPx) * 0.7
   return (
     <>
-      <Rect width={widthPx} height={lengthPx} fill={RED} stroke="#7F1D1D" strokeWidth={2} cornerRadius={2} />
-      <Text text="H" width={widthPx} height={lengthPx} align="center" verticalAlign="middle" fontSize={size} fontStyle="bold" fill={WHITE} />
+      <Rect width={widthPx} height={lengthPx} fill={RED} opacity={0.1} />
+      <Rect width={widthPx} height={lengthPx} stroke={RED} strokeWidth={1.5} cornerRadius={2} />
+      <Text text="H" width={widthPx} height={lengthPx} align="center" verticalAlign="middle" fontSize={size} fontStyle="bold" fill={RED} />
     </>
   )
 }
@@ -36,11 +38,12 @@ export function EmergencyExit({ widthPx, lengthPx }: ObjectRenderProps) {
   const pad = widthPx * 0.15
   return (
     <>
-      <Rect width={widthPx} height={lengthPx} fill={GREEN} stroke="#14532D" strokeWidth={1.5} cornerRadius={2} />
-      <Line points={[pad, cy, widthPx - pad, cy]} stroke={WHITE} strokeWidth={Math.max(2, lengthPx * 0.15)} lineCap="round" />
+      <Rect width={widthPx} height={lengthPx} fill={GREEN} opacity={0.1} />
+      <Rect width={widthPx} height={lengthPx} stroke={GREEN} strokeWidth={1.5} cornerRadius={2} />
+      <Line points={[pad, cy, widthPx - pad, cy]} stroke={GREEN} strokeWidth={Math.max(2, lengthPx * 0.15)} lineCap="round" />
       <Line
         points={[widthPx - pad - lengthPx * 0.3, cy - lengthPx * 0.28, widthPx - pad, cy, widthPx - pad - lengthPx * 0.3, cy + lengthPx * 0.28]}
-        stroke={WHITE}
+        stroke={GREEN}
         strokeWidth={Math.max(2, lengthPx * 0.15)}
         lineCap="round"
         lineJoin="round"
@@ -66,9 +69,10 @@ export function Eyewash({ widthPx, lengthPx }: ObjectRenderProps) {
   const len = s * 0.6
   return (
     <>
-      <Rect width={widthPx} height={lengthPx} fill={GREEN} stroke="#14532D" strokeWidth={2} cornerRadius={3} />
-      <Rect x={(widthPx - arm) / 2} y={(lengthPx - len) / 2} width={arm} height={len} fill={WHITE} />
-      <Rect x={(widthPx - len) / 2} y={(lengthPx - arm) / 2} width={len} height={arm} fill={WHITE} />
+      <Rect width={widthPx} height={lengthPx} fill={GREEN} opacity={0.1} />
+      <Rect width={widthPx} height={lengthPx} stroke={GREEN} strokeWidth={1.5} cornerRadius={3} />
+      <Rect x={(widthPx - arm) / 2} y={(lengthPx - len) / 2} width={arm} height={len} fill={GREEN} />
+      <Rect x={(widthPx - len) / 2} y={(lengthPx - arm) / 2} width={len} height={arm} fill={GREEN} />
     </>
   )
 }

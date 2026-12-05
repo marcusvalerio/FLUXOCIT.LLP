@@ -1,32 +1,20 @@
 import { Rect } from 'react-konva'
-import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
+import { EQ, EQ_BODY, EQ_FORK, FrontArrow } from './equipmentStyle'
 
-/** Rotation 0deg = front (forks) pointing toward -Y (top of the object's local bounding box). */
+/** Empilhadeira contrabalançada. Rotação 0° = garfos para -Y. Corpo largo, contrapeso maciço na
+ * traseira e mastro atravessado entre o corpo e os garfos. */
 export function Forklift({ widthPx, lengthPx }: ObjectRenderProps) {
-  const forkZoneHeight = lengthPx * 0.35
-  const bodyHeight = lengthPx - forkZoneHeight
-  const forkWidth = widthPx * 0.2
-
+  const fork = lengthPx * 0.35
+  const body = lengthPx - fork
   return (
     <>
-      <Rect
-        y={forkZoneHeight}
-        width={widthPx}
-        height={bodyHeight}
-        fill={CATEGORY_COLORS.equipment}
-        cornerRadius={3}
-      />
-      <Rect
-        x={widthPx * 0.15}
-        y={forkZoneHeight * 0.35}
-        width={widthPx * 0.7}
-        height={forkZoneHeight * 0.4}
-        fill={CATEGORY_COLORS.equipment}
-        opacity={0.6}
-      />
-      <Rect x={widthPx * 0.15} y={0} width={forkWidth} height={forkZoneHeight} fill="#1E3A8A" />
-      <Rect x={widthPx * 0.65} y={0} width={forkWidth} height={forkZoneHeight} fill="#1E3A8A" />
+      <Rect y={fork} width={widthPx} height={body} cornerRadius={3} {...EQ_BODY} />
+      <Rect y={lengthPx - body * 0.28} width={widthPx} height={body * 0.28} fill={EQ} opacity={0.45} cornerRadius={[0, 0, 3, 3]} />
+      <Rect x={widthPx * 0.1} y={fork - lengthPx * 0.05} width={widthPx * 0.8} height={lengthPx * 0.05} fill={EQ} />
+      <Rect x={widthPx * 0.15} y={0} width={widthPx * 0.16} height={fork} {...EQ_FORK} />
+      <Rect x={widthPx * 0.69} y={0} width={widthPx * 0.16} height={fork} {...EQ_FORK} />
+      <FrontArrow cx={widthPx / 2} cy={fork + body * 0.38} size={Math.min(widthPx, body) * 0.3} />
     </>
   )
 }

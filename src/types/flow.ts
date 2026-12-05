@@ -107,7 +107,7 @@ export const FLOW_NODE_TYPE_LABELS: Record<FlowNodeType, string> = {
  * no área-subtype equivalent there, matching AreaInspection.tsx's own accent. */
 export const FLOW_NODE_TYPE_COLORS: Record<FlowNodeType, string> = {
   receiving: '#0D9488',
-  inspection: '#0EA5E9',
+  inspection: '#4F46E5',
   storage: '#B45309',
   picking: '#7C3AED',
   staging: '#D97706',
