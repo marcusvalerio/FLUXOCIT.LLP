@@ -8,7 +8,11 @@
       "destination": "/api?__path=:path*"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/landing",
+      "destination": "/landing/index.html"
+    },
+    {
+      "source": "/((?!api/|landing/).*)",
       "destination": "/index.html"
     }
   ]
