@@ -94,11 +94,19 @@ export interface Layout {
 export type LayoutSummary = Pick<
   Layout,
   'id' | 'organizationId' | 'name' | 'description' | 'createdAt' | 'updatedAt'
->
+> & {
+  /** Equipe que compartilha o projeto (só no modo com conta). */
+  teamId?: string | null
+  teamName?: string | null
+  ownerEmail?: string | null
+  /** false quando o projeto é de outra pessoa da equipe. */
+  isOwner?: boolean
+}
 
 export interface NewLayoutInput {
   name: string
   description?: string
   widthM?: number
   heightM?: number
+  teamId?: string | null
 }

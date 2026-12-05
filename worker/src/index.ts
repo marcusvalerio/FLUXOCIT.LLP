@@ -3,6 +3,7 @@ import { cors } from 'hono/cors'
 import { authRoutes } from './routes/auth'
 import { projectRoutes } from './routes/projects'
 import { adminRoutes } from './routes/admin'
+import { teamRoutes } from './routes/teams'
 import type { Env } from './types'
 
 const app = new Hono<{ Bindings: Env }>()
@@ -29,6 +30,7 @@ app.get('/api/health', async (c) => {
 app.route('/api/auth', authRoutes)
 app.route('/api/projects', projectRoutes)
 app.route('/api/admin', adminRoutes)
+app.route('/api/teams', teamRoutes)
 
 app.notFound((c) => c.json({ error: 'Não encontrado.' }, 404))
 app.onError((err, c) => {

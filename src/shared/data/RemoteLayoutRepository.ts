@@ -9,6 +9,25 @@ interface ApiProjectSummary {
   description: string | null
   createdAt: string
   updatedAt: string
+  teamId?: string | null
+  teamName?: string | null
+  ownerEmail?: string | null
+  isOwner?: boolean
+}
+
+export interface TeamRef {
+  id: string
+  name: string
+}
+
+/** Equipes de quem está logado. */
+export async function listMyTeams(): Promise<TeamRef[]> {
+  return (await apiFetch<{ teams: TeamRef[] }>('/api/teams')).teams
+}
+
+/** Move um projeto para uma equipe (ou de volta para pessoal com null). Só o dono pode. */
+export async function setLayoutTeam(id: string, teamId: string | null): Promise<void> {
+  await apiFetch(`/api/projects/${id}`, { method: 'PATCH', body: JSON.stringify({ teamId }) })
 }
 
 interface ApiProjectFull extends ApiProjectSummary {
@@ -33,6 +52,10 @@ function toLayoutSummary(p: ApiProjectSummary, userId: string): LayoutSummary {
     description: p.description ?? undefined,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
+    teamId: p.teamId ?? null,
+    teamName: p.teamName ?? null,
+    ownerEmail: p.ownerEmail ?? null,
+    isOwner: p.isOwner ?? true,
   }
 }
 

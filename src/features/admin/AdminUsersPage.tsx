@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { IconButton } from '../../shared/ui/IconButton'
 import { Panel } from '../../shared/ui/Panel'
 import { TextField } from '../../shared/ui/TextField'
+import { AdminTeamsPanel } from './AdminTeamsPanel'
 
 export interface AdminUser {
   id: string
@@ -116,7 +117,7 @@ export function AdminUsersPage() {
           <IconButton label="Voltar aos projetos" onClick={() => navigate('/projects')}>
             <ArrowLeft size={18} />
           </IconButton>
-          <h1 className="font-heading text-lg font-semibold text-text-primary">Usuários</h1>
+          <h1 className="font-heading text-lg font-semibold text-text-primary">Usuários e equipes</h1>
         </div>
       </header>
 
@@ -196,6 +197,7 @@ export function AdminUsersPage() {
             </div>
           ))}
         </Panel>
+        {users && <AdminTeamsPanel users={users} />}
       </main>
 
       {confirm && (

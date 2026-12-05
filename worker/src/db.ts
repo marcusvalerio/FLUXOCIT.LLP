@@ -110,9 +110,16 @@ export async function consumePasswordResetToken(env: Env, tokenHash: string): Pr
 
 // --- projects ---
 
+/** Quem pode abrir/editar um projeto: o dono, ou qualquer membro da equipe do projeto. */
+const canAccess = (n: number) =>
+  `(projects.user_id = ?${n} OR projects.team_id IN (SELECT team_id FROM team_members WHERE user_id = ?${n}))`
+
+const PROJECT_SELECT = `SELECT projects.*, teams.name AS team_name, users.email AS owner_email
+  FROM projects LEFT JOIN teams ON teams.id = projects.team_id JOIN users ON users.id = projects.user_id`
+
 export async function listProjectsForUser(env: Env, userId: string): Promise<ProjectRow[]> {
   const { results } = await env.DB.prepare(
-    'SELECT * FROM projects WHERE user_id = ?1 ORDER BY updated_at DESC',
+    `${PROJECT_SELECT} WHERE ${canAccess(1)} ORDER BY projects.updated_at DESC`,
   )
     .bind(userId)
     .all<ProjectRow>()
@@ -120,7 +127,7 @@ export async function listProjectsForUser(env: Env, userId: string): Promise<Pro
 }
 
 export async function findProjectForUser(env: Env, id: string, userId: string): Promise<ProjectRow | null> {
-  const row = await env.DB.prepare('SELECT * FROM projects WHERE id = ?1 AND user_id = ?2')
+  const row = await env.DB.prepare(`${PROJECT_SELECT} WHERE projects.id = ?1 AND ${canAccess(2)}`)
     .bind(id, userId)
     .first<ProjectRow>()
   return row ?? null
@@ -131,6 +138,7 @@ export interface NewProjectInput {
   description?: string
   widthM?: number
   heightM?: number
+  teamId?: string | null
 }
 
 export async function createProject(env: Env, userId: string, input: NewProjectInput): Promise<ProjectRow> {
@@ -152,12 +160,13 @@ export async function createProject(env: Env, userId: string, input: NewProjectI
     version: 1,
     created_at: now,
     updated_at: now,
+    team_id: input.teamId ?? null,
   }
   await env.DB.prepare(
     `INSERT INTO projects
       (id, user_id, name, description, status, scale_px_per_meter, grid_step_m, width_m, height_m,
-       layout_objects, flow_nodes, flow_connections, version, created_at, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)`,
+       layout_objects, flow_nodes, flow_connections, version, created_at, updated_at, team_id)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)`,
   )
     .bind(
       row.id,
@@ -175,6 +184,7 @@ export async function createProject(env: Env, userId: string, input: NewProjectI
       row.version,
       row.created_at,
       row.updated_at,
+      row.team_id ?? null,
     )
     .run()
   return row
@@ -182,7 +192,7 @@ export async function createProject(env: Env, userId: string, input: NewProjectI
 
 export async function renameProject(env: Env, id: string, userId: string, name: string): Promise<boolean> {
   const result = await env.DB.prepare(
-    'UPDATE projects SET name = ?1, updated_at = ?2 WHERE id = ?3 AND user_id = ?4',
+    `UPDATE projects SET name = ?1, updated_at = ?2 WHERE id = ?3 AND ${canAccess(4)}`,
   )
     .bind(name, nowIso(), id, userId)
     .run()
@@ -219,7 +229,7 @@ export async function saveProjectLayout(
        grid_step_m = COALESCE(?5, grid_step_m),
        version = version + 1,
        updated_at = ?6
-     WHERE id = ?7 AND user_id = ?8`,
+     WHERE id = ?7 AND ${canAccess(8)}`,
   )
     .bind(
       JSON.stringify(input.objects),
@@ -243,7 +253,7 @@ export async function saveProjectFlow(
   flowConnections: unknown[],
 ): Promise<boolean> {
   const result = await env.DB.prepare(
-    'UPDATE projects SET flow_nodes = ?1, flow_connections = ?2, version = version + 1, updated_at = ?3 WHERE id = ?4 AND user_id = ?5',
+    `UPDATE projects SET flow_nodes = ?1, flow_connections = ?2, version = version + 1, updated_at = ?3 WHERE id = ?4 AND ${canAccess(5)}`,
   )
     .bind(JSON.stringify(flowNodes), JSON.stringify(flowConnections), nowIso(), id, userId)
     .run()
@@ -264,8 +274,8 @@ export async function duplicateProject(env: Env, source: ProjectRow, newName: st
   await env.DB.prepare(
     `INSERT INTO projects
       (id, user_id, name, description, status, scale_px_per_meter, grid_step_m, width_m, height_m,
-       layout_objects, flow_nodes, flow_connections, version, created_at, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)`,
+       layout_objects, flow_nodes, flow_connections, version, created_at, updated_at, team_id)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)`,
   )
     .bind(
       row.id,
@@ -283,6 +293,7 @@ export async function duplicateProject(env: Env, source: ProjectRow, newName: st
       row.version,
       row.created_at,
       row.updated_at,
+      row.team_id ?? null,
     )
     .run()
   return row
@@ -330,5 +341,80 @@ export async function countAdmins(env: Env): Promise<number> {
 export async function deleteUser(env: Env, userId: string): Promise<boolean> {
   // projetos, sessões e tokens saem junto (ON DELETE CASCADE)
   const r = await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(userId).run()
+  return (r.meta.changes ?? 0) > 0
+}
+
+// --- equipes ---
+
+export interface TeamRow {
+  id: string
+  name: string
+  created_at: string
+}
+
+export async function isTeamMember(env: Env, teamId: string, userId: string): Promise<boolean> {
+  const row = await env.DB.prepare('SELECT 1 AS ok FROM team_members WHERE team_id = ?1 AND user_id = ?2')
+    .bind(teamId, userId)
+    .first<{ ok: number }>()
+  return !!row
+}
+
+export async function listTeamsForUser(env: Env, userId: string): Promise<TeamRow[]> {
+  const { results } = await env.DB.prepare(
+    'SELECT teams.* FROM teams JOIN team_members m ON m.team_id = teams.id WHERE m.user_id = ?1 ORDER BY teams.name',
+  )
+    .bind(userId)
+    .all<TeamRow>()
+  return results
+}
+
+export async function listTeamsWithMembers(env: Env): Promise<(TeamRow & { members: { id: string; email: string }[] })[]> {
+  const { results: teams } = await env.DB.prepare('SELECT * FROM teams ORDER BY name').all<TeamRow>()
+  const { results: members } = await env.DB.prepare(
+    'SELECT m.team_id, users.id, users.email FROM team_members m JOIN users ON users.id = m.user_id ORDER BY users.email',
+  ).all<{ team_id: string; id: string; email: string }>()
+  return teams.map((t) => ({ ...t, members: members.filter((m) => m.team_id === t.id).map(({ id, email }) => ({ id, email })) }))
+}
+
+export async function createTeam(env: Env, name: string): Promise<TeamRow> {
+  const row = { id: newId(), name, created_at: nowIso() }
+  await env.DB.prepare('INSERT INTO teams (id, name, created_at) VALUES (?1, ?2, ?3)').bind(row.id, row.name, row.created_at).run()
+  return row
+}
+
+export async function renameTeam(env: Env, id: string, name: string): Promise<boolean> {
+  const r = await env.DB.prepare('UPDATE teams SET name = ?1 WHERE id = ?2').bind(name, id).run()
+  return (r.meta.changes ?? 0) > 0
+}
+
+/** Os projetos da equipe voltam a ser só do dono (team_id = NULL); nunca são apagados. */
+export async function deleteTeam(env: Env, id: string): Promise<boolean> {
+  await env.DB.prepare('UPDATE projects SET team_id = NULL WHERE team_id = ?1').bind(id).run()
+  await env.DB.prepare('DELETE FROM team_members WHERE team_id = ?1').bind(id).run()
+  const r = await env.DB.prepare('DELETE FROM teams WHERE id = ?1').bind(id).run()
+  return (r.meta.changes ?? 0) > 0
+}
+
+export async function addTeamMember(env: Env, teamId: string, userId: string): Promise<void> {
+  if (await isTeamMember(env, teamId, userId)) return
+  await env.DB.prepare('INSERT INTO team_members (team_id, user_id, created_at) VALUES (?1, ?2, ?3)')
+    .bind(teamId, userId, nowIso())
+    .run()
+}
+
+export async function removeTeamMember(env: Env, teamId: string, userId: string): Promise<boolean> {
+  const r = await env.DB.prepare('DELETE FROM team_members WHERE team_id = ?1 AND user_id = ?2').bind(teamId, userId).run()
+  return (r.meta.changes ?? 0) > 0
+}
+
+export async function teamExists(env: Env, id: string): Promise<boolean> {
+  return !!(await env.DB.prepare('SELECT 1 AS ok FROM teams WHERE id = ?1').bind(id).first<{ ok: number }>())
+}
+
+/** Move um projeto para uma equipe (ou de volta para pessoal com null). Só o dono pode. */
+export async function setProjectTeam(env: Env, id: string, userId: string, teamId: string | null): Promise<boolean> {
+  const r = await env.DB.prepare('UPDATE projects SET team_id = ?1, updated_at = ?2 WHERE id = ?3 AND user_id = ?4')
+    .bind(teamId, nowIso(), id, userId)
+    .run()
   return (r.meta.changes ?? 0) > 0
 }

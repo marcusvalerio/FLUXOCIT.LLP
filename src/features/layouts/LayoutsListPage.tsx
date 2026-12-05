@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Box, Copy, LayoutGrid, LogOut, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { listMyTeams, setLayoutTeam, type TeamRef } from '../../shared/data/RemoteLayoutRepository'
 import { layoutRepository } from '../../shared/data/repository'
 import { DEMO_PROJECT, buildDemoFlow, buildDemoObjects } from '../../shared/data/demoProject'
 import { isAccountModeEnabled } from '../../shared/data/authMode'
@@ -34,6 +35,24 @@ export function LayoutsListPage() {
   const [renameValue, setRenameValue] = useState('')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [teams, setTeams] = useState<TeamRef[]>([])
+  const [newTeamId, setNewTeamId] = useState('')
+
+  useEffect(() => {
+    if (accountMode) listMyTeams().then(setTeams).catch(() => setTeams([]))
+  }, [accountMode])
+
+  async function handleMoveTeam(id: string, teamId: string) {
+    setBusyId(id)
+    try {
+      await setLayoutTeam(id, teamId || null)
+      await refresh()
+    } catch {
+      setLoadError('Não foi possível mudar a equipe do projeto.')
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   const refresh = useCallback(async function refresh() {
     setLoading(true)
@@ -64,6 +83,7 @@ export function LayoutsListPage() {
       description: newDescription.trim() || undefined,
       widthM,
       heightM,
+      teamId: newTeamId || null,
     })
     navigate(`/editor/${layout.id}`)
   }
@@ -226,6 +246,21 @@ export function LayoutsListPage() {
               />
               <span className="text-text-secondary">m</span>
             </div>
+            {teams.length > 0 && (
+              <>
+                <label className="block text-sm font-medium text-text-secondary mb-2">Compartilhar com equipe</label>
+                <select
+                  value={newTeamId}
+                  onChange={(e) => setNewTeamId(e.target.value)}
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base mb-3"
+                >
+                  <option value="">Só eu (pessoal)</option>
+                  {teams.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </>
+            )}
             <div className="flex gap-2">
               <Button variant="primary" onClick={handleCreate}>
                 Criar
@@ -304,7 +339,29 @@ export function LayoutsListPage() {
                   <p className="text-xs text-text-secondary mt-1">
                     Atualizado em {new Date(layout.updatedAt).toLocaleDateString('pt-BR')}
                   </p>
+                  {layout.teamName && (
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      <Users size={12} /> {layout.teamName}
+                    </p>
+                  )}
+                  {layout.isOwner === false && layout.ownerEmail && (
+                    <p className="text-xs text-text-secondary mt-1 truncate">Criado por {layout.ownerEmail}</p>
+                  )}
                 </button>
+                {teams.length > 0 && layout.isOwner !== false && (
+                  <select
+                    aria-label="Equipe do projeto"
+                    value={layout.teamId ?? ''}
+                    disabled={busyId === layout.id}
+                    onChange={(e) => handleMoveTeam(layout.id, e.target.value)}
+                    className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs"
+                  >
+                    <option value="">Pessoal (só eu)</option>
+                    {teams.map((t) => (
+                      <option key={t.id} value={t.id}>Equipe: {t.name}</option>
+                    ))}
+                  </select>
+                )}
                 <div className="flex justify-end gap-1">
                   <IconButton
                     label="Renomear"
@@ -326,7 +383,7 @@ export function LayoutsListPage() {
                   >
                     <Copy size={16} />
                   </IconButton>
-                  <IconButton
+                  {layout.isOwner !== false && <IconButton
                     label="Excluir projeto"
                     onClick={(e) => {
                       e.stopPropagation()
@@ -335,7 +392,7 @@ export function LayoutsListPage() {
                     disabled={busyId === layout.id}
                   >
                     <Trash2 size={16} className="text-danger" />
-                  </IconButton>
+                  </IconButton>}
                 </div>
               </Panel>
             ))}

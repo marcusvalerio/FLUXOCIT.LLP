@@ -4,7 +4,9 @@ import {
   deleteProject,
   duplicateProject,
   findProjectForUser,
+  isTeamMember,
   listProjectsForUser,
+  setProjectTeam,
   renameProject,
   saveProjectFlow,
   saveProjectLayout,
@@ -17,19 +19,23 @@ export const projectRoutes = new Hono<{ Bindings: Env; Variables: { user: Sessio
 
 projectRoutes.use('*', requireAuth)
 
-function toSummary(row: ProjectRow) {
+function toSummary(row: ProjectRow, userId: string) {
   return {
     id: row.id,
     name: row.name,
     description: row.description,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    teamId: row.team_id ?? null,
+    teamName: row.team_name ?? null,
+    ownerEmail: row.owner_email ?? null,
+    isOwner: row.user_id === userId,
   }
 }
 
-function toFull(row: ProjectRow) {
+function toFull(row: ProjectRow, userId: string) {
   return {
-    ...toSummary(row),
+    ...toSummary(row, userId),
     scalePxPerMeter: row.scale_px_per_meter,
     gridStepM: row.grid_step_m,
     widthM: row.width_m ?? undefined,
@@ -43,32 +49,54 @@ function toFull(row: ProjectRow) {
 
 projectRoutes.get('/', async (c) => {
   const rows = await listProjectsForUser(c.env, c.get('user').id)
-  return c.json({ projects: rows.map(toSummary) })
+  const userId = c.get('user').id
+  return c.json({ projects: rows.map((r) => toSummary(r, userId)) })
 })
 
 projectRoutes.post('/', async (c) => {
   // O corpo é JSON arbitrário: cada campo é lido pelo tipo esperado. Nome ausente ou vazio cai
   // no padrão de propósito (criar projeto não deve exigir batismo); tipo errado não derruba nada.
   const body = await readJsonBody<Record<string, unknown>>(c)
-  const row = await createProject(c.env, c.get('user').id, {
+  const userId = c.get('user').id
+  const teamId = readString(body.teamId) ?? null
+  if (teamId && !(await isTeamMember(c.env, teamId, userId))) {
+    return c.json({ error: 'Você não faz parte dessa equipe.' }, 403)
+  }
+  const created = await createProject(c.env, userId, {
     name: readString(body.name) ?? 'Novo projeto',
     description: readString(body.description),
     widthM: readNumber(body.widthM),
     heightM: readNumber(body.heightM),
+    teamId,
   })
-  return c.json({ project: toFull(row) }, 201)
+  const row = (await findProjectForUser(c.env, created.id, userId)) ?? created
+  return c.json({ project: toFull(row, userId) }, 201)
 })
 
 projectRoutes.get('/:id', async (c) => {
   const row = await findProjectForUser(c.env, c.req.param('id'), c.get('user').id)
   if (!row) return c.json({ error: 'Projeto não encontrado.' }, 404)
-  return c.json({ project: toFull(row) })
+  return c.json({ project: toFull(row, c.get('user').id) })
 })
 
 projectRoutes.patch('/:id', async (c) => {
   const userId = c.get('user').id
   const id = c.req.param('id')
   const body = await readJsonBody<Record<string, unknown>>(c)
+
+  // Equipe: string = mover para a equipe; null = voltar a ser pessoal. Só o dono decide.
+  if ('teamId' in body) {
+    const teamId = body.teamId === null ? null : readString(body.teamId)
+    if (teamId === undefined) return c.json({ error: 'teamId inválido.' }, 400)
+    if (teamId && !(await isTeamMember(c.env, teamId, userId))) {
+      return c.json({ error: 'Você não faz parte dessa equipe.' }, 403)
+    }
+    if (!(await setProjectTeam(c.env, id, userId, teamId))) {
+      return c.json({ error: 'Só quem criou o projeto pode mudar a equipe dele.' }, 403)
+    }
+    if (!('name' in body)) return c.body(null, 204)
+  }
+
   const name = readString(body.name)
   if (!name) return c.json({ error: 'Nome não pode ser vazio.' }, 400)
 
@@ -87,8 +115,9 @@ projectRoutes.post('/:id/duplicate', async (c) => {
   const userId = c.get('user').id
   const source = await findProjectForUser(c.env, c.req.param('id'), userId)
   if (!source) return c.json({ error: 'Projeto não encontrado.' }, 404)
-  const copy = await duplicateProject(c.env, source, `${source.name} (cópia)`)
-  return c.json({ project: toFull(copy) }, 201)
+  // A cópia é de quem duplicou (e continua na mesma equipe, se houver).
+  const copy = await duplicateProject(c.env, { ...source, user_id: userId }, `${source.name} (cópia)`)
+  return c.json({ project: toFull({ ...copy, owner_email: c.get('user').email }, userId) }, 201)
 })
 
 projectRoutes.put('/:id/layout', async (c) => {

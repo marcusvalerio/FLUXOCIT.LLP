@@ -46,6 +46,10 @@ export interface ProjectRow {
   version: number
   created_at: string
   updated_at: string
+  team_id?: string | null
+  /** Só nas leituras com JOIN (lista/abrir). */
+  team_name?: string | null
+  owner_email?: string
 }
 
 export interface SessionUser {
