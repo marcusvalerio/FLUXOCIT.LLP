@@ -16,7 +16,7 @@ function shouldShow(): boolean {
 
 /**
  * Entrada do app (DS ARGUS.LLP): o "A" com a travessa em aurora, que desliza para a esquerda e
- * vira a inicial de ARGUS.LLP. Uma vez por sessão, ~2,9s, some com um clique ou tecla; quem pede
+ * abre espaço para o nome ARGUS.LLP ao lado. Uma vez por sessão, ~2,9s, some com um clique ou tecla; quem pede
  * "reduzir movimento" nunca a vê.
  */
 export function IntroSplash() {
@@ -77,7 +77,7 @@ export function IntroSplash() {
         </svg>
         <span className="argus-intro__rest" aria-hidden="true">
           <span>
-            RGUS<span className="text-primary">.</span>LLP
+            ARGUS<span className="text-primary">.</span>LLP
           </span>
         </span>
       </div>
