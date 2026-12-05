@@ -82,7 +82,7 @@ export function AdminTeamsPanel({ users }: { users: AdminUser[] }) {
           return (
             <div key={t.id} className="rounded-md border border-border p-3">
               <div className="flex items-center gap-2 mb-2">
-                <UsersRound size={18} className="text-primary" />
+                <UsersRound size={18} className="text-action" />
                 <p className="flex-1 font-medium text-text-primary">{t.name}</p>
                 <IconButton label={`Excluir equipe ${t.name}`} onClick={() => setPendingDelete(t)} disabled={busy}>
                   <Trash2 size={16} />

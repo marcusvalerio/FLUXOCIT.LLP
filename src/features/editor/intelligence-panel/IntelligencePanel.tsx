@@ -6,7 +6,7 @@ import { useProjectInsights } from './useProjectInsights'
 const SEVERITY_STYLE: Record<InsightSeverity, { icon: typeof Info; className: string; label: string }> = {
   critical: { icon: OctagonAlert, className: 'text-danger', label: 'Crítico' },
   warning: { icon: TriangleAlert, className: 'text-warning', label: 'Atenção' },
-  info: { icon: Info, className: 'text-primary', label: 'Informação' },
+  info: { icon: Info, className: 'text-action', label: 'Informação' },
 }
 
 const DOMAIN_LABEL: Record<Insight['domain'], string> = {
@@ -43,7 +43,7 @@ function InsightCard({ insight, onSelect }: { insight: Insight; onSelect: (insig
               <button
                 type="button"
                 onClick={() => onSelect(insight)}
-                className="ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-medium text-primary transition-colors duration-150 hover:bg-primary/10"
+                className="ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-medium text-action transition-colors duration-150 hover:bg-primary/10"
               >
                 Ver na prancheta
               </button>
@@ -101,7 +101,7 @@ export function IntelligencePanel({ active }: { active: boolean }) {
           </span>
         )}
         {summary.info > 0 && (
-          <span className="rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
+          <span className="rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-action">
             {summary.info} informaç{summary.info > 1 ? 'ões' : 'ão'}
           </span>
         )}

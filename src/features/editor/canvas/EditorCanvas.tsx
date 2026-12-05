@@ -65,6 +65,8 @@ export interface EditorCanvasHandle {
    * inteiro quando nada está selecionado). */
   centerOnSelection: () => void
   exportPng: () => void
+  /** A planta inteira como imagem, para a prancha de impressão (PDF). */
+  exportImage: () => { dataUrl: string; widthPx: number; heightPx: number; pxPerMeter: number } | null
 }
 
 interface EditorCanvasProps {
@@ -310,6 +312,16 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
           x: (size.width + RULER_SIZE) / 2 - centerXPx * camera.zoom,
           y: (size.height + RULER_SIZE) / 2 - centerYPx * camera.zoom,
         })
+      },
+      exportImage: () => {
+        const stage = exportStageRef.current
+        if (!stage) return null
+        return {
+          dataUrl: stage.toDataURL({ pixelRatio: 2 }),
+          widthPx: stage.width(),
+          heightPx: stage.height(),
+          pxPerMeter: scalePxPerMeter,
+        }
       },
       exportPng: () => {
         const stage = exportStageRef.current
@@ -941,7 +953,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
 
       {draftSnap && draftSnap.kind !== 'grid' && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 translate-y-2 rounded-md border border-primary/40 bg-surface/95 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary shadow-sm"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 translate-y-2 rounded-md border border-primary/40 bg-surface/95 px-1.5 py-0.5 text-[10px] font-medium leading-none text-action shadow-sm"
           style={{
             left: camera.x + cmToPx(draftSnap.point.x, scalePxPerMeter) * camera.zoom,
             top: camera.y + cmToPx(draftSnap.point.y, scalePxPerMeter) * camera.zoom,
@@ -953,7 +965,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
 
       {measureLine && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-md border border-primary/40 bg-surface/95 px-2 py-1 font-heading text-[11px] font-semibold leading-none tabular-nums text-primary shadow-sm"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-md border border-primary/40 bg-surface/95 px-2 py-1 font-heading text-[11px] font-semibold leading-none tabular-nums text-action shadow-sm"
           style={{ left: measureLine.screenX, top: measureLine.screenY }}
         >
           {measureLine.label}

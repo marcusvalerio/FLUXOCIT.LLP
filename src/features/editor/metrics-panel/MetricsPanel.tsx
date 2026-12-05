@@ -1,5 +1,7 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { useEditorStore } from '../state/useEditorStore'
+import { CapacitySection } from './CapacitySection'
+import { CompareSection } from './CompareSection'
 import { computeProjectMetrics } from '../../../shared/lib/metrics'
 import { computeOccupancyPercent, computeSpatialViolations } from '../../../shared/lib/spatialRules'
 
@@ -72,6 +74,16 @@ export function MetricsPanel() {
         <Row label="Docas" value={String(m.qtdDocas)} />
         <Row label="Comprimento de corredores" value={`${m.comprimentoCorredoresM.toFixed(1)} m`} />
         <Row label="Áreas" value={String(m.qtdAreas)} />
+      </div>
+
+      <div className="border-t border-border pt-3 space-y-2">
+        <SectionTitle>Capacidade de armazenagem</SectionTitle>
+        <CapacitySection />
+      </div>
+
+      <div className="border-t border-border pt-3 space-y-2">
+        <SectionTitle>Atual × proposta</SectionTitle>
+        <CompareSection />
       </div>
 
       <div className="border-t border-border pt-3 space-y-2">

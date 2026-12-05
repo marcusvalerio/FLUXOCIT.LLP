@@ -28,7 +28,7 @@ export function InvitePage() {
       {error && (
         <>
           <ErrorBanner message={error} />
-          <Link to="/projects" className="text-sm text-primary hover:underline">
+          <Link to="/projects" className="text-sm text-action hover:underline">
             Ir para meus projetos
           </Link>
         </>

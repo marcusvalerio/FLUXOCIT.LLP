@@ -46,6 +46,7 @@ import { Tug } from './renderers/Tug'
 import { Wall } from './renderers/Wall'
 import { Agv, AreaProduction, AssemblyLine, CncMachine, KanbanRack, Press, RobotCell, StretchWrapper, Workstation } from './renderers/Production'
 import type { ObjectTypeDefinition, PropertyFieldDefinition } from './types'
+import { rackPositions } from '../../../shared/lib/addressing'
 
 const BASE_FIELDS: PropertyFieldDefinition[] = [
   { key: 'name', label: 'Nome', kind: 'text' },
@@ -84,6 +85,9 @@ const EQUIPMENT_SPEC_FIELDS: PropertyFieldDefinition[] = [
 ]
 
 const STATION_OPTIONS = ['2', '3', '4', '5', '6', '8', '10', '12'].map((v) => ({ value: v, label: v }))
+
+const BAY_OPTIONS = Array.from({ length: 40 }, (_, i) => String(i + 1)).map((v) => ({ value: v, label: v }))
+const PALLETS_PER_BAY_OPTIONS = ['1', '2', '3'].map((v) => ({ value: v, label: v }))
 
 const LEVEL_OPTIONS = ['1', '2', '3', '4', '5', '6'].map((v) => ({ value: v, label: v }))
 
@@ -153,20 +157,18 @@ export const OBJECT_CATALOG: Record<ObjectTypeKey, ObjectTypeDefinition> = {
       ...BASE_FIELDS,
       ...DIMENSION_FIELDS,
       ADDRESS_FIELD,
-      { key: 'bays', label: 'Vãos', kind: 'select', options: LEVEL_OPTIONS },
+      { key: 'bays', label: 'Vãos', kind: 'select', options: BAY_OPTIONS },
       { key: 'levels', label: 'Níveis', kind: 'select', options: LEVEL_OPTIONS },
+      { key: 'palletsPerBay', label: 'Pallets por vão (em cada nível)', kind: 'select', options: PALLETS_PER_BAY_OPTIONS },
       {
         key: 'capacity',
         label: 'Capacidade (posições)',
         kind: 'info',
-        compute: (obj) => {
-          const bays = Number(obj.properties.bays ?? 3)
-          const levels = Number(obj.properties.levels ?? 3)
-          return String(bays * levels)
-        },
+        compute: (obj) => String(rackPositions(obj)),
       },
+      { key: 'occupied', label: 'Posições ocupadas (medidas em campo)', kind: 'number-plain', min: 0, step: 1 },
     ],
-    defaultProperties: { bays: 3, levels: 3 },
+    defaultProperties: { bays: 3, levels: 3, palletsPerBay: 2 },
   },
   corridor: {
     key: 'corridor',

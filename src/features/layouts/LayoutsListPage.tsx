@@ -164,8 +164,8 @@ export function LayoutsListPage() {
           <div className="flex min-w-0 shrink-0 items-center gap-2.5">
             <BrandMark size={26} title={null} className="text-text-primary" />
             <div className="min-w-0">
-              <h1 className="font-display text-lg font-semibold leading-tight text-text-primary">
-                ARGUS<span className="text-primary">.LLP</span>
+              <h1 className="font-brand text-lg font-bold leading-tight text-text-primary">
+                ARGUS<span className="text-primary">.</span>LLP
               </h1>
               <p className="hidden text-[11px] leading-tight text-text-secondary sm:block">
                 Logistics Planning &amp; Intelligence
@@ -352,7 +352,7 @@ export function LayoutsListPage() {
                     Atualizado em {new Date(layout.updatedAt).toLocaleDateString('pt-BR')}
                   </p>
                   {layout.teamName && (
-                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-action">
                       <Users size={12} /> {layout.teamName}
                     </p>
                   )}

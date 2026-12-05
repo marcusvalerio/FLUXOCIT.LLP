@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Sora:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Syne:wght@700&family=Sora:wght@400;500;600;700&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=supreme@400,500,600&display=swap");
 @import "tailwindcss";
 
@@ -33,9 +33,22 @@
    * sombras pesadas — "neutro por padrão" (docs/DESIGN_SYSTEM.md). */
   --color-canvas: #e7e4de;
   --color-surface-raised: #fbfaf8;
-  --color-border-strong: #c4bfb3;
+  --color-border-strong: #8f8a7e;
 
   --font-sans: "Sora", system-ui, sans-serif;
+  /* Marca (DS ARGUS.LLP): Syne Bold só no nome e no símbolo — nunca em títulos de tela. */
+  --font-brand: "Syne", "Familjen Grotesk", system-ui, sans-serif;
+
+  /* Ação principal (DS): Endless Sky com texto branco = 9:1. O Smooth Blue (primary) fica para
+   * seleção e foco — com texto branco ele dá 3,3:1 e reprova no AA. */
+  --color-action: #024c7b;
+  --color-action-hover: #03355e;
+  --color-on-action: #ffffff;
+
+  /* Vidro: só no chrome que flutua sobre a planta (70% + desfoque 20px). */
+  --color-glass: rgba(246, 244, 240, 0.7);
+  --color-glass-edge: rgba(255, 255, 255, 0.55);
+  --shadow-glass: 0 8px 24px rgba(8, 8, 12, 0.12), 0 1px 2px rgba(8, 8, 12, 0.08);
 
   /* Motion: curto para interações comuns, um pouco mais longo para painéis/estados maiores.
    * "Motion explica estado, não chama atenção" — nada acima de 400ms. */
@@ -68,7 +81,12 @@
   --color-danger: #f87171;
   --color-canvas: #0b0b11;
   --color-surface-raised: #1b1d24;
-  --color-border-strong: #3b3f4a;
+  --color-border-strong: #6b7180;
+  --color-action: #48bdec;
+  --color-action-hover: #7cc8ef;
+  --color-on-action: #08080c;
+  --color-glass: rgba(19, 19, 25, 0.7);
+  --color-glass-edge: rgba(255, 255, 255, 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -90,7 +108,12 @@
     --color-danger: #f87171;
     --color-canvas: #0b0b11;
     --color-surface-raised: #1b1d24;
-    --color-border-strong: #3b3f4a;
+    --color-border-strong: #6b7180;
+  --color-action: #48bdec;
+  --color-action-hover: #7cc8ef;
+  --color-on-action: #08080c;
+  --color-glass: rgba(19, 19, 25, 0.7);
+  --color-glass-edge: rgba(255, 255, 255, 0.08);
   }
 }
 
@@ -277,4 +300,88 @@ body {
   *::after {
     transition-duration: 1ms !important;
   }
+}
+
+/* Vidro (DS ARGUS.LLP): controles que flutuam sobre a planta. Com "reduzir transparência", sólido. */
+.glass {
+  background-color: var(--color-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--shadow-glass);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background-color: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Entrada (IntroSplash): A com aurora → desliza → ARGUS.LLP. */
+.argus-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  transition: opacity 360ms var(--ease-out-soft);
+  cursor: pointer;
+}
+.argus-intro.is-leaving {
+  opacity: 0;
+}
+.argus-intro__lock {
+  --s: clamp(56px, 11vw, 128px);
+  display: flex;
+  align-items: center;
+  font: 700 var(--s) / 1 var(--font-brand);
+  letter-spacing: -0.02em;
+}
+.argus-intro__a {
+  width: calc(var(--s) * 1.02);
+  height: calc(var(--s) * 1.02);
+  margin-right: calc(var(--s) * -0.08);
+}
+.argus-intro__glow {
+  opacity: 0;
+  animation: argus-intro-glow 2.4s ease-in-out 0.15s both;
+}
+.argus-intro__rest {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  animation: argus-intro-reveal 800ms var(--ease-out-soft) 1.65s both;
+}
+.argus-intro__rest > span {
+  display: inline-block;
+  padding-right: 0.05em;
+  transform: translateX(-0.15em);
+  animation: argus-intro-settle 800ms var(--ease-out-soft) 1.65s both;
+}
+.argus-intro__tag {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+  opacity: 0;
+  animation: fluxocit-fade-in 400ms ease 2.35s both;
+}
+@keyframes argus-intro-glow {
+  0% { opacity: 0; }
+  35% { opacity: 0.6; }
+  100% { opacity: 0.2; }
+}
+@keyframes argus-intro-reveal {
+  from { max-width: 0; opacity: 0; }
+  to { max-width: 6em; opacity: 1; }
+}
+@keyframes argus-intro-settle {
+  to { transform: none; }
 }

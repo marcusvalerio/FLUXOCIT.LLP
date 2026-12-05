@@ -6,7 +6,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow',
+  primary: 'bg-action text-on-action hover:bg-action-hover shadow-sm hover:shadow',
   secondary: 'bg-surface text-text-primary border border-border hover:bg-surface-alt hover:border-border-strong',
   ghost: 'bg-transparent text-text-secondary hover:bg-surface-alt hover:text-text-primary',
   danger: 'bg-surface text-danger border border-danger/40 hover:bg-danger/10',

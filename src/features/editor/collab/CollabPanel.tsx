@@ -160,11 +160,11 @@ export function CollabPanel({ projectId }: { projectId: string }) {
       </span>
 
       {othersChanged && (
-        <div className="fixed left-1/2 top-14 z-40 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-lg border border-warning/40 bg-surface px-3 py-2 text-sm shadow-lg">
+        <div className="fixed left-1/2 top-14 z-40 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 glass rounded-lg px-3 py-2 text-sm">
           <span>
             <b>{who(othersChanged.userEmail)}</b> salvou alterações neste projeto ({summarize(othersChanged.changes).join('; ') || 'edição'}).
           </span>
-          <button className="font-medium text-primary hover:underline" onClick={() => location.reload()}>
+          <button className="font-medium text-action hover:underline" onClick={() => location.reload()}>
             Recarregar
           </button>
           <button aria-label="Fechar aviso" onClick={() => {
@@ -180,13 +180,13 @@ export function CollabPanel({ projectId }: { projectId: string }) {
         <aside className="fixed bottom-0 right-0 top-12 z-40 flex w-full max-w-sm flex-col border-l border-border bg-surface shadow-xl">
           <div className="flex items-center gap-1 border-b border-border p-2">
             <button
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${tab === 'chat' ? 'bg-primary/10 text-primary' : 'text-text-secondary'}`}
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${tab === 'chat' ? 'bg-primary/10 text-action' : 'text-text-secondary'}`}
               onClick={() => setTab('chat')}
             >
               <MessageSquare size={16} /> Chat
             </button>
             <button
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${tab === 'history' ? 'bg-primary/10 text-primary' : 'text-text-secondary'}`}
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${tab === 'history' ? 'bg-primary/10 text-action' : 'text-text-secondary'}`}
               onClick={() => setTab('history')}
             >
               <History size={16} /> Histórico
@@ -210,7 +210,7 @@ export function CollabPanel({ projectId }: { projectId: string }) {
                       <span className="text-[11px] text-text-secondary">
                         {mine ? 'Você' : who(m.userEmail)} · {ago(m.at)}
                       </span>
-                      <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-1.5 text-sm ${mine ? 'bg-primary text-white' : 'bg-surface-alt text-text-primary'}`}>
+                      <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-1.5 text-sm ${mine ? 'bg-action text-on-action' : 'bg-surface-alt text-text-primary'}`}>
                         {m.body}
                       </p>
                     </div>

@@ -17,8 +17,8 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
       <header className="flex items-center justify-between px-4 py-4">
         <div className="flex items-center gap-2">
           <BrandMark size={24} title={null} className="text-text-primary" />
-          <h1 className="font-display text-lg font-semibold text-text-primary">
-            ARGUS<span className="text-primary">.LLP</span>
+          <h1 className="font-brand text-lg font-bold text-text-primary">
+            ARGUS<span className="text-primary">.</span>LLP
           </h1>
         </div>
         <ThemeToggle />

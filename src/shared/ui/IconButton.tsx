@@ -33,7 +33,7 @@ export function IconButton({
       title={tooltip ? undefined : label}
       className={`inline-flex items-center justify-center rounded-lg transition-[color,background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.93] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 ${SIZE_CLASSES[size]} ${
         active
-          ? 'bg-primary/10 text-primary ring-1 ring-primary/25'
+          ? 'bg-primary/10 text-action ring-1 ring-primary/25'
           : 'text-text-secondary hover:bg-surface-alt hover:text-text-primary'
       } ${className}`}
       {...props}
