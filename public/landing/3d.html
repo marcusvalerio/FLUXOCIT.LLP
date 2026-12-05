@@ -170,7 +170,7 @@ labelRenderer.setSize(innerWidth, innerHeight)
 const scene = new THREE.Scene()
 const HERO_BG = location.hash.startsWith('#hero') ? '#06121f' : '#a9bccf'
 scene.background = new THREE.Color(HERO_BG)
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 1000)
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, location.hash.startsWith('#hero') ? 0.5 : 0.05, location.hash.startsWith('#hero') ? 400 : 1000)
 const controls = new OrbitControls(camera, renderer.domElement)
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49
 scene.add(new THREE.HemisphereLight('#ffffff', '#6b7280', 1.6))
