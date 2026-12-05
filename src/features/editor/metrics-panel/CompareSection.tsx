@@ -77,7 +77,7 @@ export function CompareSection() {
   const rows: { label: string; key: keyof Figures; unit?: string; digits?: number }[] = [
     { label: 'Posições de pallet', key: 'positions' },
     { label: 'Ruas', key: 'streets' },
-    { label: 'Área de armazenagem', key: 'storageM2', unit: ' m²', digits: 0 },
+    { label: 'Armazenagem', key: 'storageM2', unit: ' m²', digits: 0 },
     { label: 'Corredores', key: 'aislesM', unit: ' m', digits: 0 },
     { label: 'Equipamentos', key: 'equipment' },
     { label: 'Docas', key: 'docks' },
@@ -115,22 +115,22 @@ export function CompareSection() {
               {fmt(mine.positions)} posições aqui contra {fmt(theirs.positions)} em “{other.name}”.
             </p>
           </div>
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-[13px]">
             <thead className="text-[11px] uppercase tracking-wide text-text-secondary">
               <tr>
-                <th className="py-1 text-left font-semibold"></th>
-                <th className="py-1 text-right font-semibold">Atual</th>
-                <th className="py-1 text-right font-semibold">Proposta</th>
-                <th className="py-1 text-right font-semibold">Δ</th>
+                <th className="w-[38%] py-1 text-left font-semibold"></th>
+                <th className="py-1 pl-2 text-right font-semibold">Atual</th>
+                <th className="py-1 pl-2 text-right font-semibold">Proposta</th>
+                <th className="w-[16%] py-1 pl-2 text-right font-semibold">Δ</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.key} className="border-t border-border">
-                  <td className="py-1 text-text-secondary">{r.label}</td>
-                  <td className="py-1 text-right tabular-nums">{fmt(theirs[r.key], r.digits, r.unit)}</td>
-                  <td className="py-1 text-right tabular-nums">{fmt(mine[r.key], r.digits, r.unit)}</td>
-                  <td className="py-1 text-right tabular-nums">{pct(mine[r.key], theirs[r.key])}</td>
+                  <td className="py-1.5 pr-1 leading-tight text-text-secondary">{r.label}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{fmt(theirs[r.key], r.digits, r.unit)}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{fmt(mine[r.key], r.digits, r.unit)}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right font-medium tabular-nums">{pct(mine[r.key], theirs[r.key])}</td>
                 </tr>
               ))}
             </tbody>
