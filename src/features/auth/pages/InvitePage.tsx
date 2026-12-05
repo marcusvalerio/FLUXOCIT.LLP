@@ -18,7 +18,7 @@ export function InvitePage() {
     if (status !== 'authenticated') return
     apiFetch<{ projectId: string }>(`/api/invites/${encodeURIComponent(code)}/accept`, { method: 'POST' })
       .then(({ projectId }) => navigate(`/editor/${projectId}`, { replace: true }))
-      .catch((err) => setError(err instanceof ApiError ? err.message : 'Não foi possível aceitar o convite.'))
+      .catch((err) => setError(err instanceof ApiError ? err.message : 'Sem conexão com o servidor. Confira a internet e tente de novo.'))
   }, [status, code, navigate])
 
   if (status === 'unauthenticated') return <Navigate to={`/signup?convite=${encodeURIComponent(code)}`} replace />

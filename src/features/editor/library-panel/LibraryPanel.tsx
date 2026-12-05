@@ -1,5 +1,20 @@
 import { useMemo, useState, type DragEvent as ReactDragEvent } from 'react'
-import { Search, X } from 'lucide-react'
+import { BrickWall, Factory, Forklift, Package, Route, Search, ShieldAlert, SquareDashed, Warehouse, X, type LucideIcon } from 'lucide-react'
+import { CATEGORY_COLORS } from '../../../shared/lib/colors'
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  structure: BrickWall,
+  storage: Warehouse,
+  pallet: Package,
+  equipment: Forklift,
+  production: Factory,
+  area: SquareDashed,
+  flow: Route,
+  safety: ShieldAlert,
+}
+
+/** Rótulos curtos para caber nos blocos de categoria (o nome completo fica no title). */
+const SHORT_LABELS: Record<string, string> = { storage: 'Armazém', equipment: 'Equip.', pallet: 'Unitização' }
 import {
   CATEGORY_LABELS,
   OBJECT_CATALOG,
@@ -152,22 +167,26 @@ export function LibraryPanel({ onPick, variant = 'list', armedType = null }: Lib
       </div>
 
       {!searching && (
-        <div className="mb-3 flex shrink-0 flex-wrap gap-1">
-          {OBJECT_CATEGORIES_ORDER.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              aria-pressed={cat === category}
-              className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color] duration-150 ease-out ${
-                cat === category
-                  ? 'bg-primary/10 text-action'
-                  : 'text-text-secondary hover:bg-surface-alt hover:text-text-primary'
-              }`}
-            >
-              {CATEGORY_LABELS[cat]}
-            </button>
-          ))}
+        <div className="mb-3 grid shrink-0 grid-cols-4 gap-0.5" role="group" aria-label="Categorias">
+          {OBJECT_CATEGORIES_ORDER.map((cat) => {
+            const Icon = CATEGORY_ICONS[cat] ?? SquareDashed
+            const on = cat === category
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                aria-pressed={on}
+                title={CATEGORY_LABELS[cat]}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-0 py-1.5 text-[10px] font-medium leading-none tracking-tight transition-[background-color,color] duration-150 ease-out ${
+                  on ? 'bg-primary-subtle text-text-primary' : 'text-text-secondary hover:bg-surface-alt hover:text-text-primary'
+                }`}
+              >
+                <Icon size={18} style={{ color: CATEGORY_COLORS[cat as keyof typeof CATEGORY_COLORS] }} aria-hidden="true" />
+                <span className="w-full overflow-hidden py-px text-center leading-tight">{SHORT_LABELS[cat] ?? CATEGORY_LABELS[cat]}</span>
+              </button>
+            )
+          })}
         </div>
       )}
 
