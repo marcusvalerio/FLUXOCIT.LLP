@@ -9,7 +9,7 @@ export function Corridor({ widthPx, lengthPx }: ObjectRenderProps) {
   const laneLength = horizontal ? widthPx : lengthPx
   const laneThickness = horizontal ? lengthPx : widthPx
   const chevronSize = Math.min(14, laneThickness * 0.35)
-  const step = Math.max(chevronSize * 3, 40)
+  const step = Math.max(chevronSize * 8, 120)
 
   const chevrons = []
   for (let pos = step / 2; pos < laneLength; pos += step) {
@@ -24,7 +24,7 @@ export function Corridor({ widthPx, lengthPx }: ObjectRenderProps) {
         points={points}
         stroke={CATEGORY_COLORS.storage}
         strokeWidth={1.5}
-        opacity={0.5}
+        opacity={0.3}
         lineCap="round"
         lineJoin="round"
       />,

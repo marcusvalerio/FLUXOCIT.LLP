@@ -1,19 +1,17 @@
-import { Line, Rect } from 'react-konva'
-import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
+import { Circle, Line, Rect } from 'react-konva'
 import type { ObjectRenderProps } from '../types'
+import { EQ, EQ_BODY, FrontArrow } from './equipmentStyle'
 
-/** Tow tug: a compact body with a coupling hitch line trailing from the rear edge, implying it
- * pulls a train of carts — rotation 0deg = hitch at +Y (trailing edge). */
+/** Rebocador: corpo compacto sem garfos, frente arredondada e engate traseiro em gancho.
+ * Rotação 0° = frente para -Y, engate em +Y. */
 export function Tug({ widthPx, lengthPx }: ObjectRenderProps) {
+  const body = lengthPx * 0.78
   return (
     <>
-      <Rect width={widthPx} height={lengthPx * 0.8} fill={CATEGORY_COLORS.equipment} cornerRadius={3} />
-      <Line
-        points={[widthPx / 2, lengthPx * 0.8, widthPx / 2, lengthPx]}
-        stroke={CATEGORY_COLORS.equipment}
-        strokeWidth={2.5}
-        lineCap="round"
-      />
+      <Rect width={widthPx} height={body} cornerRadius={[widthPx * 0.4, widthPx * 0.4, 3, 3]} {...EQ_BODY} />
+      <Line points={[widthPx / 2, body, widthPx / 2, lengthPx - 4]} stroke={EQ} strokeWidth={2} lineCap="round" />
+      <Circle x={widthPx / 2} y={lengthPx - 3} radius={3} stroke={EQ} strokeWidth={1.5} />
+      <FrontArrow cx={widthPx / 2} cy={body * 0.5} size={Math.min(widthPx, body) * 0.35} />
     </>
   )
 }

@@ -1,4 +1,5 @@
-import { Rect, Text } from 'react-konva'
+import { Rect } from 'react-konva'
+import { AreaLabel } from './AreaLabel'
 import type { ObjectRenderProps } from '../types'
 
 const COLOR = '#D97706'
@@ -17,7 +18,7 @@ export function AreaStaging({ widthPx, lengthPx, obj, compact }: ObjectRenderPro
       <Rect x={ix} y={iy + box * 0.4} width={box} height={box} stroke={COLOR} strokeWidth={1.5} fill={COLOR} opacity={0.25} />
       <Rect x={ix + box * 0.55} y={iy} width={box} height={box} stroke={COLOR} strokeWidth={1.5} fill={COLOR} opacity={0.35} />
       {!compact && (
-        <Text text={label} width={widthPx} height={lengthPx} align="center" verticalAlign="middle" fill={COLOR} fontStyle="600" fontSize={14} listening={false} />
+        <AreaLabel text={label} widthPx={widthPx} lengthPx={lengthPx} color={COLOR} />
       )}
     </>
   )

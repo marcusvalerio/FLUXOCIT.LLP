@@ -9,7 +9,7 @@ export function buildChevrons(widthPx: number, lengthPx: number, color: string, 
   const laneLength = horizontal ? widthPx : lengthPx
   const laneThickness = horizontal ? lengthPx : widthPx
   const chevronSize = Math.min(14, laneThickness * 0.35)
-  const step = Math.max(chevronSize * 3, 40)
+  const step = Math.max(chevronSize * 8, 120)
 
   const chevrons = []
   for (let pos = step / 2; pos < laneLength; pos += step) {

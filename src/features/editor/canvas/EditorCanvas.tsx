@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type ReactNode } from 'react'
-import { Stage, Layer, Line, Rect } from 'react-konva'
+import { Stage, Layer, Line, Rect, Group } from 'react-konva'
 import { Box } from 'lucide-react'
 import type Konva from 'konva'
 import { Environment } from './Environment'
@@ -17,7 +17,9 @@ import { computeSpatialViolations, findStorageOverlaps, getBoundsStatus } from '
 import { cmToPx, pxToCm } from '../../../shared/lib/units'
 import { useIsDarkMode } from '../../../shared/lib/useIsDarkMode'
 import { OBJECT_CATALOG } from '../objects/catalog'
-import { LIBRARY_DND_MIME } from '../library-panel/dragAndDrop'
+import { LIBRARY_DND_MIME, readLibraryTypeFromTypes } from '../library-panel/dragAndDrop'
+import { snapToGrid } from '../../../shared/lib/geometry'
+import KonvaLib from 'konva'
 import { getTool } from '../tools/toolRegistry'
 import {
   constrainAngle,
@@ -90,6 +92,9 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
   const [cursor, setCursor] = useState<'default' | 'grab' | 'grabbing' | 'crosshair'>('default')
   /** Realce da prancheta enquanto um item da biblioteca é arrastado sobre ela (drag & drop). */
   const [dropActive, setDropActive] = useState(false)
+  /** Prévia do objeto em escala real, na posição já encaixada na grade, enquanto se arrasta da biblioteca. */
+  const [dropGhost, setDropGhost] = useState<{ type: ObjectTypeKey; x: number; y: number } | null>(null)
+  const justDroppedRef = useRef(false)
   const [cursorWorldM, setCursorWorldM] = useState<{ x: number; y: number } | null>(null)
 
   const lastPinchDistance = useRef<number | null>(null)
@@ -724,17 +729,41 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
     return { xCm: pxToCm(worldXPx, scalePxPerMeter), yCm: pxToCm(worldYPx, scalePxPerMeter) }
   }
 
+  // Entrada do objeto recém-solto: 0,96 → 1 com opacidade, 120 ms. Sem movimento se o sistema pede.
+  useEffect(() => {
+    if (!justDroppedRef.current || selectedIds.length !== 1) return
+    justDroppedRef.current = false
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const node = nodesById.current.get(selectedIds[0])
+    if (!node) return
+    node.opacity(0)
+    node.scale({ x: 0.96, y: 0.96 })
+    node.to({ opacity: 1, scaleX: 1, scaleY: 1, duration: 0.12, easing: KonvaLib.Easings.EaseOut })
+  }, [selectedIds])
+
   function handleDomDragOver(e: ReactDragEvent<HTMLDivElement>) {
     if (!e.dataTransfer.types.includes(LIBRARY_DND_MIME)) return
     e.preventDefault()
     e.dataTransfer.dropEffect = 'copy'
     if (!dropActive) setDropActive(true)
+    const type = readLibraryTypeFromTypes(e.dataTransfer.types) as ObjectTypeKey | null
+    const point = screenToWorldCm(e.clientX, e.clientY)
+    if (!type || !(type in OBJECT_CATALOG) || !point) return
+    const def = OBJECT_CATALOG[type]
+    const stepCm = gridStepM * 100
+    const rawX = point.xCm - def.defaultWidth / 2
+    const rawY = point.yCm - def.defaultLength / 2
+    const x = snapEnabled ? snapToGrid(rawX, stepCm) : rawX
+    const y = snapEnabled ? snapToGrid(rawY, stepCm) : rawY
+    if (!dropGhost || dropGhost.type !== type || dropGhost.x !== x || dropGhost.y !== y) setDropGhost({ type, x, y })
   }
 
   function handleDomDrop(e: ReactDragEvent<HTMLDivElement>) {
     const objectType = e.dataTransfer.getData(LIBRARY_DND_MIME) as ObjectTypeKey
     setDropActive(false)
+    setDropGhost(null)
     if (!objectType || !(objectType in OBJECT_CATALOG)) return
+    justDroppedRef.current = true
     e.preventDefault()
     const point = screenToWorldCm(e.clientX, e.clientY)
     if (!point) return
@@ -751,6 +780,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
       onDragLeave={(e) => {
         if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
         setDropActive(false)
+        setDropGhost(null)
       }}
       onDrop={handleDomDrop}
     >
@@ -821,6 +851,25 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
                   }}
                 />
               ))}
+            {dropGhost && (
+              <Group opacity={0.5} listening={false}>
+                <ObjectRenderStatic
+                  obj={{
+                    id: '__drop-ghost__',
+                    objectType: dropGhost.type,
+                    category: OBJECT_CATALOG[dropGhost.type].category,
+                    x: dropGhost.x,
+                    y: dropGhost.y,
+                    width: OBJECT_CATALOG[dropGhost.type].defaultWidth,
+                    length: OBJECT_CATALOG[dropGhost.type].defaultLength,
+                    rotationDeg: 0,
+                    zIndex: 0,
+                    properties: { ...(OBJECT_CATALOG[dropGhost.type].defaultProperties ?? {}) },
+                  }}
+                  pxPerMeter={scalePxPerMeter}
+                />
+              </Group>
+            )}
             <SelectionTransformer nodesByIdRef={nodesById} pxPerMeter={scalePxPerMeter} />
             {isDraggingObject && (
               <GuideLines

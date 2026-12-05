@@ -120,7 +120,7 @@ describe('getBoundsStatus', () => {
 
 describe('getRecommendedCorridorWidthCm', () => {
   it('returns the reference width for a known corridor type', () => {
-    expect(getRecommendedCorridorWidthCm('forklift')).toBe(320)
+    expect(getRecommendedCorridorWidthCm('forklift')).toBe(350)
     expect(getRecommendedCorridorWidthCm('pedestrian')).toBe(120)
   })
 

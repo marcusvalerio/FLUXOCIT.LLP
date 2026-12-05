@@ -6,6 +6,7 @@ import type { Layout, LayoutObject, ObjectCategory, ObjectTypeKey } from '../../
 import type { FlowConnection, FlowConnectionType, FlowNode, FlowNodeType } from '../../../types/flow'
 import { FLOW_NODE_SIZE } from '../../../types/flow'
 import { OBJECT_CATALOG } from '../objects/catalog'
+import { getRecommendedCorridorWidthCm } from '../../../shared/lib/spatialRules'
 import type { EditorToolId } from '../tools/toolRegistry'
 
 export type AlignMode = 'left' | 'right' | 'top' | 'bottom' | 'centerX' | 'centerY'
@@ -309,6 +310,13 @@ export const useEditorStore = create<EditorState>((rawSet, get) => {
     if (!obj) return
     if (key === 'name' || key === 'x' || key === 'y' || key === 'width' || key === 'length' || key === 'rotationDeg') {
       get().commitObject(id, { [key]: value } as Partial<LayoutObject>)
+    } else if (obj.objectType === 'corridor' && key === 'corridorType') {
+      // Trocar o uso do corredor ajusta a largura (lado menor) ao mínimo recomendado, se faltar.
+      const minCm = getRecommendedCorridorWidthCm(value)
+      const narrowIsWidth = obj.width <= obj.length
+      const patch: Partial<LayoutObject> = { properties: { ...obj.properties, [key]: value } }
+      if (Math.min(obj.width, obj.length) < minCm) patch[narrowIsWidth ? 'width' : 'length'] = minCm
+      get().commitObject(id, patch)
     } else {
       get().commitObject(id, { properties: { ...obj.properties, [key]: value } })
     }

@@ -1,21 +1,21 @@
 import { Rect } from 'react-konva'
-import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
+import { EQ, EQ_BODY, EQ_FORK, EQ_TINT, FrontArrow } from './equipmentStyle'
 
-/** Reach truck: a narrower counterweight body with two thin outrigger legs extending forward to
- * the forks — the extended-reach silhouette that distinguishes it from Forklift's shorter, wider
- * stance. Rotation 0deg = forks/legs pointing toward -Y. */
+/** Reach truck: corpo curto e estreito, duas pernas estabilizadoras longas à frente e o mastro
+ * retrátil entre elas com os garfos. Rotação 0° = frente para -Y. */
 export function ReachTruck({ widthPx, lengthPx }: ObjectRenderProps) {
-  const legZoneHeight = lengthPx * 0.55
-  const bodyHeight = lengthPx - legZoneHeight
-  const legWidth = widthPx * 0.12
-
+  const legs = lengthPx * 0.55
+  const body = lengthPx - legs
   return (
     <>
-      <Rect y={legZoneHeight} width={widthPx} height={bodyHeight} fill={CATEGORY_COLORS.equipment} cornerRadius={3} />
-      <Rect x={widthPx * 0.2} y={0} width={legWidth} height={legZoneHeight} fill={CATEGORY_COLORS.equipment} opacity={0.8} />
-      <Rect x={widthPx * 0.68} y={0} width={legWidth} height={legZoneHeight} fill={CATEGORY_COLORS.equipment} opacity={0.8} />
-      <Rect x={widthPx * 0.32} y={0} width={widthPx * 0.36} height={legZoneHeight * 0.25} fill="#1E3A8A" />
+      <Rect y={legs} width={widthPx} height={body} cornerRadius={3} {...EQ_BODY} />
+      <Rect x={0} y={0} width={widthPx * 0.12} height={legs} stroke={EQ} strokeWidth={1.5} fill={EQ_TINT} />
+      <Rect x={widthPx * 0.88} y={0} width={widthPx * 0.12} height={legs} stroke={EQ} strokeWidth={1.5} fill={EQ_TINT} />
+      <Rect x={widthPx * 0.2} y={legs * 0.45} width={widthPx * 0.6} height={lengthPx * 0.05} fill={EQ} />
+      <Rect x={widthPx * 0.28} y={legs * 0.05} width={widthPx * 0.12} height={legs * 0.4} {...EQ_FORK} />
+      <Rect x={widthPx * 0.6} y={legs * 0.05} width={widthPx * 0.12} height={legs * 0.4} {...EQ_FORK} />
+      <FrontArrow cx={widthPx / 2} cy={legs + body * 0.5} size={Math.min(widthPx, body) * 0.35} />
     </>
   )
 }

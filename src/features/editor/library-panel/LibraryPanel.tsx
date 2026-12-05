@@ -22,7 +22,7 @@ import {
   getObjectDescription,
 } from '../objects/catalog'
 import { ObjectThumbnail } from '../objects/ObjectThumbnail'
-import { LIBRARY_DND_MIME } from './dragAndDrop'
+import { LIBRARY_DND_MIME, libraryTypeMime } from './dragAndDrop'
 import { searchCatalog } from './search'
 import type { ObjectTypeDefinition } from '../objects/types'
 import type { ObjectTypeKey } from '../../../types/layout'
@@ -64,6 +64,7 @@ function LibraryItem({
     draggable: true,
     onDragStart: (e: ReactDragEvent<HTMLButtonElement>) => {
       e.dataTransfer.setData(LIBRARY_DND_MIME, def.key)
+      e.dataTransfer.setData(libraryTypeMime(def.key), def.key)
       e.dataTransfer.effectAllowed = 'copy'
       setDragging(true)
     },

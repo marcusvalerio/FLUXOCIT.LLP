@@ -1,5 +1,6 @@
-import { Circle, Line, Rect, Text } from 'react-konva'
+import { Circle, Line, Rect } from 'react-konva'
 import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
+import { AreaLabel } from './AreaLabel'
 import type { ObjectRenderProps } from '../types'
 
 /** Desenhos 2D da área de produção (fabricação/montagem): vista de cima, simples e legível. */
@@ -14,7 +15,7 @@ export function AreaProduction({ widthPx, lengthPx, obj, compact }: ObjectRender
     <>
       <Rect width={widthPx} height={lengthPx} fill={C} opacity={0.1} stroke={C} strokeWidth={1.5} dash={[8, 5]} />
       {!compact && (
-        <Text text={obj.name ?? 'Produção'} width={widthPx} height={lengthPx} align="center" verticalAlign="middle" fill={C} fontStyle="600" fontSize={14} listening={false} />
+        <AreaLabel text={obj.name ?? 'Produção'} widthPx={widthPx} lengthPx={lengthPx} color={C} />
       )}
     </>
   )
