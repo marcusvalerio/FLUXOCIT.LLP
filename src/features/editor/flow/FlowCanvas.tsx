@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Stage, Layer, Line } from 'react-konva'
+import { Stage, Layer, Arrow } from 'react-konva'
 import type Konva from 'konva'
 import { useEditorStore } from '../state/useEditorStore'
 import { FlowNodeShape, MAX_NODE_NAME_LENGTH } from './FlowNodeShape'
+import { findBottleneckId, nodeMetricLine } from './flowInsights'
+import { FlowLegend } from './FlowLegend'
 import { FlowConnectionShape } from './FlowConnectionShape'
 import { FLOW_NODE_SIZE, FLOW_NODE_TYPE_LABELS, type FlowNodeType } from '../../../types/flow'
 
@@ -54,6 +56,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
   const lastPinchCenter = useRef<{ x: number; y: number } | null>(null)
 
   const flowNodes = useEditorStore((s) => s.flowNodes)
+  const layoutObjects = useEditorStore((s) => s.objects)
   const flowConnections = useEditorStore((s) => s.flowConnections)
   const selectedFlowNodeId = useEditorStore((s) => s.selectedFlowNodeId)
   const selectedFlowConnectionId = useEditorStore((s) => s.selectedFlowConnectionId)
@@ -69,6 +72,20 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
 
   const nodesById_lookup = useMemo(() => new Map(flowNodes.map((n) => [n.id, n])), [flowNodes])
   const pendingFromNode = pendingConnectionFromId ? nodesById_lookup.get(pendingConnectionFromId) : undefined
+  const objectNameById = useMemo(() => new Map(layoutObjects.map((o) => [o.id, o.name?.trim() || ''])), [layoutObjects])
+  const bottleneckId = useMemo(() => findBottleneckId(flowNodes), [flowNodes])
+  /** Etapa sob o cursor enquanto se arrasta uma nova conexão — acende como alvo. */
+  const dropTargetId =
+    pendingFromNode && tempConnectionEnd
+      ? flowNodes.find(
+          (n) =>
+            n.id !== pendingFromNode.id &&
+            tempConnectionEnd.x >= n.x &&
+            tempConnectionEnd.x <= n.x + FLOW_NODE_SIZE.width &&
+            tempConnectionEnd.y >= n.y &&
+            tempConnectionEnd.y <= n.y + FLOW_NODE_SIZE.height,
+        )?.id
+      : undefined
   const editingNode = editingNodeId ? nodesById_lookup.get(editingNodeId) : undefined
 
   function startEditingNode(id: string) {
@@ -141,26 +158,39 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
           setCameraState({ x: 40, y: 40, zoom: 1 })
           return
         }
-        const minX = Math.min(...flowNodes.map((n) => n.x))
-        const minY = Math.min(...flowNodes.map((n) => n.y))
-        const maxX = Math.max(...flowNodes.map((n) => n.x + FLOW_NODE_SIZE.width))
-        const maxY = Math.max(...flowNodes.map((n) => n.y + FLOW_NODE_SIZE.height))
-        const padding = 48
-        const contentW = maxX - minX
-        const contentH = maxY - minY
-        const availW = size.width - padding * 2
-        const availH = size.height - padding * 2
-        if (availW <= 0 || availH <= 0 || contentW <= 0 || contentH <= 0) return
-        const zoom = clampZoom(Math.min(availW / contentW, availH / contentH, 1.5))
-        setCameraState({
-          zoom,
-          x: padding + (availW - contentW * zoom) / 2 - minX * zoom,
-          y: padding + (availH - contentH * zoom) / 2 - minY * zoom,
-        })
+        fitNow()
       },
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registerHandle, size, camera, addFlowNode, flowNodes])
+
+  // Abre sempre enquadrado: na primeira vez que a prancheta tem tamanho e etapas, ajusta à tela.
+  const didAutoFitRef = useRef(false)
+  useEffect(() => {
+    if (didAutoFitRef.current || size.width === 0 || flowNodes.length === 0) return
+    didAutoFitRef.current = true
+    fitNow()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size.width, size.height, flowNodes.length])
+
+  function fitNow() {
+    const minX = Math.min(...flowNodes.map((n) => n.x))
+    const minY = Math.min(...flowNodes.map((n) => n.y)) - 14
+    const maxX = Math.max(...flowNodes.map((n) => n.x + FLOW_NODE_SIZE.width)) + 10
+    const maxY = Math.max(...flowNodes.map((n) => n.y + FLOW_NODE_SIZE.height))
+    const padding = size.width < 600 ? 20 : 56
+    const contentW = maxX - minX
+    const contentH = maxY - minY
+    const availW = size.width - padding * 2
+    const availH = size.height - padding * 2 - 48
+    if (availW <= 0 || availH <= 0 || contentW <= 0 || contentH <= 0) return
+    const zoom = clampZoom(Math.min(availW / contentW, availH / contentH, 1.25))
+    setCameraState({
+      zoom,
+      x: padding + (availW - contentW * zoom) / 2 - minX * zoom,
+      y: padding + (availH - contentH * zoom) / 2 - minY * zoom,
+    })
+  }
 
   function handleWheel(e: Konva.KonvaEventObject<WheelEvent>) {
     e.evt.preventDefault()
@@ -370,7 +400,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
               )
             })}
             {pendingFromNode && tempConnectionEnd && (
-              <Line
+              <Arrow
                 points={[
                   pendingFromNode.x + FLOW_NODE_SIZE.width,
                   pendingFromNode.y + FLOW_NODE_SIZE.height / 2,
@@ -378,8 +408,11 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
                   tempConnectionEnd.y,
                 ]}
                 stroke="#0796D7"
+                fill="#0796D7"
                 strokeWidth={2}
-                dash={[6, 4]}
+                dash={dropTargetId ? undefined : [6, 4]}
+                pointerLength={9}
+                pointerWidth={8}
                 listening={false}
               />
             )}
@@ -388,7 +421,11 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
                 key={node.id}
                 node={node}
                 selected={selectedFlowNodeId === node.id}
-                linked={Boolean(node.linkedObjectId)}
+                linkedLabel={node.linkedObjectId ? objectNameById.get(node.linkedObjectId) || 'Layout' : undefined}
+                metric={nodeMetricLine(node)}
+                bottleneck={bottleneckId === node.id}
+                dropTarget={dropTargetId === node.id}
+                connecting={Boolean(pendingFromNode)}
                 editing={editingNodeId === node.id}
                 onSelect={selectFlowNode}
                 onDragStart={(id, x, y) => {
@@ -444,6 +481,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
           }}
         />
       )}
+      {flowConnections.length > 0 && <FlowLegend types={[...new Set(flowConnections.map((c) => c.flowType))]} />}
       {flowNodes.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <p className="text-text-secondary text-sm text-center max-w-xs px-4">

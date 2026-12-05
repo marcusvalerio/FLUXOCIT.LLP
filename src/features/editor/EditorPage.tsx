@@ -40,6 +40,7 @@ import { SelectionToolbar } from './properties-panel/SelectionToolbar'
 import { FlowCanvas, type FlowCanvasHandle } from './flow/FlowCanvas'
 import { FlowLibraryPanel } from './flow/FlowLibraryPanel'
 import { FlowPropertiesPanel } from './flow/FlowPropertiesPanel'
+import { FlowSummary } from './flow/FlowSummary'
 import { Sim3DView } from './sim3d/Sim3DView'
 import { SafetyBadge } from './safety/SafetyBadge'
 import { useEditorStore } from './state/useEditorStore'
@@ -879,7 +880,7 @@ export function EditorPage() {
                     <FlowPropertiesPanel />
                   </div>
                 ) : (
-                  <PropertiesEmptyState />
+                  <FlowSummary />
                 )}
               </div>
             </>

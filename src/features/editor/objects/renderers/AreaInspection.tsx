@@ -2,7 +2,7 @@ import { Line, Rect } from 'react-konva'
 import { AreaLabel } from './AreaLabel'
 import type { ObjectRenderProps } from '../types'
 
-const COLOR = '#0EA5E9'
+const COLOR = '#4F46E5'
 
 /** A conference/inspection zone: translucent tinted floor area plus a clipboard-checkmark
  * pictogram. */
