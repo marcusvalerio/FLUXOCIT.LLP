@@ -44,6 +44,7 @@ import { StorageBlock } from './renderers/StorageBlock'
 import { TrafficLane } from './renderers/TrafficLane'
 import { Tug } from './renderers/Tug'
 import { Wall } from './renderers/Wall'
+import { Agv, AreaProduction, AssemblyLine, CncMachine, KanbanRack, Press, RobotCell, StretchWrapper, Workstation } from './renderers/Production'
 import type { ObjectTypeDefinition, PropertyFieldDefinition } from './types'
 
 const BASE_FIELDS: PropertyFieldDefinition[] = [
@@ -81,6 +82,8 @@ const EQUIPMENT_SPEC_FIELDS: PropertyFieldDefinition[] = [
   { key: 'turningRadiusM', label: 'Raio de giro', kind: 'number-plain', unit: 'm', min: 0, step: 0.1 },
   { key: 'minAisleWidthM', label: 'Largura mín. de corredor', kind: 'number-plain', unit: 'm', min: 0, step: 0.1 },
 ]
+
+const STATION_OPTIONS = ['2', '3', '4', '5', '6', '8', '10', '12'].map((v) => ({ value: v, label: v }))
 
 const LEVEL_OPTIONS = ['1', '2', '3', '4', '5', '6'].map((v) => ({ value: v, label: v }))
 
@@ -741,15 +744,114 @@ export const OBJECT_CATALOG: Record<ObjectTypeKey, ObjectTypeDefinition> = {
     render: Eyewash,
     propertyFields: [...BASE_FIELDS],
   },
+
+  // --- Produção: fabricação e montagem dentro do CD ---
+  'area-production': {
+    key: 'area-production',
+    category: 'production',
+    label: 'Área de produção',
+    defaultWidth: 1200,
+    defaultLength: 800,
+    resizable: true,
+    render: AreaProduction,
+    propertyFields: [...BASE_FIELDS, ...DIMENSION_FIELDS],
+  },
+  'assembly-line': {
+    key: 'assembly-line',
+    category: 'production',
+    label: 'Linha de montagem',
+    defaultWidth: 1000,
+    defaultLength: 300,
+    resizable: true,
+    render: AssemblyLine,
+    propertyFields: [
+      ...BASE_FIELDS,
+      ...DIMENSION_FIELDS,
+      { key: 'stations', label: 'Postos de trabalho', kind: 'select', options: STATION_OPTIONS },
+      { key: 'cycleTimeS', label: 'Tempo de ciclo (s)', kind: 'number-plain', min: 1, step: 1 },
+      EQUIPMENT_CODE_FIELD,
+    ],
+  },
+  workstation: {
+    key: 'workstation',
+    category: 'production',
+    label: 'Bancada de montagem',
+    defaultWidth: 180,
+    defaultLength: 120,
+    resizable: true,
+    render: Workstation,
+    propertyFields: [...BASE_FIELDS, ...DIMENSION_FIELDS, EQUIPMENT_CODE_FIELD],
+  },
+  'cnc-machine': {
+    key: 'cnc-machine',
+    category: 'production',
+    label: 'Centro de usinagem (CNC)',
+    defaultWidth: 350,
+    defaultLength: 250,
+    resizable: true,
+    render: CncMachine,
+    propertyFields: [...BASE_FIELDS, ...DIMENSION_FIELDS, { key: 'cycleTimeS', label: 'Tempo de ciclo (s)', kind: 'number-plain', min: 1, step: 1 }, EQUIPMENT_CODE_FIELD],
+  },
+  press: {
+    key: 'press',
+    category: 'production',
+    label: 'Prensa',
+    defaultWidth: 250,
+    defaultLength: 250,
+    resizable: true,
+    render: Press,
+    propertyFields: [...BASE_FIELDS, ...DIMENSION_FIELDS, { key: 'tonnage', label: 'Capacidade (t)', kind: 'number-plain', min: 1, step: 10 }, EQUIPMENT_CODE_FIELD],
+  },
+  'robot-cell': {
+    key: 'robot-cell',
+    category: 'production',
+    label: 'Célula robotizada',
+    defaultWidth: 400,
+    defaultLength: 400,
+    resizable: true,
+    render: RobotCell,
+    propertyFields: [...BASE_FIELDS, ...DIMENSION_FIELDS, EQUIPMENT_CODE_FIELD],
+  },
+  agv: {
+    key: 'agv',
+    category: 'production',
+    label: 'AGV / robô móvel',
+    defaultWidth: 150,
+    defaultLength: 90,
+    resizable: false,
+    render: Agv,
+    propertyFields: [...BASE_FIELDS, EQUIPMENT_CODE_FIELD],
+  },
+  'kanban-rack': {
+    key: 'kanban-rack',
+    category: 'production',
+    label: 'Supermercado de peças',
+    defaultWidth: 300,
+    defaultLength: 80,
+    resizable: true,
+    render: KanbanRack,
+    propertyFields: [...BASE_FIELDS, ...DIMENSION_FIELDS, { key: 'lanes', label: 'Canais', kind: 'select', options: STATION_OPTIONS }, ADDRESS_FIELD],
+  },
+  'stretch-wrapper': {
+    key: 'stretch-wrapper',
+    category: 'production',
+    label: 'Envolvedora de pallets',
+    defaultWidth: 250,
+    defaultLength: 180,
+    resizable: false,
+    render: StretchWrapper,
+    propertyFields: [...BASE_FIELDS, EQUIPMENT_CODE_FIELD],
+  },
 }
 
-export const OBJECT_CATEGORIES_ORDER = ['structure', 'storage', 'pallet', 'equipment', 'area', 'flow', 'safety'] as const
+export const OBJECT_CATEGORIES_ORDER = ['structure', 'storage', 'pallet', 'equipment', 'production', 'area', 'flow', 'safety'] as const
 
 export const CATEGORY_LABELS: Record<string, string> = {
   structure: 'Estrutura',
   storage: 'Armazenagem',
   pallet: 'Unitização',
   equipment: 'Equipamentos',
+  production: 'Produção',
   area: 'Áreas',
   flow: 'Fluxos',
   safety: 'Segurança',
@@ -796,6 +898,15 @@ const OBJECT_DESCRIPTIONS: Partial<Record<ObjectTypeKey, string>> = {
   conveyor: 'Transporte contínuo',
   'sorting-bench': 'Área de trabalho',
   'packing-table': 'Embalagem e expedição',
+  'area-production': 'Fabricação e montagem',
+  'assembly-line': 'Montagem em fluxo contínuo',
+  workstation: 'Montagem manual',
+  'cnc-machine': 'Usinagem',
+  press: 'Conformação e estampagem',
+  'robot-cell': 'Automação industrial',
+  agv: 'Transporte autônomo',
+  'kanban-rack': 'Abastecimento de linha',
+  'stretch-wrapper': 'Embalagem de pallets',
   scale: 'Pesagem e conferência',
   'label-printer': 'Etiquetagem',
   'rf-scanner': 'Coleta de dados',

@@ -35,7 +35,11 @@ Ordem de preferência:
    - Categorias: `structure` (wall, column, door, gate, dock, stairs) → geometria fixa;
      `storage` (rack, drive-in, push-back, flow-rack, cantilever, shelf, storage-block) →
      estruturas com níveis e pallets; `equipment` (forklift, reach-truck, tug, order-picker,
-     pallet-jack, conveyor…) → agentes ou estações; `area`/`area-*` → placas no piso com a cor do
+     pallet-jack, conveyor…) → agentes ou estações; `production` (area-production,
+     assembly-line com `stations` e `cycleTimeS`, workstation, cnc-machine com `cycleTimeS`, press
+     com `tonnage`, robot-cell, agv, kanban-rack com `lanes`, stretch-wrapper) → estações de
+     processo: o tempo de ciclo vira tempo de serviço, a linha tem um posto por estação e o AGV é
+     agente de transporte entre supermercado e linha; `area`/`area-*` → placas no piso com a cor do
      tipo; `flow`/`traffic-lane`/`pedestrian-lane` → faixas no piso que restringem rotas.
    - Alturas não existem no 2D: use `properties` quando houver, senão premissas (pé-direito 10 m,
      rack 4 níveis de 1,5 m) e liste-as.

@@ -3,6 +3,7 @@ export type ObjectCategory =
   | 'storage'
   | 'pallet'
   | 'equipment'
+  | 'production'
   | 'area'
   | 'flow'
   | 'safety'
@@ -56,6 +57,15 @@ export type ObjectTypeKey =
   | 'emergency-exit'
   | 'emergency-light'
   | 'eyewash'
+  | 'area-production'
+  | 'assembly-line'
+  | 'workstation'
+  | 'cnc-machine'
+  | 'press'
+  | 'robot-cell'
+  | 'agv'
+  | 'kanban-rack'
+  | 'stretch-wrapper'
 
 /** All measurements (x, y, width, length) are in centimeters. Rotation is in degrees [0, 360). */
 export interface LayoutObject {

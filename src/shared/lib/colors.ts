@@ -6,6 +6,7 @@ export const CATEGORY_COLORS: Record<ObjectCategory, string> = {
   storage: '#B45309',
   pallet: '#8B5E34',
   equipment: '#2563EB',
+  production: '#EA580C',
   area: '#0D9488',
   flow: '#7C3AED',
   safety: '#DC2626',
