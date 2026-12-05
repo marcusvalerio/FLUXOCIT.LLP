@@ -16,7 +16,8 @@ export interface LayoutRepository {
   deleteLayout(id: string): Promise<void>
   saveLayoutObjects(id: string, objects: LayoutObject[]): Promise<void>
   /** Updates layout-level settings (environment size, scale, grid step) — not the object list. */
-  updateLayoutSettings(id: string, settings: Partial<Pick<Layout, 'widthM' | 'heightM'>>): Promise<void>
+  /** `objects`: o estado atual do editor — sem ele o modo conta regravaria a cópia do servidor. */
+  updateLayoutSettings(id: string, settings: Partial<Pick<Layout, 'widthM' | 'heightM'>>, objects?: LayoutObject[]): Promise<void>
   /** Persists the Fluxo board (nodes + connections) — same project as `objects`, saved
    * independently so editing one board never touches the other's data. */
   saveFlowBoard(id: string, flowNodes: FlowNode[], flowConnections: FlowConnection[]): Promise<void>

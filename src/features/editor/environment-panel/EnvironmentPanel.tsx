@@ -18,7 +18,7 @@ export function EnvironmentPanel() {
   function commitSize(widthM: number, heightM: number) {
     setEnvironmentSize(widthM, heightM)
     if (layoutId) {
-      layoutRepository.updateLayoutSettings(layoutId, { widthM, heightM })
+      layoutRepository.updateLayoutSettings(layoutId, { widthM, heightM }, useEditorStore.getState().objects)
     }
   }
 

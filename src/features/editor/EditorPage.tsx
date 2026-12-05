@@ -146,7 +146,7 @@ export function EditorPage() {
   // Live drag updates (moveObjectLive/moveManyLive) change `objects` every frame without touching
   // history — using history length as the autosave trigger instead means we only persist committed
   // changes, not every in-progress drag frame (BR-41: autosave on relevant changes, not live tracking).
-  const historyVersion = useEditorStore((s) => s.history.past.length)
+  const revision = useEditorStore((s) => s.revision)
   const canUndo = useEditorStore((s) => s.history.past.length > 0)
   const canRedo = useEditorStore((s) => s.history.future.length > 0)
   const selectedIds = useEditorStore((s) => s.selectedIds)
@@ -330,7 +330,7 @@ export function EditorPage() {
     }, 600)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [historyVersion, layoutId2, loading, saveRetryTick])
+  }, [revision, layoutId2, loading, saveRetryTick])
 
   // Fluxo autosave (debounced) — no undo history to key off (see useEditorStore.ts), so this
   // debounces directly on the node/connection arrays; moveFlowNodeLive resets the timer on every

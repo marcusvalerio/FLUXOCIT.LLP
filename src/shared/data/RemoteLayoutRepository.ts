@@ -105,13 +105,17 @@ export class RemoteLayoutRepository implements LayoutRepository {
     await apiFetch(`/api/projects/${id}/layout`, { method: 'PUT', body: JSON.stringify({ objects }) })
   }
 
-  async updateLayoutSettings(id: string, settings: Partial<Pick<Layout, 'widthM' | 'heightM'>>): Promise<void> {
-    // The Worker's layout endpoint saves objects + settings together (one row, one write) — reuse
-    // it here with the current objects so a settings-only change doesn't need its own endpoint.
-    const current = await this.getLayout(id)
+  async updateLayoutSettings(
+    id: string,
+    settings: Partial<Pick<Layout, 'widthM' | 'heightM'>>,
+    objects?: LayoutObject[],
+  ): Promise<void> {
+    // O endpoint grava objetos + tamanho juntos. Usa os objetos do editor: buscar os do servidor
+    // apagava alterações ainda não enviadas pelo autosave.
+    const current = objects ?? (await this.getLayout(id))?.objects ?? []
     await apiFetch(`/api/projects/${id}/layout`, {
       method: 'PUT',
-      body: JSON.stringify({ objects: current?.objects ?? [], ...settings }),
+      body: JSON.stringify({ objects: current, ...settings }),
     })
   }
 
