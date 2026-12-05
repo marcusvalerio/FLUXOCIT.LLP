@@ -76,7 +76,9 @@ export function LoginPage() {
         <Link to="/forgot-password" className="text-primary hover:underline">
           Esqueci minha senha
         </Link>
-        <span className="text-text-secondary">Sem acesso? Peça ao administrador.</span>
+        <Link to="/signup" className="text-primary hover:underline">
+          Tenho um convite
+        </Link>
       </div>
     </AuthLayout>
   )

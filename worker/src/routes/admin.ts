@@ -13,6 +13,13 @@ import {
   setTemporaryPassword,
   setUserAdmin,
   type AdminUserRow,
+  addTeamMember,
+  createTeam,
+  deleteTeam,
+  listTeamsWithMembers,
+  removeTeamMember,
+  renameTeam,
+  teamExists,
 } from '../db'
 import { readJsonBody } from '../http'
 import type { Env, SessionUser } from '../types'
@@ -85,5 +92,50 @@ adminRoutes.delete('/users/:id', async (c) => {
   const id = c.req.param('id')
   if (id === c.get('user').id) return c.json({ error: 'Você não pode excluir a própria conta.' }, 400)
   if (!(await deleteUser(c.env, id))) return c.json({ error: 'Usuário não encontrado.' }, 404)
+  return c.body(null, 204)
+})
+
+// --- equipes ---
+
+const toTeam = (t: { id: string; name: string; created_at: string; members?: { id: string; email: string }[] }) => ({
+  id: t.id,
+  name: t.name,
+  createdAt: t.created_at,
+  members: t.members ?? [],
+})
+
+adminRoutes.get('/teams', async (c) => c.json({ teams: (await listTeamsWithMembers(c.env)).map(toTeam) }))
+
+adminRoutes.post('/teams', async (c) => {
+  const name = (await readJsonBody<{ name?: string }>(c)).name?.trim()
+  if (!name) return c.json({ error: 'Dê um nome para a equipe.' }, 400)
+  return c.json({ team: toTeam(await createTeam(c.env, name)) }, 201)
+})
+
+adminRoutes.patch('/teams/:id', async (c) => {
+  const name = (await readJsonBody<{ name?: string }>(c)).name?.trim()
+  if (!name) return c.json({ error: 'Dê um nome para a equipe.' }, 400)
+  if (!(await renameTeam(c.env, c.req.param('id'), name))) return c.json({ error: 'Equipe não encontrada.' }, 404)
+  return c.json({ ok: true })
+})
+
+adminRoutes.delete('/teams/:id', async (c) => {
+  if (!(await deleteTeam(c.env, c.req.param('id')))) return c.json({ error: 'Equipe não encontrada.' }, 404)
+  return c.body(null, 204)
+})
+
+adminRoutes.post('/teams/:id/members', async (c) => {
+  const teamId = c.req.param('id')
+  const userId = (await readJsonBody<{ userId?: string }>(c)).userId
+  if (!(await teamExists(c.env, teamId))) return c.json({ error: 'Equipe não encontrada.' }, 404)
+  if (!userId || !(await findUserById(c.env, userId))) return c.json({ error: 'Usuário não encontrado.' }, 404)
+  await addTeamMember(c.env, teamId, userId)
+  return c.json({ ok: true }, 201)
+})
+
+adminRoutes.delete('/teams/:id/members/:userId', async (c) => {
+  if (!(await removeTeamMember(c.env, c.req.param('id'), c.req.param('userId')))) {
+    return c.json({ error: 'Essa pessoa não está na equipe.' }, 404)
+  }
   return c.body(null, 204)
 })

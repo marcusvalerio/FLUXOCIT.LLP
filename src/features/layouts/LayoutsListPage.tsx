@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Box, Copy, LayoutGrid, LogOut, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { Box, Copy, Factory, LayoutGrid, LogOut, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react'
+import { InviteDialog } from '../../shared/ui/InviteDialog'
+import { listMyTeams, setLayoutTeam, type TeamRef } from '../../shared/data/RemoteLayoutRepository'
 import { layoutRepository } from '../../shared/data/repository'
 import { DEMO_PROJECT, buildDemoFlow, buildDemoObjects } from '../../shared/data/demoProject'
+import { DEMO_PRODUCTION_PROJECT, buildProductionDemoFlow, buildProductionDemoObjects } from '../../shared/data/demoProduction'
 import { isAccountModeEnabled } from '../../shared/data/authMode'
 import { useAuthStore } from '../auth/state/useAuthStore'
 import { DEFAULT_ENV_HEIGHT_M, DEFAULT_ENV_WIDTH_M } from '../editor/state/useEditorStore'
@@ -34,6 +37,25 @@ export function LayoutsListPage() {
   const [renameValue, setRenameValue] = useState('')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [teams, setTeams] = useState<TeamRef[]>([])
+  const [newTeamId, setNewTeamId] = useState('')
+  const [inviteFor, setInviteFor] = useState<LayoutSummary | null>(null)
+
+  useEffect(() => {
+    if (accountMode) listMyTeams().then(setTeams).catch(() => setTeams([]))
+  }, [accountMode])
+
+  async function handleMoveTeam(id: string, teamId: string) {
+    setBusyId(id)
+    try {
+      await setLayoutTeam(id, teamId || null)
+      await refresh()
+    } catch {
+      setLoadError('Não foi possível mudar a equipe do projeto.')
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   const refresh = useCallback(async function refresh() {
     setLoading(true)
@@ -64,23 +86,25 @@ export function LayoutsListPage() {
       description: newDescription.trim() || undefined,
       widthM,
       heightM,
+      teamId: newTeamId || null,
     })
     navigate(`/editor/${layout.id}`)
   }
 
   const [creatingDemo, setCreatingDemo] = useState(false)
   /** Cria uma cópia nova do projeto demonstrativo (Layout + Fluxo vinculado) e abre no editor. */
-  async function handleCreateDemo() {
+  async function handleCreateDemo(kind: 'cd' | 'production' = 'cd') {
     setCreatingDemo(true)
+    const meta = kind === 'production' ? DEMO_PRODUCTION_PROJECT : DEMO_PROJECT
     try {
       const layout = await layoutRepository.createLayout({
-        name: DEMO_PROJECT.name,
-        description: DEMO_PROJECT.description,
-        widthM: DEMO_PROJECT.widthM,
-        heightM: DEMO_PROJECT.heightM,
+        name: meta.name,
+        description: meta.description,
+        widthM: meta.widthM,
+        heightM: meta.heightM,
       })
-      await layoutRepository.saveLayoutObjects(layout.id, buildDemoObjects())
-      const { flowNodes, flowConnections } = buildDemoFlow()
+      await layoutRepository.saveLayoutObjects(layout.id, kind === 'production' ? buildProductionDemoObjects() : buildDemoObjects())
+      const { flowNodes, flowConnections } = kind === 'production' ? buildProductionDemoFlow() : buildDemoFlow()
       await layoutRepository.saveFlowBoard(layout.id, flowNodes, flowConnections)
       navigate(`/editor/${layout.id}`)
     } catch {
@@ -155,9 +179,13 @@ export function LayoutsListPage() {
               <span className="hidden truncate text-xs text-text-secondary sm:inline">{user.email}</span>
             )}
             <ThemeToggle />
-            <Button variant="secondary" onClick={handleCreateDemo} disabled={creatingDemo}>
+            <Button variant="secondary" onClick={() => handleCreateDemo('cd')} disabled={creatingDemo}>
               <Box size={18} />
-              <span className="hidden sm:inline">Projeto demonstrativo</span>
+              <span className="hidden sm:inline">Demo CD</span>
+            </Button>
+            <Button variant="secondary" onClick={() => handleCreateDemo('production')} disabled={creatingDemo}>
+              <Factory size={18} />
+              <span className="hidden sm:inline">Demo produção</span>
             </Button>
             <Button variant="primary" onClick={() => setCreating(true)}>
               <Plus size={18} />
@@ -226,6 +254,21 @@ export function LayoutsListPage() {
               />
               <span className="text-text-secondary">m</span>
             </div>
+            {teams.length > 0 && (
+              <>
+                <label className="block text-sm font-medium text-text-secondary mb-2">Compartilhar com equipe</label>
+                <select
+                  value={newTeamId}
+                  onChange={(e) => setNewTeamId(e.target.value)}
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base mb-3"
+                >
+                  <option value="">Só eu (pessoal)</option>
+                  {teams.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </>
+            )}
             <div className="flex gap-2">
               <Button variant="primary" onClick={handleCreate}>
                 Criar
@@ -262,9 +305,13 @@ export function LayoutsListPage() {
               <Plus size={18} />
               Criar novo projeto
             </Button>
-            <Button variant="secondary" onClick={handleCreateDemo} disabled={creatingDemo}>
+            <Button variant="secondary" onClick={() => handleCreateDemo('cd')} disabled={creatingDemo}>
               <Box size={18} />
-              Abrir projeto demonstrativo
+              Demonstrativo de centro de distribuição
+            </Button>
+            <Button variant="secondary" onClick={() => handleCreateDemo('production')} disabled={creatingDemo}>
+              <Factory size={18} />
+              Demonstrativo de produção
             </Button>
           </Panel>
         )}
@@ -304,8 +351,42 @@ export function LayoutsListPage() {
                   <p className="text-xs text-text-secondary mt-1">
                     Atualizado em {new Date(layout.updatedAt).toLocaleDateString('pt-BR')}
                   </p>
+                  {layout.teamName && (
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      <Users size={12} /> {layout.teamName}
+                    </p>
+                  )}
+                  {layout.isOwner === false && layout.ownerEmail && (
+                    <p className="text-xs text-text-secondary mt-1 truncate">Criado por {layout.ownerEmail}</p>
+                  )}
                 </button>
+                {teams.length > 0 && layout.isOwner !== false && (
+                  <select
+                    aria-label="Equipe do projeto"
+                    value={layout.teamId ?? ''}
+                    disabled={busyId === layout.id}
+                    onChange={(e) => handleMoveTeam(layout.id, e.target.value)}
+                    className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs"
+                  >
+                    <option value="">Pessoal (só eu)</option>
+                    {teams.map((t) => (
+                      <option key={t.id} value={t.id}>Equipe: {t.name}</option>
+                    ))}
+                  </select>
+                )}
                 <div className="flex justify-end gap-1">
+                  {accountMode && (
+                    <IconButton
+                      label="Convidar pessoa para este projeto"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setInviteFor(layout)
+                      }}
+                      disabled={busyId === layout.id}
+                    >
+                      <UserPlus size={16} />
+                    </IconButton>
+                  )}
                   <IconButton
                     label="Renomear"
                     onClick={(e) => {
@@ -326,7 +407,7 @@ export function LayoutsListPage() {
                   >
                     <Copy size={16} />
                   </IconButton>
-                  <IconButton
+                  {layout.isOwner !== false && <IconButton
                     label="Excluir projeto"
                     onClick={(e) => {
                       e.stopPropagation()
@@ -335,13 +416,24 @@ export function LayoutsListPage() {
                     disabled={busyId === layout.id}
                   >
                     <Trash2 size={16} className="text-danger" />
-                  </IconButton>
+                  </IconButton>}
                 </div>
               </Panel>
             ))}
           </div>
         )}
       </main>
+
+      {inviteFor && (
+        <InviteDialog
+          projectId={inviteFor.id}
+          title={`Convidar para “${inviteFor.name}”`}
+          onClose={() => {
+            setInviteFor(null)
+            void refresh()
+          }}
+        />
+      )}
 
       {pendingDeleteId && (
         <ConfirmDialog

@@ -5,7 +5,7 @@ import { api, signupAndLogin } from './helpers'
 const db = () => (env as unknown as { DB: D1Database }).DB
 
 beforeEach(async () => {
-  for (const t of ['projects', 'password_reset_tokens', 'sessions', 'users']) await db().exec(`DELETE FROM ${t}`)
+  for (const t of ['project_messages', 'project_activity', 'invites', 'team_members', 'projects', 'teams', 'password_reset_tokens', 'sessions', 'users']) await db().exec(`DELETE FROM ${t}`)
 })
 
 async function adminCookie() {

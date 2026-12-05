@@ -577,3 +577,32 @@ describe('useEditorStore', () => {
     })
   })
 })
+
+describe('revision (gatilho do salvamento automático)', () => {
+  it('continua subindo depois que o histórico de desfazer atinge o limite', () => {
+    const s = () => useEditorStore.getState()
+    s().addObject('pallet', 100, 100)
+    const id = s().objects[0].id
+    const seen: number[] = []
+    for (let i = 0; i < 130; i++) {
+      s().commitObject(id, { x: i * 10 })
+      seen.push(s().revision)
+    }
+    expect(s().history.past.length).toBe(100)
+    expect(new Set(seen).size).toBe(130)
+  })
+
+  it('sobe com desfazer/refazer e com o tamanho do ambiente', () => {
+    const s = () => useEditorStore.getState()
+    s().addObject('pallet', 100, 100)
+    let r = s().revision
+    s().undo()
+    expect(s().revision).toBeGreaterThan(r)
+    r = s().revision
+    s().redo()
+    expect(s().revision).toBeGreaterThan(r)
+    r = s().revision
+    s().setEnvironmentSize(50, 40)
+    expect(s().revision).toBeGreaterThan(r)
+  })
+})

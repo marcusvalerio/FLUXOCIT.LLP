@@ -71,6 +71,10 @@ interface EditorState {
   /** Histórico de edição do projeto — Layout e Fluxo juntos, porque desfazer é uma ação do
    * usuário sobre o projeto, não sobre a prancheta em que ele está no momento. */
   history: { past: EditorSnapshot[]; future: EditorSnapshot[] }
+  /** Sobe a cada alteração do projeto (inclusive desfazer/refazer e tamanho do ambiente) e nunca
+   * para de crescer — é o gatilho do salvamento automático. O histórico de desfazer tem limite
+   * (MAX_HISTORY), então o tamanho dele não serve: parava de mudar após 100 edições. */
+  revision: number
 
   // --- Fluxo board (same project, separate data — see docs/ARCHITECTURE.md § Fluxo) ---
   flowNodes: FlowNode[]
@@ -181,7 +185,14 @@ function snapshot(
   }
 }
 
-export const useEditorStore = create<EditorState>((set, get) => ({
+export const useEditorStore = create<EditorState>((rawSet, get) => {
+  // Toda escrita que mexe no histórico (= alteração do projeto) também avança `revision`.
+  const set: typeof rawSet = ((partial: unknown, replace?: boolean) =>
+    rawSet((state: EditorState) => {
+      const patch = (typeof partial === 'function' ? (partial as (s: EditorState) => Partial<EditorState>)(state) : partial) as Partial<EditorState>
+      return patch && 'history' in patch ? { ...patch, revision: state.revision + 1 } : patch
+    }, replace as false)) as typeof rawSet
+  return {
   layoutId: null,
   layoutName: '',
   scalePxPerMeter: 50,
@@ -201,6 +212,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   multiSelectMode: false,
   saveStatus: 'idle',
   history: { past: [], future: [] },
+  revision: 0,
 
   flowNodes: [],
   flowConnections: [],
@@ -228,10 +240,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }),
 
   setEnvironmentSize: (widthM, heightM) =>
-    set({
+    set((s) => ({
       envWidthM: Math.max(1, widthM),
       envHeightM: Math.max(1, heightM),
-    }),
+      revision: s.revision + 1,
+    })),
 
   /** Criação canônica: toda inserção de objeto passa por aqui (biblioteca, ferramentas de
    * desenho, drag & drop), então histórico, seleção e z-order têm sempre o mesmo comportamento. */
@@ -793,4 +806,5 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setPendingConnectionFrom: (id) => set({ pendingConnectionFromId: id }),
-}))
+}
+})

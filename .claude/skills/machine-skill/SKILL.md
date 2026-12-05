@@ -1,6 +1,6 @@
 ---
 name: machine-skill
-description: Cria simulações 3D interativas de máquinas e equipamentos (esteiras, empilhadeiras, reach trucks, paleteiras, sorters, prensas, robôs, AGVs) como uma página HTML autônoma com Three.js. Use quando o usuário pedir para "simular", "visualizar em 3D", "animar" ou "ver funcionando" uma máquina ou equipamento — inclusive os do catálogo do ARGUS.LLP (forklift, reach-truck, conveyor, tug, order-picker…).
+description: Cria simulações 3D interativas de máquinas e equipamentos (esteiras, empilhadeiras, reach trucks, paleteiras, sorters, prensas, robôs, AGVs) como uma página HTML autônoma com Three.js. Use quando o usuário pedir para "simular", "visualizar em 3D", "animar" ou "ver funcionando" uma máquina ou equipamento — inclusive os do catálogo do ARGUS.LLP (forklift, reach-truck, conveyor, tug, order-picker…) e os de produção (assembly-line, workstation, cnc-machine, press, robot-cell, agv, kanban-rack, stretch-wrapper).
 ---
 
 # machine-skill — simulação 3D de uma máquina
