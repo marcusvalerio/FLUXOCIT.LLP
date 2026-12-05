@@ -46,7 +46,7 @@ export function ResetPasswordPage() {
       <AuthLayout title="Link inválido">
         <ErrorBanner message="Este link de redefinição está incompleto ou inválido. Solicite um novo." />
         <div className="text-center mt-4 text-sm">
-          <Link to="/forgot-password" className="text-primary hover:underline">
+          <Link to="/forgot-password" className="text-action hover:underline">
             Solicitar novo link
           </Link>
         </div>

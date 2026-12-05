@@ -40,7 +40,7 @@ interface CanvasControlsProps {
 function Cluster({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`pointer-events-auto flex gap-0.5 rounded-xl border border-border bg-surface/95 p-1 shadow-sm backdrop-blur-sm ${className}`}
+      className={`pointer-events-auto flex gap-0.5 rounded-xl glass p-1 ${className}`}
     >
       {children}
     </div>
@@ -154,7 +154,7 @@ export function CanvasControls({
 
       {/* Escala e zoom atuais */}
       <div className="absolute bottom-3 left-3 hidden md:block">
-        <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-border bg-surface/95 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+        <div className="pointer-events-auto flex items-center gap-3 rounded-xl glass px-3 py-1.5">
           <span className="font-heading text-xs font-medium tabular-nums text-text-primary">
             {Math.round(zoom * 100)}%
           </span>

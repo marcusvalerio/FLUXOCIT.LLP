@@ -46,7 +46,7 @@ export function MigrationBanner({ onImported }: MigrationBannerProps) {
   return (
     <Panel className="p-4 mb-4 border-primary/40 bg-primary/5">
       <div className="flex items-start gap-3">
-        <CloudUpload size={20} className="text-primary shrink-0 mt-0.5" />
+        <CloudUpload size={20} className="text-action shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
           <p className="text-sm text-text-primary font-medium">
             {pending.length === 1

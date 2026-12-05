@@ -161,7 +161,7 @@ export function LibraryPanel({ onPick, variant = 'list', armedType = null }: Lib
               aria-pressed={cat === category}
               className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color] duration-150 ease-out ${
                 cat === category
-                  ? 'bg-primary/10 text-primary'
+                  ? 'bg-primary/10 text-action'
                   : 'text-text-secondary hover:bg-surface-alt hover:text-text-primary'
               }`}
             >

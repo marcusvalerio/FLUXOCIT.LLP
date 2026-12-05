@@ -73,10 +73,10 @@ export function LoginPage() {
         </Button>
       </form>
       <div className="flex items-center justify-between mt-4 text-sm">
-        <Link to="/forgot-password" className="text-primary hover:underline">
+        <Link to="/forgot-password" className="text-action hover:underline">
           Esqueci minha senha
         </Link>
-        <Link to="/signup" className="text-primary hover:underline">
+        <Link to="/signup" className="text-action hover:underline">
           Tenho um convite
         </Link>
       </div>

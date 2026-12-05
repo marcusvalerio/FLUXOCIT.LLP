@@ -72,7 +72,7 @@ export function Minimap({ viewportWidth, viewportHeight }: MinimapProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface/95 p-1.5 shadow-sm backdrop-blur-sm">
+    <div className="rounded-xl glass p-1.5">
       <div
         ref={surfaceRef}
         role="button"

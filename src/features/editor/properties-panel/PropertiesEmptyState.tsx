@@ -12,7 +12,7 @@ export function PropertiesEmptyState() {
         <SquareDashed size={26} className="text-text-disabled" strokeWidth={1.5} />
         <MousePointerClick
           size={16}
-          className="absolute -bottom-1 -right-1 rounded-md bg-surface p-0.5 text-primary shadow-sm"
+          className="absolute -bottom-1 -right-1 rounded-md bg-surface p-0.5 text-action shadow-sm"
         />
       </span>
       <p className="font-heading text-sm font-semibold text-text-primary">Nenhum elemento selecionado</p>

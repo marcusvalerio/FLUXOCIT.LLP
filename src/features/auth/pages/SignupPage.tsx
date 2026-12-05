@@ -60,7 +60,7 @@ export function SignupPage() {
 
   return (
     <AuthLayout title="Criar conta" subtitle="Use o código do convite que você recebeu">
-      {inviteInfo && <p className="mb-3 rounded-md bg-primary/10 p-3 text-sm text-primary">{inviteInfo}</p>}
+      {inviteInfo && <p className="mb-3 rounded-md bg-primary/10 p-3 text-sm text-action">{inviteInfo}</p>}
       {(localError || error) && <ErrorBanner message={localError ?? error ?? ''} />}
       <form onSubmit={handleSubmit} className="space-y-4">
         <TextField
@@ -101,7 +101,7 @@ export function SignupPage() {
         </Button>
       </form>
       <div className="text-center mt-4 text-sm">
-        <Link to="/login" className="text-primary hover:underline">
+        <Link to="/login" className="text-action hover:underline">
           Já tenho conta — entrar
         </Link>
       </div>

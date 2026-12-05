@@ -492,8 +492,8 @@ export function EditorPage() {
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
           <span className="hidden shrink-0 select-none items-center gap-2 lg:inline-flex">
             <BrandMark size={22} title={null} className="text-text-primary" />
-            <span className="font-display text-[15px] font-semibold tracking-tight text-text-primary">
-              ARGUS<span className="text-primary">.LLP</span>
+            <span className="font-brand text-[15px] font-bold text-text-primary">
+              ARGUS<span className="text-primary">.</span>LLP
             </span>
           </span>
           <span aria-hidden="true" className="hidden h-5 w-px bg-border lg:block" />
@@ -510,7 +510,7 @@ export function EditorPage() {
             <button
               type="button"
               onClick={() => setRecoveredDraft(false)}
-              className="hidden shrink-0 rounded-md bg-primary/10 px-2 py-1 text-[11px] text-primary md:block"
+              className="hidden shrink-0 rounded-md bg-primary/10 px-2 py-1 text-[11px] text-action md:block"
               title="Fechar aviso"
             >
               Recuperamos alterações que não tinham sido salvas ✕
@@ -658,7 +658,7 @@ export function EditorPage() {
                       className={menuItemClass}
                       onClick={toggleGrid}
                     >
-                      <Grid3x3 size={16} className={gridVisible ? 'text-primary' : 'text-text-secondary'} />
+                      <Grid3x3 size={16} className={gridVisible ? 'text-action' : 'text-text-secondary'} />
                       Grade
                       <span className="ml-auto text-[11px] text-text-disabled">{gridVisible ? 'Ativa' : 'Oculta'}</span>
                     </button>
@@ -668,7 +668,7 @@ export function EditorPage() {
                       className={menuItemClass}
                       onClick={() => setSnapEnabled(!snapEnabled)}
                     >
-                      <Magnet size={16} className={snapEnabled ? 'text-primary' : 'text-text-secondary'} />
+                      <Magnet size={16} className={snapEnabled ? 'text-action' : 'text-text-secondary'} />
                       Snap
                       <span className="ml-auto text-[11px] text-text-disabled">{snapEnabled ? 'Ativo' : 'Inativo'}</span>
                     </button>
@@ -678,7 +678,7 @@ export function EditorPage() {
                       className={menuItemClass}
                       onClick={toggleFlowOverlay}
                     >
-                      <Workflow size={16} className={flowOverlayVisible ? 'text-primary' : 'text-text-secondary'} />
+                      <Workflow size={16} className={flowOverlayVisible ? 'text-action' : 'text-text-secondary'} />
                       Fluxo sobre o layout
                       <span className="ml-auto text-[11px] text-text-disabled">
                         {flowOverlayVisible ? 'Visível' : 'Oculto'}
@@ -740,7 +740,7 @@ export function EditorPage() {
 
           {board === 'flow' && (
             <div className="pointer-events-none absolute inset-0">
-              <div className="pointer-events-auto absolute left-3 top-3 flex flex-col gap-0.5 rounded-xl border border-border bg-surface/95 p-1 shadow-sm backdrop-blur-sm">
+              <div className="pointer-events-auto absolute left-3 top-3 flex flex-col gap-0.5 rounded-xl glass p-1">
                 <IconButton
                   label="Aumentar zoom"
                   size="sm"
@@ -777,8 +777,8 @@ export function EditorPage() {
               armado. É o que evita o "cliquei na biblioteca e nada aconteceu". */}
           {board === 'layout' && activeTool !== 'select' && (
             <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 animate-drop-in">
-              <div className="pointer-events-auto flex max-w-[min(92vw,34rem)] items-center gap-2 rounded-full border border-primary/30 bg-surface/95 py-1.5 pl-3 pr-1.5 shadow-sm backdrop-blur-sm">
-                <span className="font-heading text-[11px] font-semibold uppercase tracking-wide text-primary">
+              <div className="pointer-events-auto flex max-w-[min(92vw,34rem)] items-center gap-2 rounded-full glass py-1.5 pl-3 pr-1.5">
+                <span className="font-heading text-[11px] font-semibold uppercase tracking-wide text-action">
                   {getTool(activeTool).label}
                 </span>
                 <span aria-hidden="true" className="h-3.5 w-px bg-border" />
@@ -799,7 +799,7 @@ export function EditorPage() {
           )}
 
           {multiSelectMode && board === 'layout' && (
-            <div className="absolute left-1/2 top-14 flex -translate-x-1/2 items-center gap-2 rounded-full bg-primary py-1 pl-3 pr-1 text-sm font-medium text-white shadow-sm animate-drop-in md:hidden">
+            <div className="absolute left-1/2 top-14 flex -translate-x-1/2 items-center gap-2 rounded-full bg-action py-1 pl-3 pr-1 text-sm font-medium text-on-action shadow-sm animate-drop-in md:hidden">
               <MousePointerClick size={16} />
               {selectedIds.length} selecionado{selectedIds.length === 1 ? '' : 's'}
               <button
