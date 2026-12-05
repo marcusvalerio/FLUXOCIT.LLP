@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Box, Copy, LayoutGrid, LogOut, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react'
+import { Box, Copy, Factory, LayoutGrid, LogOut, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react'
 import { InviteDialog } from '../../shared/ui/InviteDialog'
 import { listMyTeams, setLayoutTeam, type TeamRef } from '../../shared/data/RemoteLayoutRepository'
 import { layoutRepository } from '../../shared/data/repository'
 import { DEMO_PROJECT, buildDemoFlow, buildDemoObjects } from '../../shared/data/demoProject'
+import { DEMO_PRODUCTION_PROJECT, buildProductionDemoFlow, buildProductionDemoObjects } from '../../shared/data/demoProduction'
 import { isAccountModeEnabled } from '../../shared/data/authMode'
 import { useAuthStore } from '../auth/state/useAuthStore'
 import { DEFAULT_ENV_HEIGHT_M, DEFAULT_ENV_WIDTH_M } from '../editor/state/useEditorStore'
@@ -92,17 +93,18 @@ export function LayoutsListPage() {
 
   const [creatingDemo, setCreatingDemo] = useState(false)
   /** Cria uma cópia nova do projeto demonstrativo (Layout + Fluxo vinculado) e abre no editor. */
-  async function handleCreateDemo() {
+  async function handleCreateDemo(kind: 'cd' | 'production' = 'cd') {
     setCreatingDemo(true)
+    const meta = kind === 'production' ? DEMO_PRODUCTION_PROJECT : DEMO_PROJECT
     try {
       const layout = await layoutRepository.createLayout({
-        name: DEMO_PROJECT.name,
-        description: DEMO_PROJECT.description,
-        widthM: DEMO_PROJECT.widthM,
-        heightM: DEMO_PROJECT.heightM,
+        name: meta.name,
+        description: meta.description,
+        widthM: meta.widthM,
+        heightM: meta.heightM,
       })
-      await layoutRepository.saveLayoutObjects(layout.id, buildDemoObjects())
-      const { flowNodes, flowConnections } = buildDemoFlow()
+      await layoutRepository.saveLayoutObjects(layout.id, kind === 'production' ? buildProductionDemoObjects() : buildDemoObjects())
+      const { flowNodes, flowConnections } = kind === 'production' ? buildProductionDemoFlow() : buildDemoFlow()
       await layoutRepository.saveFlowBoard(layout.id, flowNodes, flowConnections)
       navigate(`/editor/${layout.id}`)
     } catch {
@@ -177,9 +179,13 @@ export function LayoutsListPage() {
               <span className="hidden truncate text-xs text-text-secondary sm:inline">{user.email}</span>
             )}
             <ThemeToggle />
-            <Button variant="secondary" onClick={handleCreateDemo} disabled={creatingDemo}>
+            <Button variant="secondary" onClick={() => handleCreateDemo('cd')} disabled={creatingDemo}>
               <Box size={18} />
-              <span className="hidden sm:inline">Projeto demonstrativo</span>
+              <span className="hidden sm:inline">Demo CD</span>
+            </Button>
+            <Button variant="secondary" onClick={() => handleCreateDemo('production')} disabled={creatingDemo}>
+              <Factory size={18} />
+              <span className="hidden sm:inline">Demo produção</span>
             </Button>
             <Button variant="primary" onClick={() => setCreating(true)}>
               <Plus size={18} />
@@ -299,9 +305,13 @@ export function LayoutsListPage() {
               <Plus size={18} />
               Criar novo projeto
             </Button>
-            <Button variant="secondary" onClick={handleCreateDemo} disabled={creatingDemo}>
+            <Button variant="secondary" onClick={() => handleCreateDemo('cd')} disabled={creatingDemo}>
               <Box size={18} />
-              Abrir projeto demonstrativo
+              Demonstrativo de centro de distribuição
+            </Button>
+            <Button variant="secondary" onClick={() => handleCreateDemo('production')} disabled={creatingDemo}>
+              <Factory size={18} />
+              Demonstrativo de produção
             </Button>
           </Panel>
         )}
