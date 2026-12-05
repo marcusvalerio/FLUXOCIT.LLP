@@ -6,7 +6,7 @@ const db = () => (env as unknown as { DB: D1Database }).DB
 const json = (body: unknown) => ({ body: JSON.stringify(body) })
 
 beforeEach(async () => {
-  for (const t of ['invites', 'team_members', 'projects', 'teams', 'password_reset_tokens', 'sessions', 'users'])
+  for (const t of ['project_messages', 'project_activity', 'invites', 'team_members', 'projects', 'teams', 'password_reset_tokens', 'sessions', 'users'])
     await db().exec(`DELETE FROM ${t}`)
 })
 

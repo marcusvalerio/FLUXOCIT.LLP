@@ -7,7 +7,7 @@ const json = (body: unknown) => ({ body: JSON.stringify(body) })
 const cookieOf = (r: Response) => (r.headers.get('set-cookie') ?? '').split(';')[0]
 
 beforeEach(async () => {
-  for (const t of ['invites', 'team_members', 'projects', 'teams', 'password_reset_tokens', 'sessions', 'users'])
+  for (const t of ['project_messages', 'project_activity', 'invites', 'team_members', 'projects', 'teams', 'password_reset_tokens', 'sessions', 'users'])
     await db().exec(`DELETE FROM ${t}`)
 })
 

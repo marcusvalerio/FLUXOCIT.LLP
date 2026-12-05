@@ -1,10 +1,10 @@
 import type { Env, ProjectRow, UserRow } from './types'
 
-function nowIso(): string {
+export function nowIso(): string {
   return new Date().toISOString()
 }
 
-function newId(): string {
+export function newId(): string {
   return crypto.randomUUID()
 }
 

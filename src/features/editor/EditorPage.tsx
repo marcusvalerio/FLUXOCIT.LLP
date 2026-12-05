@@ -48,6 +48,7 @@ import { clearDraft, draftIsNewer, readDraft, sendOnExit, writeDraft } from '../
 import { findStorageOverlaps, getBoundsStatus } from '../../shared/lib/spatialRules'
 import { Button } from '../../shared/ui/Button'
 import { IconButton } from '../../shared/ui/IconButton'
+import { CollabPanel } from './collab/CollabPanel'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { ThemeToggle } from '../../shared/ui/ThemeToggle'
 import { useThemeStore, type ThemeMode } from '../../shared/state/useThemeStore'
@@ -542,6 +543,7 @@ export function EditorPage() {
           <span className="hidden sm:inline-flex">
             <ThemeToggle />
           </span>
+          {layoutId2 && isRemoteRepositoryActive() && <CollabPanel projectId={layoutId2} />}
           <Button variant="primary" size="sm" onClick={handleManualSave} className="shrink-0">
             {justSaved ? <Check size={16} className="animate-pop-in" /> : <Save size={16} />}
             <span className="hidden sm:inline">{justSaved ? 'Salvo' : 'Salvar'}</span>

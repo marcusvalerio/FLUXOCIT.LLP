@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { diffObjects, emptyDiff, listActivity, listMessages, postMessage, recordActivity } from '../activity'
 import {
   createProject,
   deleteProject,
@@ -127,6 +128,10 @@ projectRoutes.put('/:id/layout', async (c) => {
   if (!isArrayBody(body.objects)) {
     return c.json({ error: 'Corpo inválido: objects deve ser uma lista.' }, 400)
   }
+  const before = await findProjectForUser(c.env, id, userId)
+  if (!before) return c.json({ error: 'Projeto não encontrado.' }, 404)
+  const widthM = readNumber(body.widthM)
+  const heightM = readNumber(body.heightM)
   const ok = await saveProjectLayout(c.env, id, userId, {
     objects: body.objects,
     widthM: readNumber(body.widthM),
@@ -135,6 +140,9 @@ projectRoutes.put('/:id/layout', async (c) => {
     gridStepM: readNumber(body.gridStepM),
   })
   if (!ok) return c.json({ error: 'Projeto não encontrado.' }, 404)
+  const diff = diffObjects(safeParse(before.layout_objects), body.objects)
+  if ((widthM !== undefined && widthM !== before.width_m) || (heightM !== undefined && heightM !== before.height_m)) diff.env = true
+  await recordActivity(c.env, id, userId, diff).catch(() => {}) // histórico nunca derruba o salvamento
   return c.body(null, 204)
 })
 
@@ -145,7 +153,54 @@ projectRoutes.put('/:id/flow', async (c) => {
   if (!isArrayBody(body.flowNodes) || !isArrayBody(body.flowConnections)) {
     return c.json({ error: 'Corpo inválido: flowNodes/flowConnections devem ser listas.' }, 400)
   }
+  const before = await findProjectForUser(c.env, id, userId)
   const ok = await saveProjectFlow(c.env, id, userId, body.flowNodes, body.flowConnections)
   if (!ok) return c.json({ error: 'Projeto não encontrado.' }, 404)
+  const changed =
+    !before ||
+    before.flow_nodes !== JSON.stringify(body.flowNodes) ||
+    before.flow_connections !== JSON.stringify(body.flowConnections)
+  if (changed) await recordActivity(c.env, id, userId, { ...emptyDiff(), flow: true }).catch(() => {})
   return c.body(null, 204)
+})
+
+function safeParse(raw: unknown): unknown[] {
+  if (Array.isArray(raw)) return raw
+  try {
+    const v = JSON.parse(String(raw ?? '[]'))
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+
+// --- histórico e chat (quem acessa o projeto vê e participa) ---
+
+projectRoutes.get('/:id/activity', async (c) => {
+  const userId = c.get('user').id
+  const project = await findProjectForUser(c.env, c.req.param('id'), userId)
+  if (!project) return c.json({ error: 'Projeto não encontrado.' }, 404)
+  return c.json({
+    version: project.version,
+    updatedAt: project.updated_at,
+    activity: await listActivity(c.env, project.id),
+  })
+})
+
+projectRoutes.get('/:id/messages', async (c) => {
+  const userId = c.get('user').id
+  const project = await findProjectForUser(c.env, c.req.param('id'), userId)
+  if (!project) return c.json({ error: 'Projeto não encontrado.' }, 404)
+  return c.json({ messages: await listMessages(c.env, project.id, c.req.query('after') ?? null) })
+})
+
+projectRoutes.post('/:id/messages', async (c) => {
+  const user = c.get('user')
+  const project = await findProjectForUser(c.env, c.req.param('id'), user.id)
+  if (!project) return c.json({ error: 'Projeto não encontrado.' }, 404)
+  const text = (await readJsonBody<{ body?: string }>(c)).body?.trim() ?? ''
+  if (!text) return c.json({ error: 'Mensagem vazia.' }, 400)
+  if (text.length > 2000) return c.json({ error: 'Mensagem muito longa (máx. 2000 caracteres).' }, 400)
+  const row = await postMessage(c.env, project.id, user.id, text)
+  return c.json({ message: { id: row.id, userId: user.id, userEmail: user.email, body: text, at: row.at } }, 201)
 })
