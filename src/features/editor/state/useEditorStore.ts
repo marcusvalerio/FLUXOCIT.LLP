@@ -14,7 +14,7 @@ export type DistributeAxis = 'x' | 'y'
 
 const MAX_HISTORY = 100
 
-/** Áreas funcionam como camadas de fundo (Fase 9 § Áreas) — em vez de sempre empilhar o novo
+/** Áreas funcionam como camadas de fundo (Fase 9 § Áreas), em vez de sempre empilhar o novo
  * objeto no topo, uma área nova/duplicada recebe o zIndex mais baixo do layout, para nunca
  * cobrir visualmente (nem roubar clique/seleção de) objetos já colocados sobre ela. O usuário
  * ainda pode trazer uma área para frente deliberadamente via as ações de z-order. */
@@ -35,7 +35,7 @@ export interface Camera {
   zoom: number
 }
 
-/** Medição efêmera da ferramenta Medir — vive no editor, nunca no modelo salvo do projeto. */
+/** Medição efêmera da ferramenta Medir, vive no editor, nunca no modelo salvo do projeto. */
 export interface Measurement {
   start: { x: number; y: number }
   end: { x: number; y: number }
@@ -46,17 +46,17 @@ interface EditorState {
   layoutName: string
   scalePxPerMeter: number
   gridStepM: number
-  /** Physical dimensions (m) of the space being planned — see docs/BUSINESS_RULES.md § Ambiente. */
+  /** Physical dimensions (m) of the space being planned, see docs/BUSINESS_RULES.md § Ambiente. */
   envWidthM: number
   envHeightM: number
   objects: LayoutObject[]
   selectedIds: string[]
   camera: Camera
-  /** Ferramenta ativa — ver features/editor/tools/toolRegistry.ts. */
+  /** Ferramenta ativa, ver features/editor/tools/toolRegistry.ts. */
   activeTool: EditorToolId
   /** Tipo armado para a ferramenta "Inserir objeto": o próximo clique na prancheta o posiciona. */
   placeObjectType: ObjectTypeKey | null
-  /** Resultado corrente da ferramenta Medir (cm, coordenadas de mundo) — não é persistido. */
+  /** Resultado corrente da ferramenta Medir (cm, coordenadas de mundo), não é persistido. */
   measurement: Measurement | null
   /** True enquanto a barra de espaço estiver pressionada: o arraste vira pan temporário, então
    * os objetos param de ser arrastáveis para o gesto não fazer as duas coisas ao mesmo tempo. */
@@ -64,20 +64,20 @@ interface EditorState {
   snapEnabled: boolean
   gridVisible: boolean
   /** Layout board: shows connections from the Fluxo board whose endpoints are both linked to a
-   * Layout object, overlaid on the canvas (P7 — "visualizar o fluxo sobre o Layout"). */
+   * Layout object, overlaid on the canvas (P7, "visualizar o fluxo sobre o Layout"). */
   flowOverlayVisible: boolean
   /** Mobile: entered via long-press on an object; while true, taps toggle selection instead of replacing it. */
   multiSelectMode: boolean
   saveStatus: SaveStatus
-  /** Histórico de edição do projeto — Layout e Fluxo juntos, porque desfazer é uma ação do
+  /** Histórico de edição do projeto, Layout e Fluxo juntos, porque desfazer é uma ação do
    * usuário sobre o projeto, não sobre a prancheta em que ele está no momento. */
   history: { past: EditorSnapshot[]; future: EditorSnapshot[] }
   /** Sobe a cada alteração do projeto (inclusive desfazer/refazer e tamanho do ambiente) e nunca
-   * para de crescer — é o gatilho do salvamento automático. O histórico de desfazer tem limite
+   * para de crescer, é o gatilho do salvamento automático. O histórico de desfazer tem limite
    * (MAX_HISTORY), então o tamanho dele não serve: parava de mudar após 100 edições. */
   revision: number
 
-  // --- Fluxo board (same project, separate data — see docs/ARCHITECTURE.md § Fluxo) ---
+  // --- Fluxo board (same project, separate data, see docs/ARCHITECTURE.md § Fluxo) ---
   flowNodes: FlowNode[]
   flowConnections: FlowConnection[]
   selectedFlowNodeId: string | null
@@ -88,7 +88,7 @@ interface EditorState {
   loadLayout: (layout: Layout) => void
   setEnvironmentSize: (widthM: number, heightM: number) => void
   addObject: (objectType: ObjectTypeKey, worldXCm: number, worldYCm: number) => void
-  /** Cria um objeto com geometria explícita (ferramentas Parede/Área) — mesma entrada de
+  /** Cria um objeto com geometria explícita (ferramentas Parede/Área), mesma entrada de
    * histórico e mesma seleção resultante de qualquer outra criação. Devolve o id criado. */
   createObject: (input: {
     objectType: ObjectTypeKey
@@ -111,7 +111,7 @@ interface EditorState {
   deleteSelected: () => void
   duplicateSelected: () => void
   rotateSelected: (deltaDeg: number) => void
-  /** Z-order (Fase 9 § Z-order) — all four act on the current multi-selection, and always
+  /** Z-order (Fase 9 § Z-order), all four act on the current multi-selection, and always
    * renumber zIndex to a clean 0..n-1 sequence across every object (not just the selected ones),
    * so stacking order never drifts after repeated use. */
   bringSelectedToFront: () => void
@@ -162,7 +162,7 @@ interface EditorState {
   setPendingConnectionFrom: (id: string | null) => void
 }
 
-/** Estado editável de um projeto num instante — a unidade do undo/redo. */
+/** Estado editável de um projeto num instante, a unidade do undo/redo. */
 export interface EditorSnapshot {
   objects: LayoutObject[]
   flowNodes: FlowNode[]
@@ -523,7 +523,7 @@ export const useEditorStore = create<EditorState>((rawSet, get) => {
   /**
    * Fim de um arraste: aplica as posições finais e registra como passo de undo as posições de
    * ANTES do gesto. Necessário porque durante o arraste moveObjectLive/moveManyLive já alteraram
-   * `objects` sem tocar no histórico — um commitMany aqui gravaria o estado já movido como
+   * `objects` sem tocar no histórico, um commitMany aqui gravaria o estado já movido como
    * "anterior", e desfazer logo após mover não devolveria o objeto ao lugar de origem.
    */
   commitDragPositions: (origin, final) => {
@@ -687,12 +687,12 @@ export const useEditorStore = create<EditorState>((rawSet, get) => {
   // --- Prancheta de Fluxo. Toda mutação confirmada entra no MESMO histórico do Layout: desfazer
   // é uma ação sobre o projeto, e o usuário que acabou de apagar uma etapa por engano espera
   // Ctrl+Z, esteja ele em qual prancheta estiver. Só o arraste ao vivo (moveFlowNodeLive) fica
-  // fora, como no Layout — quem registra a entrada de histórico é o commit do fim do gesto. ---
+  // fora, como no Layout, quem registra a entrada de histórico é o commit do fim do gesto. ---
 
   addFlowNode: (type, x, y) => {
     const { flowNodes, history } = get()
     const before = snapshot(get())
-    // Successive inserts land at the same requested point (the view center) — cascade each one
+    // Successive inserts land at the same requested point (the view center), cascade each one
     // a bit further down/right so a quick run of "add step" taps reads as a list, not a stack of
     // perfectly overlapping boxes.
     const cascade = flowNodes.length % 8
@@ -717,7 +717,7 @@ export const useEditorStore = create<EditorState>((rawSet, get) => {
   commitFlowNodePosition: (id, x, y, origin) => {
     const { history } = get()
     // Igual ao Layout: durante o arraste moveFlowNodeLive já moveu o nó sem histórico, então o
-    // "antes" precisa ser a posição de origem do gesto — senão desfazer não devolve nada.
+    // "antes" precisa ser a posição de origem do gesto, senão desfazer não devolve nada.
     const before = origin
       ? snapshot({
           ...get(),

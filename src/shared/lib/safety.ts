@@ -3,7 +3,7 @@ import { findBlockedCorridors, getRecommendedCorridorWidthCm } from './spatialRu
 import { MOBILE_EQUIPMENT_TYPES } from './logisticsTypes'
 
 /**
- * Verificações de segurança do layout — o que o selo "SEGURANÇA" do editor mostra.
+ * Verificações de segurança do layout, o que o selo "SEGURANÇA" do editor mostra.
  *
  * São checagens de referência, derivadas das normas brasileiras que têm reflexo direto na planta
  * (NR-11, NR-12, NR-23 + instruções técnicas do Corpo de Bombeiros, NR-26, ABNT NBR 15524). Não
@@ -62,8 +62,8 @@ export const SAFETY_GUIDELINES: readonly SafetyGuideline[] = [
 ]
 
 /** Distância de referência até um extintor: 20 m de caminhamento (IT 21 do Corpo de Bombeiros
- * de SP, risco médio). A checagem usa distância em linha reta — mais otimista que o caminhamento
- * real —, então um resultado "ok" ainda pede conferência no projeto de prevenção. */
+ * de SP, risco médio). A checagem usa distância em linha reta, mais otimista que o caminhamento
+ * real, então um resultado "ok" ainda pede conferência no projeto de prevenção. */
 export const EXTINGUISHER_MAX_DISTANCE_M = 20
 
 const center = (o: LayoutObject) => ({ x: (o.x + o.width / 2) / 100, y: (o.y + o.length / 2) / 100 })
@@ -128,7 +128,7 @@ export function computeSafetyChecks(objects: LayoutObject[], envWidthM: number, 
         ? 'Há equipamentos móveis, mas nenhum corredor do tipo "Empilhadeira" definido.'
         : 'Nenhum corredor de empilhadeira definido.'
       : narrowFork.length
-        ? `${narrowFork.length} corredor(es) abaixo de ${fmt(minFork / 100)} m — confira o corredor mínimo da máquina no manual do fabricante.`
+        ? `${narrowFork.length} corredor(es) abaixo de ${fmt(minFork / 100)} m, confira o corredor mínimo da máquina no manual do fabricante.`
         : `${forkliftAisles.length} corredor(es) com ${fmt(minFork / 100)} m ou mais.`,
   })
 

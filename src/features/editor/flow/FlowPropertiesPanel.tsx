@@ -114,7 +114,7 @@ function FlowNodeProperties({ node }: { node: FlowNode }) {
           </select>
         </label>
 
-        {/* Metadata operacional — só os campos que fazem sentido para este tipo de etapa
+        {/* Metadata operacional, só os campos que fazem sentido para este tipo de etapa
             (ver types/flow.getFlowOperationalFields): não se pergunta a vazão de uma área
             administrativa nem o tempo de processo de uma quarentena. */}
         {(operational.capacity || operational.time) && (
@@ -131,7 +131,7 @@ function FlowNodeProperties({ node }: { node: FlowNode }) {
                     type="text"
                     inputMode="decimal"
                     value={capacityDraft}
-                    placeholder="—"
+                    placeholder="-"
                     aria-label={getCapacityLabel(node.type)}
                     onChange={(e) => setCapacityDraft(e.target.value)}
                     onBlur={() => commitNumber('capacity', capacityDraft)}
@@ -164,7 +164,7 @@ function FlowNodeProperties({ node }: { node: FlowNode }) {
                     type="text"
                     inputMode="decimal"
                     value={timeDraft}
-                    placeholder="—"
+                    placeholder="-"
                     aria-label="Tempo de processo"
                     onChange={(e) => setTimeDraft(e.target.value)}
                     onBlur={() => commitNumber('processTime', timeDraft)}

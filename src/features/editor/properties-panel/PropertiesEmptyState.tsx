@@ -2,7 +2,7 @@ import { MousePointerClick, SquareDashed } from 'lucide-react'
 
 /**
  * Estado vazio do painel de propriedades: explica o que fazer para preenchê-lo, em vez de
- * deixar uma coluna em branco ao lado da prancheta. Discreto de propósito — o foco continua
+ * deixar uma coluna em branco ao lado da prancheta. Discreto de propósito, o foco continua
  * sendo o canvas.
  */
 export function PropertiesEmptyState() {

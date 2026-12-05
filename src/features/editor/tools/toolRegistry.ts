@@ -11,7 +11,7 @@ export type EditorToolId = 'select' | 'pan' | 'wall' | 'area' | 'measure' | 'pla
 export interface EditorToolDefinition {
   id: EditorToolId
   label: string
-  /** Frase curta que explica o gesto — vai para a tooltip e para a faixa de contexto. */
+  /** Frase curta que explica o gesto, vai para a tooltip e para a faixa de contexto. */
   hint: string
   /** Tecla que ativa a ferramenta (sempre uma letra, sem modificador). */
   shortcut: string
@@ -35,7 +35,7 @@ export const EDITOR_TOOLS: readonly EditorToolDefinition[] = [
   {
     id: 'pan',
     label: 'Mover prancheta',
-    hint: 'Arraste para deslocar a prancheta — também com botão direito ou espaço',
+    hint: 'Arraste para deslocar a prancheta, também com botão direito ou espaço',
     shortcut: 'H',
     cursor: 'grab',
     draws: false,
@@ -44,7 +44,7 @@ export const EDITOR_TOOLS: readonly EditorToolDefinition[] = [
   {
     id: 'wall',
     label: 'Parede',
-    hint: 'Arraste de um ponto a outro para desenhar uma parede — Shift trava o ângulo',
+    hint: 'Arraste de um ponto a outro para desenhar uma parede, Shift trava o ângulo',
     shortcut: 'W',
     cursor: 'crosshair',
     draws: true,
@@ -85,7 +85,7 @@ export function getTool(id: EditorToolId): EditorToolDefinition {
   return BY_ID.get(id) ?? EDITOR_TOOLS[0]
 }
 
-/** Ferramenta associada a uma tecla (ignora combinações com modificador — Ctrl+A é "selecionar tudo"). */
+/** Ferramenta associada a uma tecla (ignora combinações com modificador, Ctrl+A é "selecionar tudo"). */
 export function toolForShortcut(key: string): EditorToolId | null {
   const normalized = key.toUpperCase()
   return EDITOR_TOOLS.find((tool) => tool.shortcut === normalized)?.id ?? null

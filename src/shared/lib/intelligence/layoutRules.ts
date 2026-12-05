@@ -2,17 +2,17 @@ import { computeOccupancyPercent, computeSpatialViolations } from '../spatialRul
 import type { AnalysisContext, Insight, InsightSeverity } from './types'
 
 /**
- * Regras espaciais (Layout). A detecção pesada — sobreposição, corredor bloqueado ou estreito,
- * conflito equipamento × estrutura, doca bloqueada, objeto fora do ambiente — já existia em
+ * Regras espaciais (Layout). A detecção pesada, sobreposição, corredor bloqueado ou estreito,
+ * conflito equipamento × estrutura, doca bloqueada, objeto fora do ambiente, já existia em
  * `shared/lib/spatialRules` e continua sendo a fonte: aqui elas só ganham a forma de insight
  * (regra que originou + recomendação), para conviverem com as regras de Flow num painel só.
  */
 
-/** Recomendação por tipo de violação espacial — o "e agora?" que faltava no alerta cru. */
+/** Recomendação por tipo de violação espacial, o "e agora?" que faltava no alerta cru. */
 const RECOMMENDATIONS: Record<string, string> = {
   'out-of-bounds': 'Traga o objeto para dentro dos limites do ambiente ou ajuste as dimensões do ambiente.',
   'storage-overlap': 'Afaste as estruturas: duas ocupando o mesmo espaço não existem no galpão real.',
-  'blocked-corridor': 'Libere o corredor — ele precisa estar livre para a circulação prevista.',
+  'blocked-corridor': 'Libere o corredor, ele precisa estar livre para a circulação prevista.',
   'narrow-corridor': 'Alargue o corredor até a largura recomendada para o tipo de tráfego que ele recebe.',
   'equipment-structure': 'Reposicione o equipamento: ele está ocupando o mesmo espaço de uma estrutura fixa.',
   'area-overlap': 'Separe as áreas operacionais para que cada região tenha uma função clara.',
@@ -66,7 +66,7 @@ export function findOccupancyInsights(context: AnalysisContext): Insight[] {
         severity: 'warning',
         title: `Ocupação elevada (${Math.round(occupancy)}%)`,
         description:
-          'O ambiente está quase todo ocupado por estruturas, equipamentos e cargas — sobra pouco espaço para circulação e operação.',
+          'O ambiente está quase todo ocupado por estruturas, equipamentos e cargas, sobra pouco espaço para circulação e operação.',
         recommendation: 'Revise a densidade de armazenagem ou considere ampliar o ambiente.',
         targets: {},
       },

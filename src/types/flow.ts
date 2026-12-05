@@ -1,4 +1,4 @@
-/** Process-step node types for the Fluxo board — mirrors the área subtypes used on the Layout
+/** Process-step node types for the Fluxo board, mirrors the área subtypes used on the Layout
  * board (docs/DESIGN_SYSTEM.md § 2.3) so a node's color/identity stays consistent whether it's
  * viewed as a flow step or as a physical area. */
 export type FlowNodeType =
@@ -28,11 +28,11 @@ export interface FlowNode {
   x: number
   y: number
   notes?: string
-  /** Optional link to a LayoutObject.id — associates this process step with a physical
+  /** Optional link to a LayoutObject.id, associates this process step with a physical
    * area/object already placed on the Layout board (see docs/ARCHITECTURE.md § Fluxo). */
   linkedObjectId?: string
   /**
-   * Metadata operacional — o que transforma o Fluxo de diagrama em modelo da operação. Todos
+   * Metadata operacional, o que transforma o Fluxo de diagrama em modelo da operação. Todos
    * opcionais: um projeto em rascunho não deve ser obrigado a estimar números que ainda não
    * conhece, e a Intelligence sinaliza a ausência quando ela importa (ver lib/intelligence).
    */
@@ -43,7 +43,7 @@ export interface FlowNode {
 }
 
 /**
- * Quais campos operacionais fazem sentido para cada tipo de etapa — o painel só mostra o que é
+ * Quais campos operacionais fazem sentido para cada tipo de etapa, o painel só mostra o que é
  * relevante, em vez de pedir "capacidade" de uma área administrativa.
  *
  * `capacity: 'throughput'` é vazão (o que passa por hora); `'stock'` é acúmulo (o que cabe).
@@ -103,7 +103,7 @@ export const FLOW_NODE_TYPE_LABELS: Record<FlowNodeType, string> = {
   custom: 'Área personalizada',
 }
 
-/** Same hues as AREA_TYPE_COLORS (src/shared/lib/colors.ts) — 'inspection' is the one type with
+/** Same hues as AREA_TYPE_COLORS (src/shared/lib/colors.ts), 'inspection' is the one type with
  * no área-subtype equivalent there, matching AreaInspection.tsx's own accent. */
 export const FLOW_NODE_TYPE_COLORS: Record<FlowNodeType, string> = {
   receiving: '#0D9488',
@@ -140,7 +140,7 @@ export const FLOW_CONNECTION_TYPE_LABELS: Record<FlowConnectionType, string> = {
 }
 
 /** Shared between the Fluxo board's own connection arrows and the Layout board's flow overlay
- * (P7) — one visual language for "this is a material/pallet/people/forklift/picking flow". */
+ * (P7), one visual language for "this is a material/pallet/people/forklift/picking flow". */
 export const FLOW_CONNECTION_STYLE: Record<FlowConnectionType, { stroke: string; strokeWidth: number; dash?: number[] }> = {
   material: { stroke: '#334155', strokeWidth: 2 },
   pallet: { stroke: '#8B5E34', strokeWidth: 3 },

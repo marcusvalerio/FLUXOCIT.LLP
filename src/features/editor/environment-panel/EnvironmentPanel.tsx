@@ -4,7 +4,7 @@ import { computeOccupancyPercent } from '../../../shared/lib/spatialRules'
 import { NumberField } from '../../../shared/ui/NumberField'
 
 /** Environment (physical space) settings: real-world dimensions, total area, and an approximate
- * occupancy figure — the editor's way of answering "how big is my room, and how full is it?" */
+ * occupancy figure, the editor's way of answering "how big is my room, and how full is it?" */
 export function EnvironmentPanel() {
   const envWidthM = useEditorStore((s) => s.envWidthM)
   const envHeightM = useEditorStore((s) => s.envHeightM)

@@ -20,7 +20,7 @@ const SIDE_CLASSES: Record<TooltipSide, string> = {
  * Dica textual em CSS puro (sem dependência nova): aparece no hover e no foco por teclado, com
  * um atraso curto para não piscar enquanto o cursor apenas atravessa a barra de ferramentas.
  *
- * O gatilho continua responsável pelo próprio `aria-label` — o balão é `aria-hidden`, para o
+ * O gatilho continua responsável pelo próprio `aria-label`, o balão é `aria-hidden`, para o
  * leitor de tela não anunciar o mesmo texto duas vezes. Em telas de toque ele nunca aparece
  * (não há hover), então nenhum controle depende dele para ser compreendido.
  */

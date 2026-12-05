@@ -2,7 +2,7 @@ import { Line, Rect } from 'react-konva'
 import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
-/** Cantilever racking: a central spine with perpendicular arm ticks extending to both sides — the
+/** Cantilever racking: a central spine with perpendicular arm ticks extending to both sides, the
  * fishbone/comb symbol for long-item storage (tubes, lumber, profiles), unlike any bay-framed
  * rack. */
 export function Cantilever({ widthPx, lengthPx }: ObjectRenderProps) {

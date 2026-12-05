@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** Top-down stairs: evenly spaced step lines across the run plus an arrow showing the ascending
- * direction — the standard plan symbol for a staircase. */
+ * direction, the standard plan symbol for a staircase. */
 export function Stairs({ widthPx, lengthPx }: ObjectRenderProps) {
   const steps = Math.max(3, Math.round(lengthPx / 14))
   const lines = []

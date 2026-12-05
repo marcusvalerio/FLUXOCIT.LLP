@@ -14,7 +14,7 @@ function Row({ label, value }: { label: string; value: string }) {
   )
 }
 
-/** Indicador de destaque: número grande em Supreme, rótulo curto — leitura de relance. */
+/** Indicador de destaque: número grande em Supreme, rótulo curto, leitura de relance. */
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-xl border border-border bg-surface-alt/40 px-3 py-2.5">
@@ -33,7 +33,7 @@ function SectionTitle({ children }: { children: string }) {
   )
 }
 
-/** Aggregate project indicators (Layout + Fluxo) — see docs/BUSINESS_RULES.md § Métricas. */
+/** Aggregate project indicators (Layout + Fluxo), see docs/BUSINESS_RULES.md § Métricas. */
 export function MetricsPanel() {
   const objects = useEditorStore((s) => s.objects)
   const flowNodes = useEditorStore((s) => s.flowNodes)
@@ -91,18 +91,18 @@ export function MetricsPanel() {
         <Row label="Etapas de fluxo" value={String(m.qtdEtapasFluxo)} />
         <Row label="Conexões" value={String(m.qtdConexoesFluxo)} />
         <Row label="Etapas isoladas" value={String(m.qtdEtapasIsoladas)} />
-        {/* Derivadas que só existem com dado suficiente — ausência é informação, não zero. */}
+        {/* Derivadas que só existem com dado suficiente, ausência é informação, não zero. */}
         <Row
           label="Distância do fluxo"
-          value={m.distanciaFluxoM === undefined ? '—' : `${m.distanciaFluxoM.toFixed(1)} m`}
+          value={m.distanciaFluxoM === undefined ? '-' : `${m.distanciaFluxoM.toFixed(1)} m`}
         />
         <Row
           label="Capacidade do gargalo"
-          value={m.capacidadeGargalo ? `${m.capacidadeGargalo.valor} ${m.capacidadeGargalo.unidade}` : '—'}
+          value={m.capacidadeGargalo ? `${m.capacidadeGargalo.valor} ${m.capacidadeGargalo.unidade}` : '-'}
         />
         {(m.distanciaFluxoM === undefined || !m.capacidadeGargalo) && (
           <p className="text-[11px] leading-tight text-text-disabled">
-            "—" indica dado insuficiente: a distância exige etapas conectadas e vinculadas a áreas;
+            "-" indica dado insuficiente: a distância exige etapas conectadas e vinculadas a áreas;
             o gargalo exige ao menos duas etapas com capacidade na mesma unidade de vazão.
           </p>
         )}

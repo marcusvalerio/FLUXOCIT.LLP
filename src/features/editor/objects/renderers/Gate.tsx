@@ -2,7 +2,7 @@ import { Line, Rect } from 'react-konva'
 import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
-/** A vehicle gate/rolling door: a wide dashed opening marked by repeating vertical slat lines —
+/** A vehicle gate/rolling door: a wide dashed opening marked by repeating vertical slat lines,
  * distinct from Door's single-leaf arc-swing symbol, reads as a wide roll-up/sectional opening. */
 export function Gate({ widthPx, lengthPx }: ObjectRenderProps) {
   const slats = []

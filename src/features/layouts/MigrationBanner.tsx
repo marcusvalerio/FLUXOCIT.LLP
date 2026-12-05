@@ -12,7 +12,7 @@ interface MigrationBannerProps {
 
 /** Offers to copy pre-Fase-9 localStorage layouts into the signed-in account's remote projects
  * (Fase 9 § Migração). Nothing is deleted locally and nothing is imported without the user
- * clicking "Importar" — see shared/data/migration.ts for the actual copy + dedupe logic. */
+ * clicking "Importar", see shared/data/migration.ts for the actual copy + dedupe logic. */
 export function MigrationBanner({ onImported }: MigrationBannerProps) {
   const [pending, setPending] = useState<LayoutSummary[] | null>(null)
   const [dismissed, setDismissed] = useState(false)
@@ -35,7 +35,7 @@ export function MigrationBanner({ onImported }: MigrationBannerProps) {
       onImported()
     } catch {
       setError('Não foi possível importar todos os projetos locais. Tente novamente.')
-      // Re-check what's still pending — some may have imported successfully before the failure.
+      // Re-check what's still pending, some may have imported successfully before the failure.
       setPending(await getPendingLocalLayouts())
     } finally {
       setImporting(false)

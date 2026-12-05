@@ -9,7 +9,7 @@ import {
 } from '../../../shared/lib/logisticsTypes'
 
 /**
- * Papel logístico de cada tipo de objeto — a fonte única de "o que esta coisa é" para o resto
+ * Papel logístico de cada tipo de objeto, a fonte única de "o que esta coisa é" para o resto
  * do editor.
  *
  * A categoria do catálogo diz onde o objeto aparece na biblioteca; o papel diz como ele se
@@ -26,7 +26,7 @@ export type ObjectRole =
   | 'unit-load'
   /** Equipamento que circula: empilhadeira, paleteira, rebocador… */
   | 'mobile-equipment'
-  /** Via de circulação — subconjunto de 'linear' pelo lado do trânsito. */
+  /** Via de circulação, subconjunto de 'linear' pelo lado do trânsito. */
   | 'circulation'
   /** Área operacional (região semântica do layout). */
   | 'area'

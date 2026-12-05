@@ -31,7 +31,7 @@ function writeAll(layouts: Layout[]): void {
 }
 
 /** Flushes a specific layout's current in-memory state straight to localStorage, bypassing the
- * write queue below — used as a synchronous safety net on `pagehide`/`beforeunload` (see
+ * write queue below, used as a synchronous safety net on `pagehide`/`beforeunload` (see
  * shared/data/localPersistenceFlush.ts, which reads the live editor store and calls this
  * directly) so the very last edit is never lost if the debounced autosave hadn't completed yet. */
 export function flushLocalLayoutSnapshot(
@@ -99,7 +99,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', flushPendingSnapshots)
 }
 
-/** localStorage-backed implementation — active before login, and as the read source for the
+/** localStorage-backed implementation, active before login, and as the read source for the
  * Fase 9 local-to-remote migration. See shared/data/repository.ts for the swappable facade that
  * every feature actually imports. */
 export class LocalLayoutRepository implements LayoutRepository {

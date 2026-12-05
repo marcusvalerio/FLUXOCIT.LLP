@@ -7,7 +7,7 @@ interface BrandMarkProps {
   title?: string | null
 }
 
-/** Contorno do "A" da Syne Bold (pernas) e a travessa, extraídos da fonte — o símbolo não
+/** Contorno do "A" da Syne Bold (pernas) e a travessa, extraídos da fonte, o símbolo não
  * depende da fonte carregar. Coordenadas do glifo (y para cima, 1000 unidades por em). */
 export const BRAND_A_LEGS = 'M17 0 321 647H465L772 0H627L361 583H425L161 0Z'
 export const BRAND_A_BAR = 'M178 141V252H606V141Z'

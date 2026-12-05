@@ -3,15 +3,15 @@ import type { AnalysisContext, Insight } from './types'
 
 /**
  * Regras sobre o modelo operacional (Flow). Nenhuma delas impede a edição: um projeto em
- * rascunho tem etapas soltas e números faltando por natureza — o papel aqui é apontar, não
+ * rascunho tem etapas soltas e números faltando por natureza, o papel aqui é apontar, não
  * bloquear. Por isso quase tudo é 'info' ou 'warning'; 'critical' fica reservado para
  * inconsistência de dados (uma referência que aponta para o vazio).
  */
 
-/** Etapas que naturalmente começam a operação — não ter entrada nelas é esperado. */
+/** Etapas que naturalmente começam a operação, não ter entrada nelas é esperado. */
 const NATURAL_ENTRIES: ReadonlySet<FlowNodeType> = new Set<FlowNodeType>(['receiving', 'returns'])
 
-/** Etapas que naturalmente encerram — não ter saída nelas é esperado. */
+/** Etapas que naturalmente encerram, não ter saída nelas é esperado. */
 const NATURAL_EXITS: ReadonlySet<FlowNodeType> = new Set<FlowNodeType>(['shipping', 'quarantine'])
 
 function nodeLabel(node: FlowNode): string {
@@ -64,7 +64,7 @@ export function findDanglingEnds({ flowNodes, flowConnections }: AnalysisContext
         domain: 'flow',
         severity: 'info',
         title: `Sem origem: ${nodeLabel(node)}`,
-        description: 'A etapa alimenta outras, mas nada chega até ela — o fluxo começa no meio da operação.',
+        description: 'A etapa alimenta outras, mas nada chega até ela, o fluxo começa no meio da operação.',
         recommendation: 'Ligue a etapa anterior (recebimento, devolução ou a etapa que a abastece).',
         targets: { flowNodeIds: [node.id] },
       })
@@ -76,7 +76,7 @@ export function findDanglingEnds({ flowNodes, flowConnections }: AnalysisContext
         domain: 'flow',
         severity: 'info',
         title: `Sem destino: ${nodeLabel(node)}`,
-        description: 'A etapa recebe fluxo, mas nada sai dela — a operação termina aqui sem expedição.',
+        description: 'A etapa recebe fluxo, mas nada sai dela, a operação termina aqui sem expedição.',
         recommendation: 'Ligue-a à próxima etapa, ou marque-a como uma etapa final (expedição/quarentena).',
         targets: { flowNodeIds: [node.id] },
       })
@@ -85,7 +85,7 @@ export function findDanglingEnds({ flowNodes, flowConnections }: AnalysisContext
   return insights
 }
 
-/** Ciclo no grafo de conexões. Não é erro — devolução e retrabalho voltam mesmo —, mas merece
+/** Ciclo no grafo de conexões. Não é erro, devolução e retrabalho voltam mesmo, mas merece
  * ser visto, porque também é o sintoma de uma seta desenhada no sentido errado. */
 export function findCycles({ flowNodes, flowConnections }: AnalysisContext): Insight[] {
   const adjacency = new Map<string, string[]>()
@@ -177,7 +177,7 @@ export function findBottlenecks({ flowNodes, flowConnections }: AnalysisContext)
       domain: 'flow',
       severity: gap >= 50 ? 'warning' : 'info',
       title: `Gargalo potencial em ${nodeLabel(to)}`,
-      description: `${nodeLabel(from)} entrega ${upstream} ${from.capacityUnit} e ${nodeLabel(to)} processa ${downstream} ${to.capacityUnit} — ${gap}% a menos.`,
+      description: `${nodeLabel(from)} entrega ${upstream} ${from.capacityUnit} e ${nodeLabel(to)} processa ${downstream} ${to.capacityUnit}, ${gap}% a menos.`,
       recommendation: `Aumente a capacidade de ${nodeLabel(to)} ou reduza o ritmo de ${nodeLabel(from)}; sem isso, forma-se fila entre as duas.`,
       targets: { flowNodeIds: [from.id, to.id], flowConnectionIds: [connection.id] },
     })

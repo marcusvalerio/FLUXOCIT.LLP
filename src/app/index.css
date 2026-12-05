@@ -3,12 +3,12 @@
 @import "tailwindcss";
 
 /*
- * Palette per docs/DESIGN_SYSTEM.md (Fase 1): "neutro por padrão, cor por significado" — the
+ * Palette per docs/DESIGN_SYSTEM.md (Fase 1): "neutro por padrão, cor por significado", the
  * base neutrals (Authentic Black / White Sand / Cute Silver) carry the interface, the identity
  * blues (Regal Blue / Smooth Blue / Endless Sky / Royal Light Blue) are reserved for interactive
  * and meaningful accents so the UI never reads as "all blue". Light values live on :root;
  * :root[data-theme="dark"] and the prefers-color-scheme fallback redefine the same custom
- * properties — every consumer (Tailwind utility or plain var()) picks up the swap for free.
+ * properties, every consumer (Tailwind utility or plain var()) picks up the swap for free.
  */
 @theme {
   --color-bg: #ede9e3;
@@ -30,17 +30,17 @@
   --font-heading: "Supreme", system-ui, sans-serif;
 
   /* Superfícies do editor: a prancheta é mais funda que os painéis, para dar profundidade sem
-   * sombras pesadas — "neutro por padrão" (docs/DESIGN_SYSTEM.md). */
+   * sombras pesadas, "neutro por padrão" (docs/DESIGN_SYSTEM.md). */
   --color-canvas: #e7e4de;
   --color-surface-raised: #fbfaf8;
   --color-border-strong: #8f8a7e;
 
   --font-sans: "Sora", system-ui, sans-serif;
-  /* Marca (DS ARGUS.LLP): Syne Bold só no nome e no símbolo — nunca em títulos de tela. */
+  /* Marca (DS ARGUS.LLP): Syne Bold só no nome e no símbolo, nunca em títulos de tela. */
   --font-brand: "Syne", "Familjen Grotesk", system-ui, sans-serif;
 
   /* Ação principal (DS): Endless Sky com texto branco = 9:1. O Smooth Blue (primary) fica para
-   * seleção e foco — com texto branco ele dá 3,3:1 e reprova no AA. */
+   * seleção e foco, com texto branco ele dá 3,3:1 e reprova no AA. */
   --color-action: #024c7b;
   --color-action-hover: #03355e;
   --color-on-action: #ffffff;
@@ -51,7 +51,7 @@
   --shadow-glass: 0 8px 24px rgba(8, 8, 12, 0.12), 0 1px 2px rgba(8, 8, 12, 0.08);
 
   /* Motion: curto para interações comuns, um pouco mais longo para painéis/estados maiores.
-   * "Motion explica estado, não chama atenção" — nada acima de 400ms. */
+   * "Motion explica estado, não chama atenção", nada acima de 400ms. */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 130ms;
@@ -133,7 +133,7 @@ body {
     color 150ms var(--ease-standard);
 }
 
-/* Subtle, short motion (docs/UX.md § Fase 1 "motion sutil") — never long or bouncy: panels
+/* Subtle, short motion (docs/UX.md § Fase 1 "motion sutil"), never long or bouncy: panels
  * settle in place, sheets rise from the edge they're anchored to, feedback just fades. */
 @keyframes fluxocit-fade-in {
   from {
@@ -176,7 +176,7 @@ body {
   animation: fluxocit-sheet-in 220ms var(--ease-standard) both;
 }
 
-/* Objeto/elemento que entra na cena (drop no canvas, card que aparece): pequeno scale-in —
+/* Objeto/elemento que entra na cena (drop no canvas, card que aparece): pequeno scale-in,
  * o suficiente para o olho registrar "surgiu aqui", nunca um efeito de destaque. */
 @keyframes fluxocit-drop-in {
   from {
@@ -248,7 +248,7 @@ body {
   animation: fluxocit-pop-in var(--duration-base) var(--ease-out-soft) both;
 }
 
-/* Foco visível consistente em toda a interface — nunca removido para efeito visual
+/* Foco visível consistente em toda a interface, nunca removido para efeito visual
  * (docs/UX.md § Acessibilidade). */
 :where(button, [role="button"], a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--color-primary);

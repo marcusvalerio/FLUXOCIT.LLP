@@ -8,7 +8,7 @@ import type { LayoutObject } from '../../../types/layout'
  *
  * O snap genérico já alinha aresta com aresta e centro com centro de qualquer par de objetos.
  * O que ele não sabe é que um pallet quer assentar no porta-paletes e que uma empilhadeira anda
- * pelo eixo do corredor. São essas duas regras — e só elas, porque são as que um planejador de
+ * pelo eixo do corredor. São essas duas regras, e só elas, porque são as que um planejador de
  * fato usa; inventar mais só para "ter snap" atrapalharia mais do que ajuda.
  *
  * A função devolve **linhas-alvo** por eixo, que entram no mesmo resolvedor do snap comum
@@ -33,7 +33,7 @@ function centerOf(obj: LayoutObject): { x: number; y: number } {
 
 /**
  * Linhas de encaixe contextuais para o objeto que está sendo movido, dado o resto do layout.
- * Vazio quando o objeto não é carga unitizada nem equipamento móvel — a maioria dos casos.
+ * Vazio quando o objeto não é carga unitizada nem equipamento móvel, a maioria dos casos.
  */
 export function getLogisticsSnapLines(dragged: LayoutObject, others: LayoutObject[]): SnapTargetLines {
   const lines: SnapTargetLines = { x: [], y: [] }

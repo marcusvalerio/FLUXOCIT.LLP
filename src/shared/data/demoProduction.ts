@@ -2,14 +2,14 @@ import type { LayoutObject, ObjectCategory, ObjectTypeKey } from '../../types/la
 import type { FlowConnection, FlowNode } from '../../types/flow'
 
 /**
- * Projeto demonstrativo de PRODUÇÃO: uma fábrica pequena dentro do CD — recebimento de matéria-
+ * Projeto demonstrativo de PRODUÇÃO: uma fábrica pequena dentro do CD, recebimento de matéria-
  * prima, armazenagem, supermercado de peças abastecendo a linha, usinagem (CNC/prensa), linha de
  * montagem, célula robotizada, inspeção de qualidade, embalagem com envolvedora e expedição.
  * Segue as mesmas premissas de segurança do demo de CD (vias de pessoas ≥ 1,20 m segregadas,
  * zonas de manobra nas docas, extintores e rota até a saída). Medidas em cm.
  */
 export const DEMO_PRODUCTION_PROJECT = {
-  name: 'Demonstrativo — Produção',
+  name: 'Demonstrativo, Produção',
   widthM: 40,
   heightM: 28,
   description:
@@ -44,12 +44,12 @@ export function buildProductionDemoObjects(): LayoutObject[] {
     obj('prd-area-shipping', 'area-shipping', 'area', 3420, 1900, 480, 500, {}, 'Expedição'),
 
     // --- Armazenagem de matéria-prima: 4 ruas e corredores de 3,50 m
-    obj('prd-rack-1', 'rack', 'storage', 100, 620, 900, 110, { bays: 4, levels: 4 }, 'MP — Rua 1'),
+    obj('prd-rack-1', 'rack', 'storage', 100, 620, 900, 110, { bays: 4, levels: 4 }, 'MP, Rua 1'),
     obj('prd-aisle-1', 'corridor', 'storage', 100, 730, 900, 350, { corridorType: 'forklift', direction: 'two-way' }, 'Corredor MP 1'),
-    obj('prd-rack-2', 'rack', 'storage', 100, 1080, 900, 110, { bays: 4, levels: 4 }, 'MP — Rua 2'),
-    obj('prd-rack-3', 'rack', 'storage', 100, 1190, 900, 110, { bays: 4, levels: 4 }, 'MP — Rua 3'),
+    obj('prd-rack-2', 'rack', 'storage', 100, 1080, 900, 110, { bays: 4, levels: 4 }, 'MP, Rua 2'),
+    obj('prd-rack-3', 'rack', 'storage', 100, 1190, 900, 110, { bays: 4, levels: 4 }, 'MP, Rua 3'),
     obj('prd-aisle-2', 'corridor', 'storage', 100, 1300, 900, 350, { corridorType: 'forklift', direction: 'two-way' }, 'Corredor MP 2'),
-    obj('prd-rack-4', 'rack', 'storage', 100, 1650, 900, 110, { bays: 4, levels: 4 }, 'MP — Rua 4'),
+    obj('prd-rack-4', 'rack', 'storage', 100, 1650, 900, 110, { bays: 4, levels: 4 }, 'MP, Rua 4'),
     obj('prd-aisle-main', 'corridor', 'storage', 1050, 620, 350, 2100, { corridorType: 'forklift', direction: 'two-way' }, 'Corredor principal'),
 
     // --- Circulação de pessoas (≥ 1,20 m) e saída
@@ -72,7 +72,7 @@ export function buildProductionDemoObjects(): LayoutObject[] {
     obj('prd-cnc-1', 'cnc-machine', 'production', 1680, 1300, 350, 250, { cycleTimeS: 120 }, 'CNC 01'),
     obj('prd-cnc-2', 'cnc-machine', 'production', 2130, 1300, 350, 250, { cycleTimeS: 120 }, 'CNC 02'),
     obj('prd-press', 'press', 'production', 2580, 1300, 260, 260, { tonnage: 200 }, 'Prensa 200 t'),
-    obj('prd-safety-press', 'safety-zone', 'flow', 2540, 1590, 340, 120, {}, 'Área de risco — prensa'),
+    obj('prd-safety-press', 'safety-zone', 'flow', 2540, 1590, 340, 120, {}, 'Área de risco, prensa'),
 
     // --- Célula robotizada e acabamento manual
     obj('prd-robot', 'robot-cell', 'production', 2960, 700, 360, 360, {}, 'Célula de solda robotizada'),

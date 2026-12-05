@@ -19,7 +19,7 @@ export interface AdminUser {
   createdAt: string
 }
 
-/** Senha provisória recém-gerada: só existe aqui, uma vez — o servidor guarda apenas o hash. */
+/** Senha provisória recém-gerada: só existe aqui, uma vez, o servidor guarda apenas o hash. */
 interface Issued {
   email: string
   password: string

@@ -13,7 +13,7 @@ const STORAGE_KEY = 'argus:3d-project'
 /**
  * Aba 3D: o projeto aberto (Layout + Fluxo) em 3D. O projeto é enviado ao iframe por postMessage
  * a cada alteração; edições feitas no 3D voltam como mensagens `argus:edit` e são aplicadas pelo
- * store — o editor continua sendo a única fonte de verdade.
+ * store, o editor continua sendo a única fonte de verdade.
  */
 export function Sim3DView() {
   const iframeRef = useRef<HTMLIFrameElement | null>(null)

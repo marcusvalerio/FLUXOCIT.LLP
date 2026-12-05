@@ -12,7 +12,7 @@ interface ConfirmDialogProps {
 }
 
 /** Lightweight confirmation overlay for destructive actions (BR: "confirmar exclusões
- * destrutivas") — deliberately minimal (no portal/focus-trap library) to match the rest of the
+ * destrutivas"), deliberately minimal (no portal/focus-trap library) to match the rest of the
  * app's hand-rolled UI kit. */
 export function ConfirmDialog({
   title,

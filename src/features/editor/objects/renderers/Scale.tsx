@@ -2,7 +2,7 @@ import { Circle, Rect } from 'react-konva'
 import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
-/** A floor scale: a platform frame with a circular weighing plate — the standard top-down scale
+/** A floor scale: a platform frame with a circular weighing plate, the standard top-down scale
  * pictogram. */
 export function Scale({ widthPx, lengthPx }: ObjectRenderProps) {
   const radius = Math.min(widthPx, lengthPx) * 0.32

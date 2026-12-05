@@ -4,7 +4,7 @@ import { Tooltip } from './Tooltip'
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean
   label: string
-  /** Compact 32px square — for dense clusters (controles flutuantes do canvas, cabeçalho). */
+  /** Compact 32px square, for dense clusters (controles flutuantes do canvas, cabeçalho). */
   size?: 'md' | 'sm'
   /** Mostra a dica flutuante do design system em vez do tooltip nativo do navegador. */
   tooltip?: boolean

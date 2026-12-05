@@ -2,7 +2,7 @@ import { CATEGORY_LABELS, OBJECT_CATALOG, getObjectDescription } from '../object
 import type { ObjectTypeDefinition } from '../objects/types'
 
 /**
- * Busca da biblioteca — lógica pura, separada do componente para poder ser testada sem canvas.
+ * Busca da biblioteca, lógica pura, separada do componente para poder ser testada sem canvas.
  *
  * Tolerante a acento e caixa ("porta paletes" acha "Porta-paletes", "area" acha "Área") e por
  * termos: cada palavra digitada precisa aparecer em algum campo do objeto (nome, função,

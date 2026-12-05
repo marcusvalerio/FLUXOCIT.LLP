@@ -9,13 +9,13 @@ interface ObjectThumbnailProps {
 }
 
 /**
- * Renders an object type's real technical drawing at a small, fixed size — using the exact same
+ * Renders an object type's real technical drawing at a small, fixed size, using the exact same
  * `render` component the object uses on the canvas and in PNG export (see OBJECT_CATALOG,
  * ObjectRenderStatic). This is the "one symbol system" requirement (docs/DESIGN_SYSTEM.md § 6):
  * whatever appears in a library card is pixel-identical in spirit to what appears on the canvas,
  * because it's literally the same React component, not a separate icon set.
  *
- * A real object's own width/length ratio can be extreme (a wall is 300x20cm, 15:1) — left
+ * A real object's own width/length ratio can be extreme (a wall is 300x20cm, 15:1), left
  * unclamped, a thumbnail would render as a near-invisible sliver. The ratio is clamped to at most
  * 3:1 here so every symbol stays legible at icon scale; the canvas itself still uses the true
  * proportions (this component is only ever used for previews, never for the live editor object).

@@ -1,6 +1,6 @@
 import { FLOW_CONNECTION_STYLE, FLOW_CONNECTION_TYPE_LABELS, type FlowConnectionType } from '../../../types/flow'
 
-/** Legenda dos tipos de conexão em uso — a cor e o traço passam a dizer algo legível. */
+/** Legenda dos tipos de conexão em uso, a cor e o traço passam a dizer algo legível. */
 export function FlowLegend({ types }: { types: FlowConnectionType[] }) {
   return (
     <div className="glass pointer-events-none absolute bottom-3 left-3 rounded-lg px-3 py-2 text-xs text-text-secondary" aria-label="Legenda das conexões">

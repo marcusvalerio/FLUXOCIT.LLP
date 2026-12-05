@@ -73,11 +73,11 @@ function projectionRange(points: Point[], axis: Point): { min: number; max: numb
 
 /**
  * Interseção entre o retângulo da seleção (sempre alinhado aos eixos) e a pegada **real** do
- * objeto, que pode estar rotacionada — teorema dos eixos separadores sobre os quatro eixos
+ * objeto, que pode estar rotacionada, teorema dos eixos separadores sobre os quatro eixos
  * relevantes (os dois do retângulo e os dois das arestas do objeto).
  *
  * Usar só o bounding box alinhado aos eixos, como é comum em implementações ingênuas, faria a
- * seleção em área capturar objetos girados que o retângulo nem chega a tocar — quanto mais
+ * seleção em área capturar objetos girados que o retângulo nem chega a tocar, quanto mais
  * próximo de 45°, maior o erro.
  */
 export function rectIntersectsObject(rect: BoundingBox, obj: LayoutObject): boolean {

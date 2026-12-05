@@ -39,9 +39,9 @@ afterEach(() => {
 /**
  * Fluxo de aceite da versão local (sem conta): criar projeto → editar layout → editar Fluxo →
  * sair → reabrir → dados preservados. Tudo através da facade `layoutRepository`, que é o que as
- * telas realmente usam — então este teste falha se o backend ativo deixar de ser o local.
+ * telas realmente usam, então este teste falha se o backend ativo deixar de ser o local.
  */
-describe('persistência local — fluxo completo sem conta', () => {
+describe('persistência local, fluxo completo sem conta', () => {
   it('preserva layout e Fluxo depois de "fechar e reabrir" o app', async () => {
     const created = await layoutRepository.createLayout({
       name: 'CD São Paulo',
@@ -55,7 +55,7 @@ describe('persistência local — fluxo completo sem conta', () => {
     await layoutRepository.updateLayoutSettings(created.id, { widthM: 50 })
 
     // "Reabrir o app": uma instância nova só consegue ver o que foi realmente gravado no
-    // localStorage — nada de estado em memória sobrevivendo entre as duas.
+    // localStorage, nada de estado em memória sobrevivendo entre as duas.
     const reopened = await new LocalLayoutRepository().getLayout(created.id)
 
     expect(reopened).not.toBeNull()

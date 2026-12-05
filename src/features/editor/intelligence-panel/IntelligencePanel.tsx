@@ -15,7 +15,7 @@ const DOMAIN_LABEL: Record<Insight['domain'], string> = {
   integration: 'Layout + Fluxo',
 }
 
-/** Um insight: o que é, por que apareceu e o que fazer — nessa ordem. */
+/** Um insight: o que é, por que apareceu e o que fazer, nessa ordem. */
 function InsightCard({ insight, onSelect }: { insight: Insight; onSelect: (insight: Insight) => void }) {
   const style = SEVERITY_STYLE[insight.severity]
   const Icon = style.icon

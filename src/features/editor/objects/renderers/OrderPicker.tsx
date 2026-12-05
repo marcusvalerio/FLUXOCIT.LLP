@@ -2,7 +2,7 @@ import { Rect } from 'react-konva'
 import type { ObjectRenderProps } from '../types'
 import { EQ, EQ_BODY, EQ_FORK, FrontArrow } from './equipmentStyle'
 
-/** Order picker: plataforma do operador em destaque (tracejada) entre o corpo e os garfos —
+/** Order picker: plataforma do operador em destaque (tracejada) entre o corpo e os garfos,
  * o operador sobe junto com a carga. Rotação 0° = garfos para -Y. */
 export function OrderPicker({ widthPx, lengthPx }: ObjectRenderProps) {
   const fork = lengthPx * 0.3

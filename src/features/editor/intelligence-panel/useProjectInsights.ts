@@ -9,7 +9,7 @@ const DEBOUNCE_MS = 350
 /**
  * Insights do projeto, recalculados fora do caminho crítico da interação.
  *
- * `enabled` desliga o cálculo quando o painel não está visível — quem está desenhando não paga
+ * `enabled` desliga o cálculo quando o painel não está visível, quem está desenhando não paga
  * pela análise que não está olhando.
  */
 export function useProjectInsights(enabled: boolean): Insight[] {

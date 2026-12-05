@@ -6,7 +6,7 @@ interface FlowLibraryPanelProps {
   variant?: 'list' | 'grid'
 }
 
-/** Descrição curta da etapa — mesma função dos subtítulos da biblioteca de objetos: dizer o que
+/** Descrição curta da etapa, mesma função dos subtítulos da biblioteca de objetos: dizer o que
  * a etapa representa na operação, não repetir o nome. */
 const FLOW_NODE_DESCRIPTIONS: Record<FlowNodeType, string> = {
   receiving: 'Entrada de mercadorias',
@@ -22,7 +22,7 @@ const FLOW_NODE_DESCRIPTIONS: Record<FlowNodeType, string> = {
 }
 
 /**
- * Paleta de etapas do Fluxo — mesmo padrão de linha da biblioteca de objetos (marca visual,
+ * Paleta de etapas do Fluxo, mesmo padrão de linha da biblioteca de objetos (marca visual,
  * nome, função), para que as duas pranchetas tenham a mesma sensação de biblioteca profissional.
  */
 export function FlowLibraryPanel({ onInsert, variant = 'list' }: FlowLibraryPanelProps) {

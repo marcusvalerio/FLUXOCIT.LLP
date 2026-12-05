@@ -52,7 +52,7 @@ export function buildPlanSheet(img: PlanImage, st: PlanState, now = new Date()):
   const date = now.toLocaleDateString('pt-BR')
   const name = esc(st.layoutName || 'Projeto sem nome')
 
-  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${name} — planta</title>
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${name}, planta</title>
 <style>
 @page{size:A3 landscape;margin:10mm}
 *{box-sizing:border-box}body{margin:0;font:11px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2933}

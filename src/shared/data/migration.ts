@@ -4,7 +4,7 @@ import type { LayoutSummary } from '../../types/layout'
 const MIGRATION_KEY = 'fluxocit:migration-state'
 
 interface MigrationState {
-  /** Local layout ids already imported into a remote account — never re-offered, so re-visiting
+  /** Local layout ids already imported into a remote account, never re-offered, so re-visiting
    * this page (or logging in again) can't create duplicates. */
   importedIds: string[]
 }
@@ -23,22 +23,22 @@ function writeState(state: MigrationState): void {
   try {
     localStorage.setItem(MIGRATION_KEY, JSON.stringify(state))
   } catch {
-    // Storage unavailable/full — the import itself already succeeded remotely; at worst the
+    // Storage unavailable/full, the import itself already succeeded remotely; at worst the
     // banner offers this layout again next time, which is a duplicate risk we accept over
-    // silently losing track of what's local (see importLocalLayout — it's still additive, never
+    // silently losing track of what's local (see importLocalLayout, it's still additive, never
     // overwrites), rather than a data-loss risk.
   }
 }
 
 /** Local layouts (from the pre-Fase-9 localStorage repository) not yet imported into the signed-in
- * account's remote projects — the source list for the "importar para minha conta" banner. */
+ * account's remote projects, the source list for the "importar para minha conta" banner. */
 export async function getPendingLocalLayouts(): Promise<LayoutSummary[]> {
   const state = readState()
   const local = await getLocalLayoutRepository().listLayouts()
   return local.filter((l) => !state.importedIds.includes(l.id))
 }
 
-/** Copies one local layout (Layout + Fluxo) into a brand-new remote project — always additive,
+/** Copies one local layout (Layout + Fluxo) into a brand-new remote project, always additive,
  * never overwrites or merges into an existing remote project, so there's no way for this to
  * silently clobber real work. Marks the source as imported so it's never offered again. */
 export async function importLocalLayout(id: string): Promise<void> {
@@ -62,7 +62,7 @@ export async function importLocalLayout(id: string): Promise<void> {
   writeState(state)
 }
 
-/** Imports every pending local layout in sequence (not parallel — keeps behavior predictable and
+/** Imports every pending local layout in sequence (not parallel, keeps behavior predictable and
  * avoids hammering the API), reporting progress as it goes. Returns how many were imported. */
 export async function importAllPendingLocalLayouts(
   onProgress?: (done: number, total: number) => void,

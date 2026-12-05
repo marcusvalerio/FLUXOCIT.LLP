@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Empilhadeira 3D — ARGUS.LLP</title>
+<title>Empilhadeira 3D, ARGUS.LLP</title>
 <style>
   :root { --panel: rgba(15, 23, 42, .86); --line: rgba(148, 163, 184, .25); --text: #e2e8f0; --muted: #94a3b8; --accent: #2563EB; }
   * { box-sizing: border-box; }
@@ -56,7 +56,7 @@
     <div class="tile"><small>Inclinação do mastro</small><b id="t-tilt">0</b>°</div>
     <div class="tile"><small>Carga</small><b id="t-load">0</b> kg</div>
     <div class="tile"><small>Ciclos concluídos</small><b id="t-cycles">0</b></div>
-    <div class="tile"><small>Tempo do último ciclo</small><b id="t-ct">—</b> s</div>
+    <div class="tile"><small>Tempo do último ciclo</small><b id="t-ct">-</b> s</div>
   </div>
 
   <h2>Premissas</h2>
@@ -282,7 +282,7 @@ function startAuto() {
     () => { S.liftTarget = RACK.beam - 0.1; S.auto.ctl = { thr: 0, steer: 0 }; return !pallet.onForks && S.h < RACK.beam - 0.05 },
     goTo(RACK.x, RACK.z - 2.6, 0, true),
     liftTo(0.1),
-    () => { S.auto = null; ui.auto.classList.remove('on'); msg(`Ciclo concluído (${S.lastCycle?.toFixed(1) ?? '—'} s)`); return true },
+    () => { S.auto = null; ui.auto.classList.remove('on'); msg(`Ciclo concluído (${S.lastCycle?.toFixed(1) ?? '-'} s)`); return true },
   ] }
 }
 function autoStep(dt) {
@@ -333,7 +333,7 @@ renderer.setAnimationLoop(() => {
     hudT = 0
     $('t-speed').textContent = (Math.abs(S.v) * 3.6).toFixed(1); $('t-h').textContent = S.h.toFixed(2)
     $('t-tilt').textContent = S.tilt.toFixed(1); $('t-load').textContent = pallet.onForks ? pallet.kg : 0
-    $('t-cycles').textContent = S.cycles; $('t-ct').textContent = S.lastCycle ? S.lastCycle.toFixed(1) : '—'
+    $('t-cycles').textContent = S.cycles; $('t-ct').textContent = S.lastCycle ? S.lastCycle.toFixed(1) : '-'
     $('v-throttle').textContent = (+ui.throttle.value).toFixed(2); $('v-steer').textContent = (+ui.steer.value).toFixed(2)
     $('v-lift').textContent = (+ui.lift.value).toFixed(2) + ' m'; $('v-tilt').textContent = ui.tilt.value + '°'
   }

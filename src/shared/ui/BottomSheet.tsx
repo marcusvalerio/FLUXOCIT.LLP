@@ -5,7 +5,7 @@ interface BottomSheetProps {
   title: string
   onClose: () => void
   /**
-   * When true (default), a full-screen backdrop captures the close tap — used for
+   * When true (default), a full-screen backdrop captures the close tap, used for
    * the object library, which should be modal. The properties sheet passes false so
    * the canvas underneath stays interactive (the user can still drag/select objects
    * while it's open); it's dismissed via the explicit close button or by deselecting
@@ -16,10 +16,10 @@ interface BottomSheetProps {
    */
   modal?: boolean
   /**
-   * When true, only the drag-handle/title bar renders — the field content is hidden and the
+   * When true, only the drag-handle/title bar renders, the field content is hidden and the
    * sheet's footprint shrinks to a thin strip, so it can never sit on top of the object the
    * user is about to touch. Tapping the bar (not the close button) calls onToggleCollapsed.
-   * See docs/UX.md § 2.2 "painel sai do caminho" — the mobile properties-panel touch fix.
+   * See docs/UX.md § 2.2 "painel sai do caminho", the mobile properties-panel touch fix.
    */
   collapsed?: boolean
   onToggleCollapsed?: () => void

@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** A dashed lane with chevrons along its length axis, reading clearly as a walkway rather than
- * an empty rectangle — corridors are the longer of width/length, chevrons point along that axis. */
+ * an empty rectangle, corridors are the longer of width/length, chevrons point along that axis. */
 export function Corridor({ widthPx, lengthPx }: ObjectRenderProps) {
   const horizontal = widthPx >= lengthPx
   const laneLength = horizontal ? widthPx : lengthPx

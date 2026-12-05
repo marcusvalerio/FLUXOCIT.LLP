@@ -71,7 +71,7 @@ describe('seleção em área com objetos rotacionados', () => {
     // Cantinho superior esquerdo do bounding box: dentro da caixa, fora do objeto.
     const rect = { minX: box.minX + 2, minY: box.minY + 2, maxX: box.minX + 30, maxY: box.minY + 30 }
 
-    // A verificação ingênua (caixa × caixa) daria positivo aqui — é exatamente o falso positivo
+    // A verificação ingênua (caixa × caixa) daria positivo aqui, é exatamente o falso positivo
     // que a interseção por eixos separadores elimina.
     const naiveHit =
       box.minX < rect.maxX && box.maxX > rect.minX && box.minY < rect.maxY && box.maxY > rect.minY

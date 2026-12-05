@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** Top-down plan view of static shelving: horizontal shelf-level lines across the depth, unlike
- * Rack's vertical bay dividers — the distinction between light shelving and pallet racking. */
+ * Rack's vertical bay dividers, the distinction between light shelving and pallet racking. */
 export function Shelf({ widthPx, lengthPx, obj }: ObjectRenderProps) {
   const levels = Number(obj.properties.levels ?? 4)
   const lines = []

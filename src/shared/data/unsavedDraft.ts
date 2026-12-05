@@ -59,7 +59,7 @@ export function draftIsNewer(draft: UnsavedDraft, serverUpdatedAt: string | unde
 const KEEPALIVE_LIMIT = 60 * 1024
 
 /** Envia o estado ao servidor durante o fechamento da página. Devolve false se não coube no
- * limite do keepalive — nesse caso o rascunho local garante a recuperação na próxima abertura. */
+ * limite do keepalive, nesse caso o rascunho local garante a recuperação na próxima abertura. */
 export function sendOnExit(id: string, data: Omit<UnsavedDraft, 'savedAt'>): boolean {
   const layout = JSON.stringify({ objects: data.objects })
   const flow = JSON.stringify({ flowNodes: data.flowNodes, flowConnections: data.flowConnections })

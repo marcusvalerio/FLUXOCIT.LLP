@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useThemeStore } from '../state/useThemeStore'
 
 /** Resolves the theme store's light/dark/system choice down to a plain boolean, tracking the
- * OS preference live when the mode is 'system' — for the handful of canvas (Konva) draws that
+ * OS preference live when the mode is 'system', for the handful of canvas (Konva) draws that
  * can't consume CSS custom properties directly and need a literal color choice in JS. */
 export function useIsDarkMode(): boolean {
   const theme = useThemeStore((s) => s.theme)

@@ -26,11 +26,11 @@ export function CapacitySection() {
         </div>
         <div className="rounded-xl border border-border bg-surface-alt/40 px-3 py-2.5">
           <p className="font-heading text-[11px] font-semibold uppercase tracking-wide text-text-secondary">Ocupadas</p>
-          <p className="mt-1 font-heading text-lg font-semibold leading-none tabular-nums">{cap.measuredPositions ? fmt(cap.occupiedPositions) : '—'}</p>
+          <p className="mt-1 font-heading text-lg font-semibold leading-none tabular-nums">{cap.measuredPositions ? fmt(cap.occupiedPositions) : '-'}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-alt/40 px-3 py-2.5">
           <p className="font-heading text-[11px] font-semibold uppercase tracking-wide text-text-secondary">Ocupação</p>
-          <p className="mt-1 font-heading text-lg font-semibold leading-none tabular-nums">{cap.occupancyPct === undefined ? '—' : `${cap.occupancyPct.toFixed(0)}%`}</p>
+          <p className="mt-1 font-heading text-lg font-semibold leading-none tabular-nums">{cap.occupancyPct === undefined ? '-' : `${cap.occupancyPct.toFixed(0)}%`}</p>
         </div>
       </div>
       {cap.measuredPositions > 0 && cap.measuredPositions < cap.totalPositions && (

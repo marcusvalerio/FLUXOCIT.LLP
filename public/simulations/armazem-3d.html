@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Armazém 3D — ARGUS.LLP</title>
+<title>Armazém 3D, ARGUS.LLP</title>
 <style>
   :root {
     --bg: #0f172a; --panel: rgba(15, 23, 42, .86); --line: rgba(148, 163, 184, .25);
@@ -92,7 +92,7 @@
 
 <button id="togglePanel">📊 Painel</button>
 <aside id="panel">
-  <h1>CD Demo — simulação 3D</h1>
+  <h1>CD Demo, simulação 3D</h1>
   <div class="sub">Camada SIMULATION do ARGUS.LLP · <a href="./">outras simulações</a></div>
 
   <h2>Simulação</h2>
@@ -119,7 +119,7 @@
   <div class="tiles">
     <div class="tile"><small>Entrada</small><b id="k-in">0</b> <small>pallets/h</small></div>
     <div class="tile"><small>Saída</small><b id="k-out">0</b> <small>pallets/h</small></div>
-    <div class="tile"><small>Lead time</small><b id="k-lead">—</b> <small>min/pedido</small></div>
+    <div class="tile"><small>Lead time</small><b id="k-lead">-</b> <small>min/pedido</small></div>
     <div class="tile"><small>WIP</small><b id="k-wip">0</b> <small>pallets</small></div>
     <div class="tile"><small>Estoque</small><b id="k-stock">0%</b> <small id="k-stockn"></small></div>
     <div class="tile"><small>Pedidos</small><b id="k-orders">0</b> <small>em espera</small></div>
@@ -834,7 +834,7 @@ function collide(x, z, r) {
 
 const HELP = {
   orbit: 'Arraste para girar · roda/pinça para zoom · botão direito para mover',
-  top: 'Vista de planta — compare com a Prancheta 2D · arraste para mover, roda para zoom',
+  top: 'Vista de planta, compare com a Prancheta 2D · arraste para mover, roda para zoom',
   follow: 'Seguindo uma empilhadeira · <kbd>N</kbd> próxima · arraste para girar ao redor',
   walk: isTouch ? 'Joystick para andar · arraste na tela para olhar' : 'Clique para capturar o mouse · <kbd>W A S D</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Esc</kbd> soltar',
   drive: isTouch ? 'Joystick: acelerar/virar · botões para o garfo' : '<kbd>W/S</kbd> acelerar/ré · <kbd>A/D</kbd> virar · <kbd>R/F</kbd> garfo · <kbd>V</kbd> cabine/externa · <kbd>Espaço</kbd> freio',
@@ -960,7 +960,7 @@ function updateAlert() {
     const near = forklifts.reduce((m, f) => Math.min(m, Math.hypot(f.x - me.x, f.z - me.z)), Infinity)
     const inLane = (me.z > 26.5 && me.z < 31) || (me.z > 7.3 && me.z < 10) || (me.z >= 10 && me.z <= 26 && me.x > 3.9)
     if (near < (mode === 'walk' ? 4 : 3.5)) msg = `⚠ Empilhadeira a ${near.toFixed(1)} m`
-    else if (mode === 'walk' && inLane) { msg = 'Você está em área de tráfego de empilhadeiras — use a faixa verde'; cls = 'warn' }
+    else if (mode === 'walk' && inLane) { msg = 'Você está em área de tráfego de empilhadeiras, use a faixa verde'; cls = 'warn' }
     else if (mode === 'drive') { msg = `${(Math.abs(user.v) * 3.6).toFixed(1)} km/h · garfo ${user.h.toFixed(2)} m`; cls = 'warn' }
   }
   alertEl.style.display = msg ? 'block' : 'none'
@@ -1032,7 +1032,7 @@ function updatePanel() {
   const perH = (arr) => Math.round(arr.filter((t) => t > simT - 3600).length * 3600 / win)
   stats.inTimes = stats.inTimes.filter((t) => t > simT - 3600); stats.outTimes = stats.outTimes.filter((t) => t > simT - 3600)
   $('k-in').textContent = perH(stats.inTimes); $('k-out').textContent = perH(stats.outTimes)
-  $('k-lead').textContent = stats.leads.length ? (stats.leads.reduce((a, b) => a + b, 0) / stats.leads.length / 60).toFixed(1) : '—'
+  $('k-lead').textContent = stats.leads.length ? (stats.leads.reduce((a, b) => a + b, 0) / stats.leads.length / 60).toFixed(1) : '-'
   const stocked = slots.filter((s) => s.occupied).length
   $('k-stock').textContent = Math.round(stocked / slots.length * 100) + '%'; $('k-stockn').textContent = `${stocked}/${slots.length}`
   $('k-orders').textContent = orders.length
@@ -1050,7 +1050,7 @@ function updatePanel() {
     `<tr class="${n === hot ? 'hot' : ''}" title="${hint}"><td>${n}</td><td>${q}</td><td><div class="bar"><i style="width:${Math.round(util[n] * 100)}%"></i></div> ${Math.round(util[n] * 100)}%</td><td>${f}</td></tr>`).join('')
   for (const [n, a] of Object.entries(RES_AREA)) areaLabelEl[a]?.classList.toggle('hot', n === hot)
   $('bottleneck').innerHTML = simT < 900 ? 'Coletando dados… (15 min simulados)'
-    : hot ? `<b>Gargalo: ${hot}</b> — ${Math.round(util[hot] * 100)}% de ocupação. ${hot === 'Empilhadeiras' ? 'Aumente a frota ou reduza deslocamentos.' : `Adicione ${hot === 'Conferência' ? 'conferentes' : hot === 'Separação' ? 'separadores' : 'expedidores'} e observe a fila cair.`}`
+    : hot ? `<b>Gargalo: ${hot}</b>, ${Math.round(util[hot] * 100)}% de ocupação. ${hot === 'Empilhadeiras' ? 'Aumente a frota ou reduza deslocamentos.' : `Adicione ${hot === 'Conferência' ? 'conferentes' : hot === 'Separação' ? 'separadores' : 'expedidores'} e observe a fila cair.`}`
     : 'Sem gargalo relevante: todos os recursos abaixo de 45% de ocupação.'
   for (const [n, area] of Object.entries(RES_AREA)) {
     const m = areaMeshes[area]; if (m) { m.material.opacity = n === hot ? 0.45 : 0.22; m.material.color.set(n === hot ? '#dc2626' : areaColor(LAYOUT.objects.find((o) => o.name === area))) }

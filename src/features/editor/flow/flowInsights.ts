@@ -9,7 +9,7 @@ export function nodeMetricLine(node: FlowNode): string {
 }
 
 /** Gargalo: a etapa de vazão (…/h) com a menor capacidade informada. Só aponta quando há ao menos
- * duas etapas de vazão comparáveis na mesma unidade — senão não há com o que comparar. */
+ * duas etapas de vazão comparáveis na mesma unidade, senão não há com o que comparar. */
 export function findBottleneckId(nodes: FlowNode[]): string | null {
   const byUnit = new Map<string, FlowNode[]>()
   for (const n of nodes) {

@@ -41,7 +41,7 @@ interface ApiProjectFull extends ApiProjectSummary {
   version: number
 }
 
-/** Stand-in for the old org-scoped ownership model (see types/layout.ts) — Fase 9 owns projects
+/** Stand-in for the old org-scoped ownership model (see types/layout.ts), Fase 9 owns projects
  * directly by user, so this field carries no real meaning server-side anymore; kept only so the
  * `Layout` shape stays satisfied without widening the type for every caller. */
 function toLayoutSummary(p: ApiProjectSummary, userId: string): LayoutSummary {
@@ -73,7 +73,7 @@ function toLayout(p: ApiProjectFull, userId: string): Layout {
 }
 
 /**
- * Worker-backed implementation of LayoutRepository (Fase 9) — every method maps to one
+ * Worker-backed implementation of LayoutRepository (Fase 9), every method maps to one
  * `/api/projects` endpoint. The session cookie (HttpOnly) authenticates every request; there is
  * no token to manage here. See worker/src/routes/projects.ts for the server side and
  * docs/ARCHITECTURE.md § Persistência for how this replaces LocalLayoutRepository once a user is

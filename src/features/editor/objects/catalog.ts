@@ -60,7 +60,7 @@ const DIMENSION_FIELDS: PropertyFieldDefinition[] = [
   { key: 'length', label: 'Comprimento', kind: 'number-m', min: 0.1, step: 0.1 },
 ]
 
-/** Free-text warehouse location code (e.g. "A-01-03") — see docs/BUSINESS_RULES.md § Endereçamento. */
+/** Free-text warehouse location code (e.g. "A-01-03"), see docs/BUSINESS_RULES.md § Endereçamento. */
 const ADDRESS_FIELD: PropertyFieldDefinition = {
   key: 'code',
   label: 'Endereço/Código',
@@ -74,9 +74,9 @@ const EQUIPMENT_CODE_FIELD: PropertyFieldDefinition = {
   kind: 'text',
 }
 
-/** Mobile-equipment specs (P8 — "preparar propriedades para validações automáticas futuras",
- * ver docs/BUSINESS_RULES.md § Regras espaciais). Purely informational for now — nothing reads
- * these yet to block placement — but captured on the object so a future spatial-rules pass
+/** Mobile-equipment specs (P8, "preparar propriedades para validações automáticas futuras",
+ * ver docs/BUSINESS_RULES.md § Regras espaciais). Purely informational for now, nothing reads
+ * these yet to block placement, but captured on the object so a future spatial-rules pass
  * (raio de giro livre, corredor com largura mínima compatível) doesn't need a data migration. */
 const EQUIPMENT_SPEC_FIELDS: PropertyFieldDefinition[] = [
   { key: 'capacityKg', label: 'Capacidade', kind: 'number-plain', unit: 'kg', min: 0, step: 50 },
@@ -99,7 +99,7 @@ const FLOW_TYPE_OPTIONS = [
   { value: 'material', label: 'Materiais' },
 ]
 
-/** Corridor traffic type — drives the recommended minimum width used by
+/** Corridor traffic type, drives the recommended minimum width used by
  * spatialRules.findNarrowCorridors (Fase 8 § Corredores inteligentes). */
 const CORRIDOR_TYPE_OPTIONS = [
   { value: 'pedestrian', label: 'Pedestres' },
@@ -866,7 +866,7 @@ export function getObjectTypesByCategory(category: string): ObjectTypeDefinition
 }
 
 /**
- * Subtítulo de uma linha da biblioteca — a função logística do objeto, não sua categoria: é o
+ * Subtítulo de uma linha da biblioteca, a função logística do objeto, não sua categoria: é o
  * que diferencia "Empilhadeira · Movimentação de cargas" de "Esteira · Transporte contínuo" numa
  * lista densa. Fica fora das definições do catálogo (que descrevem geometria e propriedades) e
  * cai no rótulo da categoria para qualquer tipo ainda sem descrição própria.

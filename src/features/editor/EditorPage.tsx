@@ -80,7 +80,7 @@ const SIDE_PANEL_OPTIONS: { value: SidePanelTab; label: string }[] = [
   { value: 'analysis', label: 'Análise' },
 ]
 
-/** Rótulo e cor do indicador de salvamento no cabeçalho — estado, não decoração. */
+/** Rótulo e cor do indicador de salvamento no cabeçalho, estado, não decoração. */
 const SAVE_LABEL: Record<'idle' | 'saving' | 'saved' | 'error', string> = {
   idle: 'Rascunho local',
   saving: 'Salvando…',
@@ -105,7 +105,7 @@ function SaveIndicator({ status }: { status: 'idle' | 'saving' | 'saved' | 'erro
   )
 }
 
-/** Título de bloco dos painéis laterais — mesma tipografia em biblioteca e propriedades. */
+/** Título de bloco dos painéis laterais, mesma tipografia em biblioteca e propriedades. */
 function PanelHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
@@ -135,7 +135,7 @@ export function EditorPage() {
   const [recoveredDraft, setRecoveredDraft] = useState(false)
   // Mobile properties sheet: starts collapsed on every new selection (so it never sits on top
   // of a just-inserted/selected object, which appears at the viewport center) and is forced
-  // collapsed for the duration of any drag — it only re-expands when the user explicitly taps
+  // collapsed for the duration of any drag, it only re-expands when the user explicitly taps
   // it. See docs/UX.md § 2.2 and the Fase 1 mobile touch-interception fix.
   const [propertiesCollapsed, setPropertiesCollapsed] = useState(true)
   const [canvasDragging, setCanvasDragging] = useState(false)
@@ -148,7 +148,7 @@ export function EditorPage() {
   const layoutName = useEditorStore((s) => s.layoutName)
   const objects = useEditorStore((s) => s.objects)
   // Live drag updates (moveObjectLive/moveManyLive) change `objects` every frame without touching
-  // history — using history length as the autosave trigger instead means we only persist committed
+  // history, using history length as the autosave trigger instead means we only persist committed
   // changes, not every in-progress drag frame (BR-41: autosave on relevant changes, not live tracking).
   const revision = useEditorStore((s) => s.revision)
   const canUndo = useEditorStore((s) => s.history.past.length > 0)
@@ -213,20 +213,20 @@ export function EditorPage() {
     setPropertiesCollapsed(true)
   }, [selectedIdsKey])
 
-  // Selecionar algo na prancheta traz o painel lateral de volta para Propriedades — sem isso a
+  // Selecionar algo na prancheta traz o painel lateral de volta para Propriedades, sem isso a
   // seleção parecia "não fazer nada" quando o usuário estava vendo Métricas.
   useEffect(() => {
     if (selectedIds.length > 0) setSidePanelTab('properties')
   }, [selectedIdsKey, selectedIds.length])
 
   // A drag starting while the sheet happens to be expanded (the user opened it, then decided
-  // to drag the object) latches it collapsed — so it doesn't pop back open the instant the
+  // to drag the object) latches it collapsed, so it doesn't pop back open the instant the
   // drag ends. It only comes back via an explicit tap (onToggleCollapsed).
   useEffect(() => {
     if (canvasDragging) setPropertiesCollapsed(true)
   }, [canvasDragging])
 
-  // Same collapse-on-new-selection behavior for the Fluxo mobile sheet — a newly inserted node
+  // Same collapse-on-new-selection behavior for the Fluxo mobile sheet, a newly inserted node
   // also lands at the viewport center, so it must not be immediately covered either.
   const flowSelectionKey = `${selectedFlowNodeId ?? ''}:${selectedFlowConnectionId ?? ''}`
   useEffect(() => {
@@ -301,8 +301,8 @@ export function EditorPage() {
 
   // Retry hook for both autosave effects below (Fase 9 § Estados de rede: "nunca apagar
   // silenciosamente trabalho não sincronizado... tentar sincronizar novamente quando apropriado").
-  // A failed save never touches editor state — `objects`/`flowNodes` stay exactly as the user left
-  // them in memory — so a retry only needs to re-run the same save, not recover any data.
+  // A failed save never touches editor state, `objects`/`flowNodes` stay exactly as the user left
+  // them in memory, so a retry only needs to re-run the same save, not recover any data.
   const [saveRetryTick, setSaveRetryTick] = useState(0)
 
   useEffect(() => {
@@ -319,7 +319,7 @@ export function EditorPage() {
     return () => clearTimeout(timer)
   }, [saveStatus])
 
-  // Autosave (debounced) on every committed change (undo history entry) after the initial load —
+  // Autosave (debounced) on every committed change (undo history entry) after the initial load,
   // not on every live-drag frame, which changes `objects` without touching history.
   useEffect(() => {
     if (loading || !layoutId2) return
@@ -336,7 +336,7 @@ export function EditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revision, layoutId2, loading, saveRetryTick])
 
-  // Fluxo autosave (debounced) — no undo history to key off (see useEditorStore.ts), so this
+  // Fluxo autosave (debounced), no undo history to key off (see useEditorStore.ts), so this
   // debounces directly on the node/connection arrays; moveFlowNodeLive resets the timer on every
   // drag frame, so a save only actually fires once the user pauses (in practice, on drag end).
   useEffect(() => {
@@ -356,7 +356,7 @@ export function EditorPage() {
   }, [flowNodes, flowConnections, layoutId2, loading, saveRetryTick])
 
   /** Salvamento explícito: o autosave já cobre o trabalho, mas o botão dá a confirmação que o
-   * usuário procura antes de fechar o projeto — e um retry imediato quando algo falhou. */
+   * usuário procura antes de fechar o projeto, e um retry imediato quando algo falhou. */
   async function handleManualSave() {
     if (!layoutId2) return
     setSaveStatus('saving')
@@ -415,7 +415,7 @@ export function EditorPage() {
         return
       }
 
-      // Atalhos de ferramenta (V/H/W/A/M/P), sempre sem modificador — Ctrl+A continua livre
+      // Atalhos de ferramenta (V/H/W/A/M/P), sempre sem modificador, Ctrl+A continua livre
       // para outras ações e a digitação em campos já saiu no guard acima.
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         const toolId = toolForShortcut(e.key)
@@ -694,7 +694,7 @@ export function EditorPage() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {/* Biblioteca — barra lateral no desktop, gaveta no tablet/mobile */}
+        {/* Biblioteca, barra lateral no desktop, gaveta no tablet/mobile */}
         <aside
           className={`hidden w-[264px] shrink-0 flex-col border-r border-border bg-surface ${board === 'sim3d' ? '' : 'lg:flex'}`}
         >
@@ -785,7 +785,7 @@ export function EditorPage() {
                 <span aria-hidden="true" className="h-3.5 w-px bg-border" />
                 <span className="truncate text-[11px] leading-tight text-text-secondary">
                   {activeTool === 'place' && placeObjectType
-                    ? `${OBJECT_CATALOG[placeObjectType].label} — clique na prancheta para posicionar`
+                    ? `${OBJECT_CATALOG[placeObjectType].label}, clique na prancheta para posicionar`
                     : getTool(activeTool).hint}
                 </span>
                 <button
@@ -888,7 +888,7 @@ export function EditorPage() {
         </aside>
       </div>
 
-      {/* Barra de ações — mobile */}
+      {/* Barra de ações, mobile */}
       {board === 'layout' && (
         <footer className="flex shrink-0 items-center justify-around gap-1 border-t border-border bg-surface px-2 py-2 md:hidden">
           <IconButton
@@ -961,7 +961,7 @@ export function EditorPage() {
         </footer>
       )}
 
-      {/* Gaveta da biblioteca — mobile e tablet */}
+      {/* Gaveta da biblioteca, mobile e tablet */}
       {board === 'layout' && libraryOpen && (
         <>
           <BottomSheet title="Biblioteca de objetos" onClose={() => setLibraryOpen(false)}>

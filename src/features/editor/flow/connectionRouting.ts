@@ -6,7 +6,7 @@ export interface Box {
 }
 
 export interface BezierRoute {
-  /** [p0x, p0y, c0x, c0y, c1x, c1y, p1x, p1y] — Konva's `bezier` point format for Line/Arrow. */
+  /** [p0x, p0y, c0x, c0y, c1x, c1y, p1x, p1y], Konva's `bezier` point format for Line/Arrow. */
   points: number[]
   /** Point at t=0.5 along the curve, for label placement. */
   mid: { x: number; y: number }
@@ -18,7 +18,7 @@ function clamp(value: number, min: number, max: number) {
 
 /** Routes a smooth cubic-bezier connector between two rectangular boxes, exiting/entering
  * perpendicular to whichever pair of edges faces the other box (right→left, left→right,
- * bottom→top or top→bottom — mirroring how directional flowchart connectors are usually drawn).
+ * bottom→top or top→bottom, mirroring how directional flowchart connectors are usually drawn).
  * This is a heuristic, not a full obstacle-avoidance router: for the small node counts a Fluxo
  * board realistically has, exiting perpendicular to the box and bowing toward the target already
  * keeps the curve from cutting diagonally through boxes sitting between the two endpoints, which

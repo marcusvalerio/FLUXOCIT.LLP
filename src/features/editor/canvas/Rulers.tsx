@@ -19,7 +19,7 @@ function pickStepM(zoom: number): number {
   return 0.5
 }
 
-/** Subdivisões sem rótulo entre dois traços principais — dão a leitura fina da régua sem poluir. */
+/** Subdivisões sem rótulo entre dois traços principais, dão a leitura fina da régua sem poluir. */
 const MINOR_TICKS_PER_STEP = 5
 
 function buildTicks(

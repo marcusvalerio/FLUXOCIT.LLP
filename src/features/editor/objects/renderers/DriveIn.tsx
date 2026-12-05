@@ -4,7 +4,7 @@ import { buildChevrons } from './patternHelpers'
 import type { ObjectRenderProps } from '../types'
 
 /** Drive-in racking: continuous storage lanes with no cross-bay posts (forklifts drive directly
- * into the lane) plus chevrons marking the travel direction — distinct from Rack's bay-divided
+ * into the lane) plus chevrons marking the travel direction, distinct from Rack's bay-divided
  * framing. */
 export function DriveIn({ widthPx, lengthPx }: ObjectRenderProps) {
   const lanes = 3

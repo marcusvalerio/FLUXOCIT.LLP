@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARGUS.LLP, landing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#03355E;--deep:#06121f;--action:#024c7b;--sky:#48bdec;--ink:#14181f;--mute:#5b6472;--line:#e3e1db;--paper:#f6f5f1;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.brand{font-family:Syne,sans-serif;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:10px;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .15s var(--ease),background .15s}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--sky);color:#03213a}.btn-p:hover{background:#6ccbf1}
+.btn-g{color:#fff;border:1px solid rgba(255,255,255,.28)}.btn-g:hover{background:rgba(255,255,255,.08)}
+.btn-d{background:var(--action);color:#fff}.btn-d:hover{background:#03609a}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--deep) 70%);color:#fff;padding-bottom:72px}
+nav{display:flex;justify-content:space-between;align-items:center;height:72px}
+nav a.in{font-weight:500;opacity:.85;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.hgrid{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center;padding-top:40px}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:600}
+h1{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:clamp(38px,5vw,62px);line-height:1.02;letter-spacing:-.02em;margin:16px 0 20px}
+.lead{font-size:18px;color:#c6d3df;max-width:26em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.note{font-size:14px;color:#9fb3c6;margin-top:14px}
+.stage{position:relative;aspect-ratio:43/32;border-radius:20px;overflow:hidden;background:var(--deep);box-shadow:0 30px 80px -20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
+.stage img,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.stage iframe{opacity:0;transition:opacity .6s var(--ease)}
+.stage.ready iframe{opacity:1}
+.ctrl{position:absolute;right:14px;bottom:14px;display:flex;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(6,18,31,.72);color:#fff;font:600 13px Inter;display:flex;align-items:center;gap:8px;cursor:pointer;backdrop-filter:blur(6px)}
+.chip[aria-pressed=true]{background:var(--sky);color:#03213a}
+.cap{position:absolute;left:14px;bottom:14px;font-size:12px;color:#c6d3df;background:rgba(6,18,31,.72);padding:6px 10px;border-radius:8px}
+
+/* sections */
+section.s{padding:96px 0;border-top:1px solid var(--line)}
+h2{font-family:'Inter Tight',sans-serif;font-weight:700;font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.015em;max-width:18em}
+.sub{color:var(--mute);font-size:17px;max-width:38em;margin-top:14px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{color:var(--mute)}
+.card ul{margin-top:12px;padding-left:18px;color:var(--mute)}
+
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:32px}
+.seg button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:none;font:600 15px Inter;color:var(--mute);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--navy);color:#fff}
+.plan{display:grid;grid-template-columns:9fr 3fr;gap:24px;margin-top:24px;align-items:start}
+.shot{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+.planimg{display:grid}
+.planimg img{grid-area:1/1;transition:opacity .2s var(--ease)}
+.planimg img.off{opacity:0;pointer-events:none}
+.legend{list-style:none;padding:0;display:grid;gap:10px}
+.legend li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.legend i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px}
+
+.proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.proof .shot{aspect-ratio:4/3}
+.proof .shot img{height:100%;object-fit:cover;object-position:top left}
+.proof h3{font-size:18px;margin:18px 0 6px}
+.proof p{color:var(--mute);font-size:15px}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.tag{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#e9f5fb;color:var(--action)}
+.phone{max-width:300px;margin:0 auto;border-radius:28px;overflow:hidden;border:8px solid var(--ink)}
+.phone img{display:block;width:100%}
+
+.final{background:var(--navy);color:#fff;text-align:center;border:0}
+.final h2{margin:0 auto}
+.final .sub{color:#c6d3df;margin:14px auto 0}
+.final .ctas{justify-content:center}
+footer{background:var(--deep);color:#9fb3c6;padding:32px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.rv.on{opacity:1;transform:none}
+
+/* hero big: 3D como fundo */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden;background:var(--deep)}
+.hero>.wrap{position:static;flex:1;display:flex;flex-direction:column;width:100%}
+.hgrid{flex:1;grid-template-columns:minmax(0,640px);padding:0 0 120px;align-content:center}
+.stage{position:absolute;inset:0;z-index:0;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.stage img,.stage iframe{left:30%;width:70%;pointer-events:none}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--deep) 0%,var(--deep) 35%,rgba(6,18,31,.7) 44%,rgba(6,18,31,0) 60%),linear-gradient(0deg,var(--deep) 0%,rgba(6,18,31,0) 22%),linear-gradient(180deg,rgba(3,53,94,.9) 0%,rgba(3,53,94,0) 20%)}
+.ctrl,.cap{z-index:3;bottom:28px}.ctrl{right:28px}.cap{left:auto;right:150px}
+nav{position:relative;z-index:3}.hgrid>div:first-child{position:relative;z-index:2}
+@media (max-width:900px){
+ .stage img,.stage iframe{left:0;width:100%;height:66%;top:40px}
+ .stage::after{background:linear-gradient(0deg,var(--deep) 0%,var(--deep) 38%,rgba(6,18,31,0) 70%),linear-gradient(180deg,var(--deep) 0%,rgba(6,18,31,0) 18%)}
+ .hgrid{align-content:end;padding-bottom:96px}
+ .cap{display:none}
+ .ctrl{top:72px;bottom:auto;right:16px}
+}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.planimg img,.stage iframe{transition:none}}
+
+@media (max-width:900px){
+ .hgrid,.plan,.split,.who{grid-template-columns:1fr}
+ .hgrid{gap:32px;padding-top:16px}
+ .proofs{grid-template-columns:1fr}
+ section.s{padding:64px 0}
+ .split .phone{order:-1}
+}
+
+/* v2 */
+h1{font-size:clamp(44px,5.6vw,84px);line-height:.98;letter-spacing:-.035em}
+.grad{background:linear-gradient(100deg,#7fd3f5,#48BDEC 40%,#0796D7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xl{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:clamp(34px,5vw,72px);line-height:1;letter-spacing:-.03em;max-width:none}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--sky);margin-bottom:18px}.kicker.dk{color:var(--action)}
+.dark{background:var(--deep);color:#fff;border-top:0}.dark .sub,.dark p{color:#a9bccd}
+.band{background:#081a2c;color:#fff;border-top:1px solid rgba(255,255,255,.06)}
+.band-in{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.band-in div{padding:28px 20px;border-left:1px solid rgba(255,255,255,.08);display:grid;gap:4px}
+.band-in div:first-child{border-left:0;padding-left:0}
+.band-in b{font-size:15px}.band-in span{font-size:13px;color:#8fa6ba}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.step{background:linear-gradient(180deg,#0c2338,#08182a);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.step .n{font:800 14px 'Inter Tight';color:var(--sky)}.step h3{font:800 28px 'Inter Tight';letter-spacing:-.02em}
+.step .shot{margin-top:auto;aspect-ratio:4/3;border:0;background:#0b2236}.step .shot img{height:100%;object-fit:cover;object-position:center}
+.checks{list-style:none;padding:0;margin-top:28px;display:grid;gap:14px}
+.checks li{padding-left:30px;position:relative;font-weight:500}
+.checks li:before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:6px;background:var(--action) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5 7 11l5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/14px no-repeat}
+.chat{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 40px 80px -30px rgba(3,53,94,.35);display:grid;gap:10px}
+.chat-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;padding:4px 4px 10px;border-bottom:1px solid var(--line)}.chat-h small{font-weight:500;color:var(--mute);font-size:12px}
+.msg{max-width:85%;background:#f1f0ec;border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:15px}
+.msg b{font-size:12px;color:var(--action)}.msg p{color:var(--ink)}
+.msg.me{justify-self:end;background:var(--action);color:#fff;border-radius:14px 14px 4px 14px}.msg.me b{color:#9fdcf6}.msg.me p{color:#fff}
+.msg.act{background:none;padding:2px 4px;font-size:13px;color:var(--mute);display:flex;gap:8px;max-width:none}.msg.act b{font-size:13px;color:var(--ink)}
+.chat-in{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mute);margin-top:6px}.chat-in em{font-style:normal;color:var(--action)}
+.rv .msg{opacity:0;transform:translateY(10px);transition:opacity .4s var(--ease),transform .4s var(--ease);transition-delay:calc(var(--d)*350ms + 200ms)}
+.rv.on .msg{opacity:1;transform:none}
+.ana{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.ana-c{border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px;background:rgba(255,255,255,.02)}
+.ana-c h3{font:800 20px 'Inter Tight';margin-bottom:16px}
+.ana-c ul{list-style:none;padding:0;display:grid;gap:12px;font-size:15px;color:#d7e2ec}
+.ana-c li{padding-left:26px;position:relative}
+.ana-c li:before{content:"•";position:absolute;left:4px;color:#8fa6ba}
+.ana-c li.w:before{content:"!";left:0;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#1b1200;font:800 12px/18px Inter;text-align:center}
+.ana-c li.ok:before{content:"✓";left:0;width:18px;height:18px;border-radius:50%;background:#10b981;color:#02170f;font:800 11px/18px Inter;text-align:center}
+.nr li{padding-left:0!important}.nr li:before{display:none}.nr b{display:block;color:var(--sky);font:800 16px 'Inter Tight'}
+.fine{font-size:13px;margin-top:24px;color:#7d93a8!important}
+.final{padding:140px 0;text-align:center;background:radial-gradient(ellipse at 50% 120%,#0b4a7a 0%,var(--deep) 60%);color:#fff}
+.final .xl{margin:0 auto}.bigA{width:84px;height:84px;margin-bottom:28px}
+@media (prefers-reduced-motion:reduce){.rv .msg{opacity:1;transform:none;transition:none}}
+@media (max-width:900px){.band-in{grid-template-columns:1fr 1fr}.band-in div:nth-child(3){border-left:0;padding-left:0}.steps,.ana{grid-template-columns:1fr}.final{padding:96px 0}}
+
+.how{display:grid;grid-template-columns:4fr 7fr;gap:32px;margin-top:48px;align-items:start}
+.how-tabs{display:grid;gap:8px}
+.how-tabs button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px 18px 16px 60px;position:relative;cursor:pointer;font:inherit;color:var(--ink);display:grid;gap:4px;transition:border-color .2s,box-shadow .2s}
+.how-tabs span{position:absolute;left:18px;top:16px;width:28px;height:28px;border-radius:50%;background:#eef2f5;font:800 14px/28px 'Inter Tight';text-align:center;color:var(--mute)}
+.how-tabs b{font:700 17px 'Inter Tight'}.how-tabs small{display:none;color:var(--mute);font-size:14px}
+.how-tabs [aria-selected=true]{border-color:var(--action);box-shadow:0 10px 30px -12px rgba(2,76,123,.35)}
+.how-tabs [aria-selected=true] span{background:var(--action);color:#fff}.how-tabs [aria-selected=true] small{display:block}
+.how-img{display:grid;aspect-ratio:16/10;background:#0b2236}
+.how-img img{grid-area:1/1;width:100%;height:100%;object-fit:cover;object-position:top center;transition:opacity .3s var(--ease)}
+.how-img img.off{opacity:0}
+@media (max-width:900px){.how{grid-template-columns:1fr}.how-img{order:-1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#48BDEC"/><stop offset=".5" stop-color="#0796D7"/><stop offset="1" stop-color="#03355E"/></linearGradient></defs></svg>
+
+<header class="hero">
+ <div class="wrap">
+  <nav aria-label="Principal">
+   <a class="brand" href="#top" aria-label="ARGUS.LLP"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 29h-7l-6-13-6 13H3z" fill="url(#ag)"/></svg>ARGUS.LLP</a>
+   <a class="in" href="/" target="_blank" rel="noopener">Entrar</a>
+  </nav>
+  <div class="hgrid" id="top">
+   <div>
+    <p class="eyebrow">Para engenharia de operações e equipes de logística</p>
+    <h1>Desenhe o CD.<br><span class="grad">Veja ele rodar.</span></h1>
+    <p class="lead">Planta em escala, fluxo da operação e simulação 3D no mesmo projeto, com a equipe inteira trabalhando junto.</p>
+   </div>
+   <div class="stage" id="stage">
+    <img id="poster" src="img/poster-cd.webp" alt="Centro de distribuição em 3D com porta-paletes, docas e empilhadeiras circulando">
+    <iframe id="hero3d" title="Simulação 3D do centro de distribuição" tabindex="-1" loading="eager"></iframe>
+    <span class="cap" id="cap">Projeto de exemplo · CD</span>
+    <div class="ctrl">
+     <button class="chip" id="pp" aria-pressed="false" aria-label="Pausar animação">❚❚ Pausar</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main>
+ <section class="band rv" aria-label="O que o ARGUS faz">
+  <div class="wrap band-in">
+   <div><b>Planta em escala</b><span>Ruas, docas, máquinas e corredores no tamanho real</span></div>
+   <div><b>Fluxo da operação</b><span>Etapas ligadas ao espaço, com gargalo apontado</span></div>
+   <div><b>Simulação 3D</b><span>A operação rodando antes de existir</span></div>
+   <div><b>Equipe no projeto</b><span>Chat, histórico e permissões por time</span></div>
+  </div>
+ </section>
+
+ <section class="s dark rv" id="pipeline">
+  <div class="wrap">
+   <p class="kicker">Um projeto, três camadas</p>
+   <h2 class="xl">Da planta à operação rodando.<br><span class="grad">Sem trocar de ferramenta.</span></h2>
+   <div class="steps">
+    <article class="step"><span class="n">01</span><h3>Layout</h3><p>Desenhe o galpão em escala. Corredores avisam quando ficam estreitos para o equipamento escolhido.</p><div class="shot"><img src="img/plan-cd.webp" alt="Editor com a planta de um CD"></div></article>
+    <article class="step"><span class="n">02</span><h3>Fluxo</h3><p>Ligue as etapas da operação às áreas da planta. O ARGUS mostra onde a vazão trava.</p><div class="shot"><img src="img/flow.webp" alt="Fluxograma com gargalo destacado"></div></article>
+    <article class="step"><span class="n">03</span><h3>3D</h3><p>Abra a mesma planta em 3D e veja empilhadeiras, pallets e filas se movendo.</p><div class="shot"><img src="img/poster-cd.webp" alt="Galpão em 3D com empilhadeiras"></div></article>
+   </div>
+  </div>
+ </section>
+
+
+ <section class="s rv" id="montagem">
+  <div class="wrap">
+   <p class="kicker dk">Como montar</p>
+   <h2 class="xl">Do galpão vazio ao 3D<br>em cinco passos.</h2>
+   <div class="how">
+    <div class="how-tabs" role="tablist" aria-label="Passos da montagem" aria-orientation="vertical">
+     <button role="tab" aria-selected="true" aria-controls="how-p" data-i="0"><span>1</span><b>Defina o ambiente</b><small>Largura e comprimento do galpão. A grade já fica em metros.</small></button>
+     <button role="tab" aria-selected="false" aria-controls="how-p" data-i="1" tabindex="-1"><span>2</span><b>Arraste da biblioteca</b><small>Porta-paletes, docas, empilhadeiras, máquinas e áreas. Tudo encaixa na grade e nas paredes.</small></button>
+     <button role="tab" aria-selected="false" aria-controls="how-p" data-i="2" tabindex="-1"><span>3</span><b>Ligue o fluxo</b><small>Crie as etapas da operação, vincule cada uma a uma área e veja o gargalo.</small></button>
+     <button role="tab" aria-selected="false" aria-controls="how-p" data-i="3" tabindex="-1"><span>4</span><b>Abra em 3D</b><small>A mesma planta vira um galpão em 3D com a operação rodando.</small></button>
+     <button role="tab" aria-selected="false" aria-controls="how-p" data-i="4" tabindex="-1"><span>5</span><b>Revise e entregue</b><small>Confira a análise, discuta no chat da equipe e exporte o PDF em escala.</small></button>
+    </div>
+    <div class="shot how-img" id="how-p" role="tabpanel">
+     <img src="img/editor.webp" alt="Editor com o ambiente vazio e a grade em metros">
+     <img class="off" src="img/plan-cd.webp" alt="Planta montada com itens da biblioteca">
+     <img class="off" src="img/flow.webp" alt="Fluxograma ligado às áreas com gargalo">
+     <img class="off" src="img/poster-cd.webp" alt="O galpão em 3D">
+     <img class="off" src="img/pdf.webp" alt="Planta exportada em PDF">
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="s rv" id="equipe">
+  <div class="wrap split">
+   <div>
+    <p class="kicker dk">Feito para equipes</p>
+    <h2 class="xl">A equipe inteira<br>no mesmo galpão.</h2>
+    <p class="sub">Cada projeto tem um chat da equipe e um histórico que diz quem mudou o quê. Nada de planta perdida em e-mail ou versão final_v7.</p>
+    <ul class="checks">
+     <li>Chat dentro do projeto, ao lado da planta</li>
+     <li>Histórico automático: quem colocou, moveu ou removeu cada item</li>
+     <li>Times com administrador e convite por link</li>
+     <li>Mesmo projeto no computador e no celular</li>
+    </ul>
+   </div>
+   <div class="chat" aria-label="Exemplo do painel da equipe" role="img">
+    <div class="chat-h"><span>Equipe · CD Exemplo</span><small>exemplo ilustrativo</small></div>
+    <div class="msg act" style="--d:0"><i>◷</i><span><b>ana</b> colocou 2× Empilhadeira</span></div>
+    <div class="msg" style="--d:1"><b>rafael</b><p>O corredor da rua 3 ficou estreito pra retrátil, alarguei pra 3,5 m.</p></div>
+    <div class="msg act" style="--d:2"><i>◷</i><span><b>rafael</b> editou Corredor</span></div>
+    <div class="msg me" style="--d:3"><b>você</b><p>Perfeito. Fluxo agora aponta gargalo no picking, vou ver no 3D.</p></div>
+    <div class="msg act" style="--d:4"><i>◷</i><span><b>você</b> mexeu no fluxo</span></div>
+    <div class="chat-in"><span>Escreva para a equipe…</span><em>➤</em></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="s dark rv" id="analise">
+  <div class="wrap">
+   <p class="kicker">Análise automática</p>
+   <h2 class="xl">O projeto se revisa<br><span class="grad">enquanto você desenha.</span></h2>
+   <div class="ana">
+    <div class="ana-c"><h3>Operação</h3><ul><li class="w">Gargalo potencial em Picking</li><li class="w">Percurso longo: Recebimento → Expedição</li><li class="w">Ocupação elevada na armazenagem</li><li>Etapa isolada no fluxo</li><li>Ciclo no fluxo</li></ul></div>
+    <div class="ana-c"><h3>Segurança</h3><ul><li class="ok">Corredores de empilhadeira dimensionados</li><li class="ok">Vias de pedestres com pelo menos 1,20 m</li><li class="w">Extintores a uma distância máxima de qualquer ponto</li><li class="ok">Saídas e rotas de fuga sinalizadas</li><li class="ok">Zona de manobra sinalizada nas docas</li></ul></div>
+    <div class="ana-c"><h3>Normas de referência</h3><ul class="nr"><li><b>NR-11</b>Transporte, movimentação, armazenagem e manuseio de materiais</li><li><b>NR-12</b>Máquinas e equipamentos</li><li><b>NR-26</b>Sinalização e cores de segurança</li><li><b>NR-23</b>Proteção contra incêndios</li></ul></div>
+   </div>
+   <p class="fine">A checagem orienta o projeto e não substitui o projeto aprovado no Corpo de Bombeiros nem o responsável técnico.</p>
+  </div>
+ </section>
+
+ <section class="s rv" id="planta">
+  <div class="wrap">
+   <p class="kicker dk">CD ou fábrica</p>
+   <h2 class="xl">Um editor. Dois mundos.</h2>
+   <p class="sub">O mesmo projeto serve para centro de distribuição ou linha de produção, com biblioteca própria para cada um.</p>
+   <div class="seg" role="tablist" aria-label="Tipo de projeto">
+    <button role="tab" id="t-cd" aria-selected="true" aria-controls="p-plan" data-k="cd">Centro de distribuição</button>
+    <button role="tab" id="t-pr" aria-selected="false" aria-controls="p-plan" data-k="producao" tabindex="-1">Linha de produção</button>
+   </div>
+   <div class="plan" id="p-plan" role="tabpanel" aria-labelledby="t-cd">
+    <div class="shot planimg">
+     <img data-k="cd" src="img/plan-cd.webp" alt="Planta 2D de um centro de distribuição" width="1600" height="1000">
+     <img data-k="producao" class="off" src="img/plan-producao.webp" alt="Planta 2D de uma linha de produção" width="1600" height="1000">
+    </div>
+    <ul class="legend" data-k="cd"><li><i style="background:#0EA5E9"></i>Recebimento e docas</li><li><i style="background:#F59E0B"></i>Porta-paletes</li><li><i style="background:#8B5CF6"></i>Picking</li><li><i style="background:#10B981"></i>Expedição</li><li><i style="background:#94A3B8"></i>Corredores por equipamento</li></ul>
+    <ul class="legend" data-k="producao" hidden><li><i style="background:#0EA5E9"></i>Almoxarifado de entrada</li><li><i style="background:#F59E0B"></i>Máquinas e células</li><li><i style="background:#8B5CF6"></i>Postos de montagem</li><li><i style="background:#4F46E5"></i>Inspeção</li><li><i style="background:#10B981"></i>Produto acabado</li></ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="s rv">
+  <div class="wrap">
+   <p class="kicker dk">Decisão com base</p>
+   <h2 class="xl">Mostre o antes e o depois.</h2>
+   <div class="proofs">
+    <div class="proof"><div class="shot"><img src="img/compara.webp" alt="Comparação entre layout atual e proposta"></div><h3>Atual × proposta</h3><p>Duas versões lado a lado, com a diferença de capacidade.</p></div>
+    <div class="proof"><div class="shot"><img src="img/capacidade.webp" alt="Painel de capacidade"></div><h3>Capacidade e ocupação</h3><p>Posições, área e ocupação calculadas da própria planta.</p></div>
+    <div class="proof"><div class="shot"><img src="img/pdf.webp" alt="Planta exportada em PDF"></div><h3>PDF em escala</h3><p>Planta com legenda pronta para a reunião ou para o cliente.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="final">
+  <div class="wrap">
+   <svg class="bigA" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 29h-7l-6-13-6 13H3z" fill="url(#ag)"/></svg>
+   <h2 class="xl">Projete a operação.<br><span class="grad">Antes de construir.</span></h2>
+  </div>
+ </section>
+</main>
+
+<footer><div class="wrap"><span class="brand" style="color:#fff"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 29h-7l-6-13-6 13H3z" fill="url(#ag)"/></svg>ARGUS.LLP</span><span>Layout, fluxo e 3D para CDs e fábricas.</span></div></footer>
+
+<script>
+(()=>{
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const stage=document.getElementById('stage'),fr=document.getElementById('hero3d'),pp=document.getElementById('pp');
+ let paused=rm,userPaused=rm,ready=false;
+ const send=m=>{try{fr.contentWindow.postMessage({hero:m},'*')}catch(e){}};
+ const label=()=>{pp.setAttribute('aria-pressed',String(userPaused));pp.textContent=userPaused?'▶ Animar':'❚❚ Pausar';pp.setAttribute('aria-label',userPaused?'Animar':'Pausar animação')};
+ label();
+ addEventListener('message',e=>{if(e.source===fr.contentWindow&&e.data&&e.data.hero==='ready'){ready=true;stage.classList.add('ready');if(userPaused)send('pause')}});
+ if(!rm){fr.src='3d.html#hero-cd'}else{pp.textContent='▶ Ver em 3D';}
+ pp.onclick=()=>{
+  if(!fr.src){fr.src='3d.html#hero-cd';userPaused=false;label();return}
+  userPaused=!userPaused;label();send(userPaused?'pause':'play');
+ };
+ new IntersectionObserver(([en])=>{if(!ready||userPaused)return;send(en.isIntersecting?'play':'pause')},{threshold:.1}).observe(stage);
+
+ // tabs
+ const tabs=[...document.querySelectorAll('[role=tab]')],panel=document.getElementById('p-plan');
+ const pick=t=>{tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  const k=t.dataset.k;panel.setAttribute('aria-labelledby',t.id);
+  panel.querySelectorAll('ul[data-k]').forEach(el=>el.hidden=el.dataset.k!==k);panel.querySelectorAll('img[data-k]').forEach(el=>el.classList.toggle('off',el.dataset.k!==k))};
+ tabs.forEach((t,i)=>{t.onclick=()=>pick(t);t.onkeydown=e=>{let j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(j==null)return;j=(j+tabs.length)%tabs.length;tabs[j].focus();pick(tabs[j])}});
+
+
+ const ht=[...document.querySelectorAll('.how-tabs [role=tab]')],hi=[...document.querySelectorAll('.how-img img')];
+ const hpick=i=>{ht.forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});hi.forEach((im,j)=>im.classList.toggle('off',j!==i))};
+ ht.forEach((b,i)=>{b.onclick=()=>hpick(i);b.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const j=(i+d+ht.length)%ht.length;ht[j].focus();hpick(j)}});
+ // reveal
+ const rv=document.querySelectorAll('.rv');
+ if(rm||!('IntersectionObserver'in window))rv.forEach(e=>e.classList.add('on'));
+ else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});rv.forEach(e=>io.observe(e))}
+})();
+</script>
+</body>
+</html>

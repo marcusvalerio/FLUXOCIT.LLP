@@ -29,7 +29,7 @@ export function SelectionTransformer({ nodesByIdRef, pxPerMeter }: SelectionTran
 
   // Com uma ferramenta de desenho ativa as alças saem de cena: elas são shapes do Konva e
   // capturariam o clique de quem está tentando traçar uma parede que começa em cima do objeto
-  // selecionado — o gesto viraria um redimensionamento silencioso.
+  // selecionado, o gesto viraria um redimensionamento silencioso.
   const activeTool = useEditorStore((s) => s.activeTool)
   const interactive = activeTool === 'select'
 
@@ -56,7 +56,7 @@ export function SelectionTransformer({ nodesByIdRef, pxPerMeter }: SelectionTran
     node.scaleX(1)
     node.scaleY(1)
 
-    // Konva's rotate-anchor math can leave scale at e.g. 0.999999998 instead of exactly 1 —
+    // Konva's rotate-anchor math can leave scale at e.g. 0.999999998 instead of exactly 1,
     // treat anything within this epsilon as "no resize" so a plain rotation never drifts dimensions.
     const resized = Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6
     const minCm = getObjectProfile(selectedObj.objectType).minSizeCm
