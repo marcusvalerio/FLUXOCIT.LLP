@@ -164,6 +164,38 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registerHandle, size, camera, addFlowNode, flowNodes])
 
+  // Vindo do Layout com um objeto selecionado, a etapa ligada a ele pisca uma vez (pulso de escala),
+  // mostrando a relação entre as duas pranchetas. Sem movimento se o sistema pede.
+  useEffect(() => {
+    const objId = useEditorStore.getState().selectedIds[0]
+    if (!objId || matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const target = flowNodes.find((n) => n.linkedObjectId === objId)
+    if (!target) return
+    const t = window.setTimeout(() => {
+      const g = nodesById.current.get(target.id)
+      if (!g) return
+      g.offset({ x: FLOW_NODE_SIZE.width / 2, y: FLOW_NODE_SIZE.height / 2 })
+      g.position({ x: target.x + FLOW_NODE_SIZE.width / 2, y: target.y + FLOW_NODE_SIZE.height / 2 })
+      g.to({
+        scaleX: 1.08,
+        scaleY: 1.08,
+        duration: 0.18,
+        onFinish: () =>
+          g.to({
+            scaleX: 1,
+            scaleY: 1,
+            duration: 0.22,
+            onFinish: () => {
+              g.offset({ x: 0, y: 0 })
+              g.position({ x: target.x, y: target.y })
+            },
+          }),
+      })
+    }, 350)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Abre sempre enquadrado: na primeira vez que a prancheta tem tamanho e etapas, ajusta à tela.
   const didAutoFitRef = useRef(false)
   useEffect(() => {

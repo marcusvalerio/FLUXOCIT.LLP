@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Circle, Group, Rect, Text } from 'react-konva'
 import type Konva from 'konva'
+import { useIsDarkMode } from '../../../shared/lib/useIsDarkMode'
 import { FLOW_NODE_SIZE, FLOW_NODE_TYPE_COLORS, FLOW_NODE_TYPE_LABELS, type FlowNode } from '../../../types/flow'
 
 interface FlowNodeShapeProps {
@@ -27,8 +28,6 @@ interface FlowNodeShapeProps {
 }
 
 const { width, height } = FLOW_NODE_SIZE
-const INK = '#16181D'
-const MUTE = '#585D66'
 const RED = '#DC2626'
 /** Soft cap on a Fluxo node's name — generous for any real process-step label, just a safety net
  * against pasting something absurdly long into the inline editor (see FlowCanvas's overlay input). */
@@ -55,13 +54,17 @@ export function FlowNodeShape({
   registerRef,
 }: FlowNodeShapeProps) {
   const [hover, setHover] = useState(false)
+  const dark = useIsDarkMode()
+  const INK = dark ? '#ECEAE4' : '#16181D'
+  const MUTE = dark ? '#A4A9B3' : '#585D66'
+  const CARD = dark ? '#1B1D24' : '#FFFFFF'
   const color = FLOW_NODE_TYPE_COLORS[node.type]
   const label = node.name?.trim() || FLOW_NODE_TYPE_LABELS[node.type]
   // Quando a área do layout tem o mesmo nome da etapa, o chip só diz que está ligada.
   const linkText = linkedLabel ? (linkedLabel.toLowerCase().startsWith(label.toLowerCase().slice(0, 6)) ? '▦' : `▦ ${linkedLabel}`) : ''
   const sub = [linkText, metric].filter(Boolean).join(' ')
   const showHandle = hover || selected || connecting
-  const border = dropTarget ? '#0796D7' : bottleneck ? RED : selected ? color : '#CFCAC0'
+  const border = dropTarget ? '#0796D7' : bottleneck ? RED : selected ? color : dark ? '#3A3D47' : '#CFCAC0'
 
   return (
     <Group
@@ -83,7 +86,7 @@ export function FlowNodeShape({
       <Rect
         width={width}
         height={height}
-        fill="#FFFFFF"
+        fill={CARD}
         stroke={border}
         strokeWidth={selected || dropTarget || bottleneck ? 2.5 : 1}
         cornerRadius={10}
@@ -126,7 +129,7 @@ export function FlowNodeShape({
         y={height / 2}
         radius={showHandle ? 7 : 0.01}
         hitStrokeWidth={showHandle ? 14 : 22}
-        fill="#FFFFFF"
+        fill={CARD}
         stroke={color}
         strokeWidth={2}
         onMouseDown={(e) => {
