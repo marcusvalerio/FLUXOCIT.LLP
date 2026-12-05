@@ -91,14 +91,14 @@ export function SafetyBadge({ className = 'relative' }: { className?: string }) 
               {SAFETY_GUIDELINES.map((g) => (
                 <li key={g.reference} className="text-xs">
                   <span className="font-semibold text-text-primary">{g.reference}</span>
-                  <span className="text-text-secondary"> — {g.title}. {g.appliesTo}</span>
+                  <span className="text-text-secondary">, {g.title}. {g.appliesTo}</span>
                 </li>
               ))}
             </ul>
 
             <p className="mt-4 rounded-lg bg-surface-alt p-2.5 text-[11px] leading-snug text-text-secondary">
               Verificações automáticas de referência. Não substituem o projeto de prevenção e combate a incêndio
-              aprovado no Corpo de Bombeiros nem a avaliação do responsável técnico de segurança — as exigências
+              aprovado no Corpo de Bombeiros nem a avaliação do responsável técnico de segurança, as exigências
               variam por estado, ocupação e risco.
             </p>
           </div>

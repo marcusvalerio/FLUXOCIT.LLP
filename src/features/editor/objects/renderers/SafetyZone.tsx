@@ -5,7 +5,7 @@ import type { ObjectRenderProps } from '../types'
 const AMBER = '#D97706'
 const DARK = '#1A1F27'
 
-/** A safety zone: black-and-amber hazard hatching, the universal caution-tape floor marking —
+/** A safety zone: black-and-amber hazard hatching, the universal caution-tape floor marking,
  * unmistakably different from every other area/flow object. */
 export function SafetyZone({ widthPx, lengthPx }: ObjectRenderProps) {
   return (

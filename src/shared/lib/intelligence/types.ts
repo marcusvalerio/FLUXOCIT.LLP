@@ -6,11 +6,11 @@ import type { FlowConnection, FlowNode } from '../../../types/flow'
  *
  * Quatro compromissos, e é deles que vem a utilidade:
  *
- * - **Determinística** — as mesmas entradas produzem exatamente os mesmos insights, sempre.
- * - **Explicável** — cada insight diz qual regra o gerou e o que fazer a respeito. Nada de
+ * - **Determinística**, as mesmas entradas produzem exatamente os mesmos insights, sempre.
+ * - **Explicável**, cada insight diz qual regra o gerou e o que fazer a respeito. Nada de
  *   "o sistema achou": quem lê sabe por quê.
- * - **Testável** — funções puras sobre Layout + Flow, sem tocar em React, canvas ou store.
- * - **Independente da UI** — a interface apresenta insights; não os calcula nem os interpreta.
+ * - **Testável**, funções puras sobre Layout + Flow, sem tocar em React, canvas ou store.
+ * - **Independente da UI**, a interface apresenta insights; não os calcula nem os interpreta.
  *
  * Não há IA generativa aqui, e é deliberado: primeiro um modelo espacial e operacional
  * confiável, depois inteligência sobre esse modelo (ver docs/PRODUCT.md).
@@ -18,7 +18,7 @@ import type { FlowConnection, FlowNode } from '../../../types/flow'
 
 export type InsightSeverity = 'info' | 'warning' | 'critical'
 
-/** De onde o insight veio — usado para agrupar, filtrar e explicar. */
+/** De onde o insight veio, usado para agrupar, filtrar e explicar. */
 export type InsightDomain = 'layout' | 'flow' | 'integration'
 
 export interface InsightTargets {
@@ -28,7 +28,7 @@ export interface InsightTargets {
 }
 
 export interface Insight {
-  /** Estável entre execuções com o mesmo estado — permite comparar/ignorar sem re-render extra. */
+  /** Estável entre execuções com o mesmo estado, permite comparar/ignorar sem re-render extra. */
   id: string
   /** Identificador da regra que originou o alerta (ex.: 'flow/isolated-node'). */
   ruleId: string
@@ -36,7 +36,7 @@ export interface Insight {
   severity: InsightSeverity
   title: string
   description: string
-  /** O que fazer — um insight sem recomendação é só uma reclamação. */
+  /** O que fazer, um insight sem recomendação é só uma reclamação. */
   recommendation: string
   targets: InsightTargets
 }
@@ -51,7 +51,7 @@ export interface AnalysisContext {
 }
 
 /** Uma regra é uma função pura de contexto para insights. Adicionar regra é escrever uma função
- * e registrá-la — nada no núcleo do editor muda. */
+ * e registrá-la, nada no núcleo do editor muda. */
 export type InsightRule = (context: AnalysisContext) => Insight[]
 
 export const SEVERITY_ORDER: Record<InsightSeverity, number> = {

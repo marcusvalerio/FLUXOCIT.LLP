@@ -79,7 +79,7 @@ describe('snap de ponto das ferramentas de desenho', () => {
       expect(result.point).toEqual({ x: 1210, y: 890 })
     })
 
-    it('não encaixa fora do limiar — o ponto vai para a grade, não para a parede', () => {
+    it('não encaixa fora do limiar, o ponto vai para a grade, não para a parede', () => {
       // 190 cm abaixo da parede, com limiar de 5 cm: nada de "imã" à distância.
       const result = snapDraftPoint({ x: 340, y: 200 }, candidates, opts(5))
       expect(result.kind).toBe('grid')
@@ -101,9 +101,9 @@ describe('snap de ponto das ferramentas de desenho', () => {
       // 15 cm da ponta da parede (400, 10) e 15 cm do eixo dela.
       const pointNearEndpoint = { x: 400, y: 25 }
 
-      // Zoom 0.4: 8px de tela valem 40 cm de mundo — o ponto encaixa na extremidade.
+      // Zoom 0.4: 8px de tela valem 40 cm de mundo, o ponto encaixa na extremidade.
       expect(snapDraftPoint(pointNearEndpoint, candidates, opts(pxToCmAt(0.4))).kind).toBe('endpoint')
-      // Zoom 2: 8px valem 8 cm — o mesmo ponto já não alcança nada, e vai para a grade.
+      // Zoom 2: 8px valem 8 cm, o mesmo ponto já não alcança nada, e vai para a grade.
       expect(snapDraftPoint(pointNearEndpoint, candidates, opts(pxToCmAt(2))).kind).toBe('grid')
     })
   })

@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** A painted floor lane: solid edge lines with a dashed center line, the standard road-marking
- * symbol — distinct from Corridor (a storage-aisle clearance) and FlowRoute (a single arrow). */
+ * symbol, distinct from Corridor (a storage-aisle clearance) and FlowRoute (a single arrow). */
 export function TrafficLane({ widthPx, lengthPx }: ObjectRenderProps) {
   const horizontal = widthPx >= lengthPx
 

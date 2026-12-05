@@ -43,7 +43,7 @@ describe('snap logístico', () => {
     expect(getLogisticsSnapLines(wall, [rack(0, 0), horizontalCorridor(0, 0)])).toEqual({ x: [], y: [] })
   })
 
-  it('ignora alvos distantes — o encaixe é contextual, não global', () => {
+  it('ignora alvos distantes, o encaixe é contextual, não global', () => {
     const lines = getLogisticsSnapLines(pallet(0, 0), [rack(5000, 5000)])
     expect(lines).toEqual({ x: [], y: [] })
   })

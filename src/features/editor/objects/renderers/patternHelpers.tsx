@@ -2,7 +2,7 @@ import { Line } from 'react-konva'
 
 /**
  * A row of chevrons ">" spaced along the longer axis of a widthPx×lengthPx box, pointing along
- * that axis — the shared "flow direction" motif used by corridors and conveyors.
+ * that axis, the shared "flow direction" motif used by corridors and conveyors.
  */
 export function buildChevrons(widthPx: number, lengthPx: number, color: string, opacity = 0.5) {
   const horizontal = widthPx >= lengthPx
@@ -33,7 +33,7 @@ export function buildChevrons(widthPx: number, lengthPx: number, color: string, 
   return chevrons
 }
 
-/** Diagonal 45° hatch lines clipped to a widthPx×lengthPx box — the shared "restricted surface"
+/** Diagonal 45° hatch lines clipped to a widthPx×lengthPx box, the shared "restricted surface"
  * texture used by docks and hazard-marked safety zones. */
 export function buildDiagonalHatch(widthPx: number, lengthPx: number, color: string, opacity = 0.5, stepDivisor = 6) {
   const hatchLines = []

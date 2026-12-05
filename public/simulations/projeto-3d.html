@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Projeto em 3D — ARGUS.LLP</title>
+<title>Projeto em 3D, ARGUS.LLP</title>
 <style>
   :root { --panel: rgba(15, 23, 42, .86); --line: rgba(148, 163, 184, .25); --text: #e2e8f0; --muted: #94a3b8; --accent: #2563EB; }
   * { box-sizing: border-box; }
@@ -72,7 +72,7 @@
 <aside id="info">
   <h1 id="pname">Projeto</h1>
   <dl>
-    <dt>Ambiente</dt><dd id="i-env">—</dd>
+    <dt>Ambiente</dt><dd id="i-env">-</dd>
     <dt>Objetos</dt><dd id="i-obj">0</dd>
     <dt>Posições de pallet</dt><dd id="i-pos">0</dd>
     <dt>Rotas do Fluxo animadas</dt><dd id="i-routes">0</dd>
@@ -241,7 +241,7 @@ let agents = []
 let conveyorItems = []
 let roof = null
 let stats = { objects: 0, positions: 0, routes: 0, unlinked: 0 }
-let objInfo = []   // { id, o, f, h } — usado para selecionar/editar no 3D
+let objInfo = []   // { id, o, f, h }, usado para selecionar/editar no 3D
 
 // ---------------------------------------------------------------- caixas instanciadas (estática inteira em 1 draw call)
 const unitBox = new THREE.BoxGeometry(1, 1, 1)
@@ -353,10 +353,10 @@ function usdStatus() {
   const names = { pallet: 'pallet', box: 'caixa' }
   const ok = Object.keys(usdModels).map((t) => names[t] || t)
   const credit = 'Modelos 3D: <a href="https://huggingface.co/datasets/nvidia/PhysicalAI-SimReady-Warehouse-01" target="_blank" rel="noopener">NVIDIA SimReady Warehouse</a> (CC BY 4.0)'
-  el.innerHTML = !usdEnabled ? 'Modelos NVIDIA desligados — usando os modelos próprios.'
+  el.innerHTML = !usdEnabled ? 'Modelos NVIDIA desligados, usando os modelos próprios.'
     : usdState === 'loading' ? 'Carregando modelos NVIDIA…'
     : ok.length ? `Modelos NVIDIA ativos: ${ok.join(', ')}.<br>${credit}`
-    : usdState === 'ready' ? 'Modelos NVIDIA indisponíveis — usando os modelos próprios.' : ''
+    : usdState === 'ready' ? 'Modelos NVIDIA indisponíveis, usando os modelos próprios.' : ''
 }
 
 function buildPallets() {
@@ -1152,7 +1152,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches
 const key = (...c) => c.some((k) => keys.has(k))
 const HELP = {
   orbit: 'Arraste para girar · roda/pinça para zoom · botão direito para mover',
-  top: 'Vista de planta — igual à prancheta 2D · arraste para mover, roda para zoom',
+  top: 'Vista de planta, igual à prancheta 2D · arraste para mover, roda para zoom',
   follow: 'Seguindo um agente do Fluxo · <kbd>N</kbd> próximo',
   walk: isTouch ? 'Joystick para andar · arraste na tela para olhar' : 'Clique para capturar o mouse · <kbd>W A S D</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Esc</kbd> soltar',
   edit: 'Clique para selecionar · arraste para mover',
@@ -1276,7 +1276,7 @@ function pickUp(p) {
   const rx = p.x - user.x, rz = p.z - user.z, fx = Math.sin(user.th), fz = Math.cos(user.th)
   p.mesh.position.set(clamp(rx * fz - rz * fx, -0.3, 0.3), -0.04, clamp(rx * fx + rz * fz, FORK_MID - 0.35, FORK_MID + 0.35))
   p.mesh.rotation.y = Math.abs(angDiff(p.rot, user.th)) > Math.PI / 2 ? Math.PI : 0
-  flash('Pallet no garfo — levante um pouco antes de sair (R)')
+  flash('Pallet no garfo, levante um pouco antes de sair (R)')
 }
 function setDown(slot) {
   const p = carrying, wp = new THREE.Vector3(); p.mesh.getWorldPosition(wp)
@@ -1329,7 +1329,7 @@ function updateUser(dt) {
     const sup = supportUnder(), bottom = nh - 0.04
     if (bottom <= sup.y + 0.012) {   // o garfo para a 5 cm do piso: tolerância de apoio
       if (sup.blocked && !sup.slot) { nh = sup.y + 0.04; hint = 'Posição ocupada' }
-      else if (sup.y > 0.1 && !sup.snap) { nh = sup.y + 0.04; hint = 'Desalinhado com a posição do rack — ajuste a empilhadeira' }
+      else if (sup.y > 0.1 && !sup.snap) { nh = sup.y + 0.04; hint = 'Desalinhado com a posição do rack, ajuste a empilhadeira' }
       else { setDown(sup.snap ? sup.slot : null); nh = Math.max(0.05, nh - 0.03) }
     }
   }
@@ -1343,9 +1343,9 @@ function updateUser(dt) {
     const ok = aligned(target.rot, user.th), inside = dist < 0.4, heightOk = user.h > target.y && user.h < target.y + 0.12
     if (inside && ok && heightOk && lift > 0) pickUp(target)
     else if (!ok) hint = 'Alinhe a empilhadeira de frente para o pallet'
-    else if (!heightOk) hint = `Ajuste o garfo para ${want.toFixed(2)} m — tecla E ajusta sozinho`
+    else if (!heightOk) hint = `Ajuste o garfo para ${want.toFixed(2)} m, tecla E ajusta sozinho`
     else if (!inside) hint = `Avance ${Math.max(0, dist).toFixed(1)} m com o garfo nas aberturas`
-    else hint = 'Encaixado — levante o garfo (R)'
+    else hint = 'Encaixado, levante o garfo (R)'
     marker.visible = !carrying
     marker.position.set(target.x, target.y + 0.07 + target.lh / 2, target.z); marker.rotation.y = target.rot
     marker.scale.set(target.w + 0.08, target.lh + 0.2, target.d + 0.08)
@@ -1378,7 +1378,7 @@ function updateAlert(dt) {
     const me = mode === 'walk' ? walker : user
     const near = agents.filter((a) => a.machine).reduce((m, a) => Math.min(m, Math.hypot(a.x - me.x, a.z - me.z)), Infinity)
     if (near < 4) msg = `⚠ Empilhadeira a ${near.toFixed(1)} m`
-    else if (mode === 'drive') { msg = `${(Math.abs(user.v) * 3.6).toFixed(1)} km/h · garfo ${user.h.toFixed(2)} m${carrying ? ' · carregado' : ''}${hint ? ' — ' + hint : ''}`; cls = 'warn' }
+    else if (mode === 'drive') { msg = `${(Math.abs(user.v) * 3.6).toFixed(1)} km/h · garfo ${user.h.toFixed(2)} m${carrying ? ' · carregado' : ''}${hint ? ', ' + hint : ''}`; cls = 'warn' }
   }
   alertEl.style.display = msg ? 'block' : 'none'; alertEl.textContent = msg; alertEl.className = cls
 }
@@ -1399,7 +1399,7 @@ function drawMinimap() {
 // ---------------------------------------------------------------- edição no 3D
 // O visualizador não altera o projeto sozinho: pede ao editor (postMessage) e o editor aplica com
 // as mesmas ações do 2D (histórico, salvamento automático). O projeto volta atualizado e o 3D é
-// reconstruído — uma única fonte de verdade.
+// reconstruído, uma única fonte de verdade.
 const embedded = parent !== window
 const editLine = (color) => new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)), new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }))
 const selBox = editLine('#3b82f6'), ghost = editLine('#22c55e')

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-/** Mantida do nome anterior — ver LocalLayoutRepository: chave de armazenamento não é branding. */
+/** Mantida do nome anterior, ver LocalLayoutRepository: chave de armazenamento não é branding. */
 const STORAGE_KEY = 'fluxocit:theme'
 
 function isThemeMode(value: string | null): value is ThemeMode {
@@ -41,7 +41,7 @@ export const useThemeStore = create<ThemeState>((set) => ({
     try {
       localStorage.setItem(STORAGE_KEY, theme)
     } catch {
-      // Best-effort persistence — an unavailable localStorage (e.g. private browsing quota)
+      // Best-effort persistence, an unavailable localStorage (e.g. private browsing quota)
       // still lets the theme apply for the current session.
     }
     set({ theme })

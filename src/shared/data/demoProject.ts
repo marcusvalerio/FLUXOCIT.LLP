@@ -2,12 +2,12 @@ import type { LayoutObject, ObjectCategory, ObjectTypeKey } from '../../types/la
 import type { FlowConnection, FlowNode } from '../../types/flow'
 
 /**
- * Projeto pronto para demonstrar o app — principalmente a aba 3D: um CD pequeno com porta-paletes,
+ * Projeto pronto para demonstrar o app, principalmente a aba 3D: um CD pequeno com porta-paletes,
  * picking, expedição/recebimento com docas, pátio de contêineres, devolução com gaiolas aramadas e
  * uma área de recarga de equipamentos, além de um Fluxo com etapas vinculadas ao Layout.
  *
  * O arranjo segue as principais exigências de segurança brasileiras que têm reflexo no layout
- * (referência de demonstração, não laudo — a validação é do responsável técnico do projeto):
+ * (referência de demonstração, não laudo, a validação é do responsável técnico do projeto):
  * - NR-11 (movimentação e armazenagem): corredores de empilhadeira dimensionados para a máquina,
  *   sentido único sinalizado, área própria para estacionamento/recarga, zona de manobra nas docas.
  * - NR-12 item 12.2.1: vias principais de circulação de pessoas com no mínimo 1,20 m, demarcadas

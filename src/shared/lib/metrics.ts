@@ -11,7 +11,7 @@ export interface ProjectMetrics {
   areaCirculacaoM2: number
   /** Só de porta-paletes: é o único tipo que declara vãos **e** níveis. Estante, drive-in,
    * push-back e flow rack declaram apenas níveis, e derivar posições deles exigiria inventar um
-   * número de vãos — preferimos subestimar a inventar. */
+   * número de vãos, preferimos subestimar a inventar. */
   posicoesPallet: number
   qtdEquipamentos: number
   qtdDocas: number
@@ -28,13 +28,13 @@ export interface ProjectMetrics {
   /** Etapas sem nenhuma conexão de entrada ou saída. */
   qtdEtapasIsoladas: number
   /**
-   * Soma das distâncias entre as áreas vinculadas de etapas conectadas — o deslocamento que a
+   * Soma das distâncias entre as áreas vinculadas de etapas conectadas, o deslocamento que a
    * operação percorre por ciclo, medido no espaço real. `undefined` quando nenhuma conexão tem
    * as duas pontas vinculadas a objetos do Layout.
    */
   distanciaFluxoM?: number
   /**
-   * Capacidade da etapa mais restritiva entre as que declaram vazão na mesma unidade — o teto
+   * Capacidade da etapa mais restritiva entre as que declaram vazão na mesma unidade, o teto
    * do fluxo. `undefined` quando não há etapas comparáveis o bastante para afirmar isso.
    */
   capacidadeGargalo?: { valor: number; unidade: string }
@@ -44,7 +44,7 @@ function footprintM2(o: LayoutObject): number {
   return (o.width * o.length) / 10000
 }
 
-/** Aggregate indicators for the whole project (Layout + Fluxo) — see docs/BUSINESS_RULES.md §
+/** Aggregate indicators for the whole project (Layout + Fluxo), see docs/BUSINESS_RULES.md §
  * Métricas (P8/Fase 5). Sums are directional estimates from bounding footprint, same caveat as
  * computeOccupancyPercent: overlapping objects (e.g. a pallet inside a rack) are double-counted. */
 export function computeProjectMetrics(
@@ -65,7 +65,7 @@ export function computeProjectMetrics(
 
   for (const o of objects) {
     // Corridors carry category 'storage' historically (see catalog.ts) but are circulation, not
-    // storage footprint — excluded here so "área de armazenagem" isn't inflated by aisles.
+    // storage footprint, excluded here so "área de armazenagem" isn't inflated by aisles.
     if (o.category === 'storage' && !CIRCULATION_TYPES.has(o.objectType)) areaArmazenagemM2 += footprintM2(o)
     if (o.category === 'equipment') {
       areaOperacionalM2 += footprintM2(o)
@@ -97,7 +97,7 @@ export function computeProjectMetrics(
   }
 }
 
-/** Parte derivada do Fluxo — separada porque não depende de área nem de ambiente. */
+/** Parte derivada do Fluxo, separada porque não depende de área nem de ambiente. */
 function computeFlowMetrics(
   objects: LayoutObject[],
   flowNodes: FlowNode[],
@@ -125,7 +125,7 @@ function computeFlowMetrics(
   }
 
   // Gargalo: menor vazão entre as etapas que declaram capacidade em unidade de fluxo. Só afirma
-  // algo quando há pelo menos duas etapas comparáveis — com uma só, "gargalo" não significa nada.
+  // algo quando há pelo menos duas etapas comparáveis, com uma só, "gargalo" não significa nada.
   const throughputs = flowNodes
     .filter((n) => n.capacity !== undefined && n.capacity > 0 && n.capacityUnit?.endsWith('/h'))
     .map((n) => ({ valor: n.capacity as number, unidade: n.capacityUnit as string }))

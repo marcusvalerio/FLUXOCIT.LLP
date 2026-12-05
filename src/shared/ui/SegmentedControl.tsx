@@ -15,7 +15,7 @@ interface SegmentedControlProps<T extends string> {
 
 /**
  * Alternador de contexto (Layout ↔ Fluxo, abas do painel de propriedades). O indicador é o
- * próprio botão ativo — superfície elevada sobre o trilho — e a transição é curta o bastante
+ * próprio botão ativo, superfície elevada sobre o trilho, e a transição é curta o bastante
  * para explicar a troca sem virar animação de destaque.
  */
 export function SegmentedControl<T extends string>({

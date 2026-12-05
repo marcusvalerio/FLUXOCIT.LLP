@@ -18,12 +18,12 @@ interface ObjectNodeProps {
   obj: LayoutObject
   pxPerMeter: number
   selected: boolean
-  /** True when this object's footprint overlaps another storage object (rack/corridor) — see spatialRules.ts. */
+  /** True when this object's footprint overlaps another storage object (rack/corridor), see spatialRules.ts. */
   hasOverlap: boolean
   /** Whether the object's footprint sits inside, straddles, or is entirely off the environment. */
   boundsStatus: BoundsStatus
   /** True when this object is involved in a 🔴 critical spatial violation beyond the two above
-   * (corredor bloqueado, conflito equipamento×estrutura, doca bloqueada) — see
+   * (corredor bloqueado, conflito equipamento×estrutura, doca bloqueada), see
    * spatialRules.computeSpatialViolations. Reuses the same red outline as hasOverlap. */
   hasCriticalViolation?: boolean
   /** True when this object is involved in a 🟡 warning-level spatial violation beyond boundsStatus
@@ -83,7 +83,7 @@ export function ObjectNode({
       suppressTapRef.current = true
       const store = useEditorStore.getState()
       store.setMultiSelectMode(true)
-      // Long-press only ever adds to the selection — never removes. The common case is
+      // Long-press only ever adds to the selection, never removes. The common case is
       // long-pressing an object that's already selected (e.g. just inserted or just tapped),
       // which should simply enter multi-select mode without deselecting it.
       if (!store.selectedIds.includes(obj.id)) {
@@ -127,7 +127,7 @@ export function ObjectNode({
   }
 
   function handleDragMove(e: Konva.KonvaEventObject<DragEvent>) {
-    // A second finger joining mid-drag hands the gesture to pinch-zoom (see EditorCanvas) —
+    // A second finger joining mid-drag hands the gesture to pinch-zoom (see EditorCanvas),
     // bail out immediately so this frame's jump in touch position never moves the object.
     const nativeEvt = e.evt as unknown as TouchEvent
     if ('touches' in nativeEvt && nativeEvt.touches.length > 1) {
@@ -157,12 +157,12 @@ export function ObjectNode({
       const movingIds = new Set(origin.keys())
       const anchorBox = getBoundingBox({ ...obj, x: rawAnchorX, y: rawAnchorY })
       const otherBoxes = store.objects.filter((o) => !movingIds.has(o.id)).map(getBoundingBox)
-      // The environment's own edges are valid snap targets too — flush against a wall is a very
+      // The environment's own edges are valid snap targets too, flush against a wall is a very
       // common intentional placement (see docs/BUSINESS_RULES.md § Ambiente).
       otherBoxes.push({ minX: 0, minY: 0, maxX: envWidthM * 100, maxY: envHeightM * 100 })
       const thresholdCm = pxToCm(SNAP_THRESHOLD_SCREEN_PX / zoom, pxPerMeter)
       // Snap logístico: alvos que existem pelo significado do objeto (carga unitizada assenta na
-      // estrutura de armazenagem, equipamento segue o eixo do corredor) — ver lib/logisticsSnap.
+      // estrutura de armazenagem, equipamento segue o eixo do corredor), ver lib/logisticsSnap.
       const logisticsLines = getLogisticsSnapLines(
         { ...obj, x: rawAnchorX, y: rawAnchorY },
         store.objects.filter((o) => !movingIds.has(o.id)),
@@ -209,7 +209,7 @@ export function ObjectNode({
       const o = store.objects.find((x) => x.id === id)
       return { id, x: o?.x ?? 0, y: o?.y ?? 0 }
     })
-    // As posições de origem (capturadas no dragstart) são o que o undo precisa registrar — durante
+    // As posições de origem (capturadas no dragstart) são o que o undo precisa registrar, durante
     // o gesto, moveManyLive já moveu os objetos sem histórico. Ver commitDragPositions.
     store.commitDragPositions(
       Array.from(origin.entries()).map(([id, pos]) => ({ id, x: pos.x, y: pos.y })),

@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** Cage pallet: a pallet base with a fine wire-mesh grid overlay, distinct from Pallet's solid
- * deck-stripe pattern — reads as an open lattice container. */
+ * deck-stripe pattern, reads as an open lattice container. */
 export function CagePallet({ widthPx, lengthPx }: ObjectRenderProps) {
   const lines = []
   const stepX = Math.max(8, widthPx / 6)

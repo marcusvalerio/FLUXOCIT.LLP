@@ -8,7 +8,7 @@ interface ObjectRenderStaticProps {
   pxPerMeter: number
 }
 
-/** Non-interactive rendering of a single object — the same visual the live editor shows via
+/** Non-interactive rendering of a single object, the same visual the live editor shows via
  * ObjectNode, minus drag/selection/touch handling. Used for PNG export, where only the picture
  * matters and none of the editing chrome (selection outlines, transformer) should appear. */
 export function ObjectRenderStatic({ obj, pxPerMeter }: ObjectRenderStaticProps) {

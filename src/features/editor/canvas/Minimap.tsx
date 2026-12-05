@@ -5,7 +5,7 @@ import { cmToPx } from '../../../shared/lib/units'
 import { useEditorStore } from '../state/useEditorStore'
 
 interface MinimapProps {
-  /** Tamanho da área visível da prancheta, em px de tela — define o retângulo da viewport. */
+  /** Tamanho da área visível da prancheta, em px de tela, define o retângulo da viewport. */
   viewportWidth: number
   viewportHeight: number
 }
@@ -15,7 +15,7 @@ const MINIMAP_MAX_HEIGHT = 112
 
 /**
  * Minimapa do ambiente: mostra a planta inteira, a silhueta de cada objeto e o retângulo da
- * viewport atual. Clicar (ou arrastar) recentraliza a prancheta naquele ponto — é navegação,
+ * viewport atual. Clicar (ou arrastar) recentraliza a prancheta naquele ponto, é navegação,
  * não edição: nada aqui seleciona ou move objetos.
  */
 export function Minimap({ viewportWidth, viewportHeight }: MinimapProps) {
@@ -105,7 +105,7 @@ export function Minimap({ viewportWidth, viewportHeight }: MinimapProps) {
           )
         })}
         {/* Viewport atual. Quando ela cobre o ambiente inteiro (zoom afastado) o retângulo
-            coincide com a moldura e some sozinho — nada de bloco azul sobre a planta. */}
+            coincide com a moldura e some sozinho, nada de bloco azul sobre a planta. */}
         <div
           data-testid="minimap-viewport"
           className="pointer-events-none absolute rounded-[3px] border border-primary bg-primary/5 transition-[left,top,width,height] duration-100 ease-out"

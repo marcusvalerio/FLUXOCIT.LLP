@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** A bulk floor-stacked storage block: a solid grid of stack cells, distinct from Rack (upright
- * frames) and Corridor (a travel lane) — this reads as a dense mass of palletized goods. */
+ * frames) and Corridor (a travel lane), this reads as a dense mass of palletized goods. */
 export function StorageBlock({ widthPx, lengthPx }: ObjectRenderProps) {
   const cellSize = 22
   const cols = Math.max(1, Math.round(widthPx / cellSize))

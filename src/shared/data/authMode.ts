@@ -1,7 +1,7 @@
 import { isRemoteApiConfigured } from './apiClient'
 
 /**
- * O ARGUS.LLP roda em dois modos, e quem decide é a configuração do ambiente — nunca o código
+ * O ARGUS.LLP roda em dois modos, e quem decide é a configuração do ambiente, nunca o código
  * da tela:
  *
  * - **Local** (`VITE_API_BASE_URL` ausente): sem conta, sem sessão, sem rede. Os projetos ficam
@@ -13,7 +13,7 @@ import { isRemoteApiConfigured } from './apiClient'
  *   passam a exigir sessão.
  *
  * A autorização de verdade é sempre do servidor (o Worker verifica sessão **e** dono do projeto
- * em toda rota) — este módulo só decide qual experiência o frontend apresenta.
+ * em toda rota), este módulo só decide qual experiência o frontend apresenta.
  */
 export function isAccountModeEnabled(): boolean {
   return isRemoteApiConfigured()

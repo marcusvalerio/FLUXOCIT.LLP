@@ -13,28 +13,28 @@ import { SEVERITY_ORDER, type AnalysisContext, type Insight, type InsightRule, t
 export * from './types'
 
 /**
- * Registro de regras. Acrescentar uma análise é escrever uma função pura e incluí-la aqui —
+ * Registro de regras. Acrescentar uma análise é escrever uma função pura e incluí-la aqui,
  * nada no editor, no canvas ou no store muda.
  */
 export const INSIGHT_RULES: readonly InsightRule[] = [
-  // Layout — espaço físico
+  // Layout, espaço físico
   findSpatialInsights,
   findOccupancyInsights,
-  // Flow — modelo operacional
+  // Flow, modelo operacional
   findIsolatedNodes,
   findDanglingEnds,
   findCycles,
   findMissingCapacity,
   findBottlenecks,
   findIncompleteSequence,
-  // Integração — onde as duas camadas se cruzam
+  // Integração, onde as duas camadas se cruzam
   findBrokenAreaLinks,
   findLongTransfers,
   findUnlinkedFlow,
 ]
 
 /**
- * Analisa o projeto inteiro. Ordena por severidade e, dentro dela, por id — a lista é estável
+ * Analisa o projeto inteiro. Ordena por severidade e, dentro dela, por id, a lista é estável
  * entre execuções, então a interface não embaralha alertas a cada recálculo.
  */
 export function analyzeProject(context: AnalysisContext): Insight[] {

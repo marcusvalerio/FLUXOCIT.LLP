@@ -32,7 +32,7 @@ function area(id: string, x: number, y: number): LayoutObject {
 
 const ruleIds = (ctx: AnalysisContext) => analyzeProject(ctx).map((i) => i.ruleId)
 
-describe('Intelligence — determinismo e forma', () => {
+describe('Intelligence, determinismo e forma', () => {
   it('projeto vazio não gera ruído', () => {
     expect(analyzeProject(context())).toEqual([])
   })
@@ -75,7 +75,7 @@ describe('Intelligence — determinismo e forma', () => {
   })
 })
 
-describe('Intelligence — regras de Fluxo', () => {
+describe('Intelligence, regras de Fluxo', () => {
   it('aponta etapa isolada', () => {
     const ctx = context({
       flowNodes: [node('a', 'receiving'), node('b', 'shipping'), node('sozinha', 'picking')],
@@ -154,7 +154,7 @@ describe('Intelligence — regras de Fluxo', () => {
   })
 })
 
-describe('Intelligence — integração Layout × Fluxo', () => {
+describe('Intelligence, integração Layout × Fluxo', () => {
   it('marca como crítico o vínculo com área inexistente', () => {
     const ctx = context({
       objects: [area('area-1', 0, 0)],
@@ -202,7 +202,7 @@ describe('Intelligence — integração Layout × Fluxo', () => {
   })
 })
 
-describe('Intelligence — regras de Layout', () => {
+describe('Intelligence, regras de Layout', () => {
   it('reaproveita as regras espaciais existentes, com recomendação', () => {
     const fora: LayoutObject = { ...area('fora', 100000, 100000) }
     const insights = analyzeProject(context({ objects: [fora] }))

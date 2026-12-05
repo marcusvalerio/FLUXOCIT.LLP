@@ -28,7 +28,7 @@ import type { ObjectTypeDefinition } from '../objects/types'
 import type { ObjectTypeKey } from '../../../types/layout'
 
 interface LibraryPanelProps {
-  /** O que fazer com o objeto escolhido — na barra lateral, armar a ferramenta de inserção;
+  /** O que fazer com o objeto escolhido, na barra lateral, armar a ferramenta de inserção;
    * na gaveta de toque, inserir direto no centro da viewport (um toque só). */
   onPick: (objectType: ObjectTypeKey) => void
   /** Layout de grade (2 colunas) para a gaveta mobile; a barra lateral usa lista. */
@@ -53,13 +53,13 @@ function LibraryItem({
   // Arrastar até a prancheta insere no ponto solto; o clique/toque insere no centro da viewport
   // (único caminho no toque, onde a API nativa de drag não existe). Ver library-panel/dragAndDrop.
   //
-  // `draggable` só entra na variante de lista (barra lateral, mouse/desktop) — na gaveta mobile
+  // `draggable` só entra na variante de lista (barra lateral, mouse/desktop), na gaveta mobile
   // (`grid`) ele nunca tem efeito útil (a própria linha acima já diz que a API nativa de drag não
   // existe no toque), e um elemento HTML5 `draggable="true"` é um vetor conhecido de conflito com
   // o reconhecimento de gesto de scroll do navegador em touch (histórico especialmente no
   // WebKit/Safari): o navegador precisa decidir entre "começar um drag nativo" e "rolar", e essa
   // decisão pode consumir o toque para a detecção de drag em vez da rolagem. Removê-lo do card
-  // mobile elimina essa disputa sem custo — nada usa `draggable` no toque de qualquer forma.
+  // mobile elimina essa disputa sem custo, nada usa `draggable` no toque de qualquer forma.
   const dragProps = {
     draggable: true,
     onDragStart: (e: ReactDragEvent<HTMLButtonElement>) => {
@@ -116,7 +116,7 @@ function LibraryItem({
 }
 
 /**
- * Biblioteca de objetos: busca no topo, categorias em chips e itens em linhas densas — ícone
+ * Biblioteca de objetos: busca no topo, categorias em chips e itens em linhas densas, ícone
  * técnico (o mesmo desenho que vai para a prancheta, via ObjectThumbnail), nome e função.
  *
  * Com busca ativa a navegação por categoria sai do caminho e os resultados aparecem agrupados,

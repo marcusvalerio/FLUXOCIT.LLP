@@ -5,7 +5,7 @@ import { useEditorStore } from '../../state/useEditorStore'
 import type { ObjectRenderProps } from '../types'
 
 /** Vista de cima do porta-pallet: divisões dos vãos, montantes nos cantos e, na planta, o
- * endereço — a rua (A, B… ou o código digitado) e o número de cada vão (A-01, A-02…). */
+ * endereço, a rua (A, B… ou o código digitado) e o número de cada vão (A-01, A-02…). */
 export function Rack({ widthPx, lengthPx, obj, compact }: ObjectRenderProps) {
   const objects = useEditorStore((s) => s.objects)
   const bays = Math.max(1, Number(obj.properties.bays ?? 3))

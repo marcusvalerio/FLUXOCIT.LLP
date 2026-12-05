@@ -25,7 +25,7 @@ export function resolveObjectSnap(
   draggedBox: BoundingBox,
   otherBoxes: BoundingBox[],
   thresholdCm: number,
-  /** Linhas-alvo adicionais por eixo — hoje o snap logístico (ver shared/lib/logisticsSnap).
+  /** Linhas-alvo adicionais por eixo, hoje o snap logístico (ver shared/lib/logisticsSnap).
    * Entram no mesmo resolvedor de propósito: mesma prioridade, mesmo limiar, mesma guia. */
   extraTargets?: { x: number[]; y: number[] },
 ): ObjectSnapResult {

@@ -12,9 +12,9 @@ interface FlowOverlayProps {
 }
 
 /** Draws each Fluxo connection whose both endpoints are linked to a Layout object, directly on
- * the Layout canvas — connecting the two objects' centers. Preparação para futuramente indicar
+ * the Layout canvas, connecting the two objects' centers. Preparação para futuramente indicar
  * sentido/cruzamentos/gargalos (ver docs/BUSINESS_RULES.md § Prancheta de Fluxo); por ora é só a
- * representação visual direta da conexão. Read-only: not selectable/editable from this board —
+ * representação visual direta da conexão. Read-only: not selectable/editable from this board,
  * edit the connection on the Fluxo board itself. */
 export function FlowOverlay({ flowConnections, flowNodes, objects, pxPerMeter }: FlowOverlayProps) {
   const nodesById = new Map(flowNodes.map((n) => [n.id, n]))

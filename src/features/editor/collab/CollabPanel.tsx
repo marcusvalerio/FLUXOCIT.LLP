@@ -40,7 +40,7 @@ function label(o: ObjRef): string {
   return o.name || def?.label || o.type
 }
 
-/** "3 Empilhadeiras, Porta" — agrupa por rótulo. */
+/** "3 Empilhadeiras, Porta", agrupa por rótulo. */
 function describe(map: Record<string, ObjRef>): string {
   const count = new Map<string, number>()
   for (const o of Object.values(map)) count.set(label(o), (count.get(label(o)) ?? 0) + 1)
@@ -68,7 +68,7 @@ function ago(iso: string): string {
 
 /**
  * Colaboração no editor: histórico (quem mexeu e o quê), chat do projeto e um aviso quando outra
- * pessoa salva o mesmo projeto — para ninguém sobrescrever o trabalho do outro sem perceber.
+ * pessoa salva o mesmo projeto, para ninguém sobrescrever o trabalho do outro sem perceber.
  */
 export function CollabPanel({ projectId }: { projectId: string }) {
   const me = useAuthStore((s) => s.user)

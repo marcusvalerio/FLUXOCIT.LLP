@@ -86,7 +86,7 @@ export interface Layout {
   id: string
   organizationId: string
   name: string
-  /** Optional free-text project description (Fase 9 — "Meus Projetos"). */
+  /** Optional free-text project description (Fase 9, "Meus Projetos"). */
   description?: string
   scalePxPerMeter: number
   gridStepM: number
@@ -95,7 +95,7 @@ export interface Layout {
   createdAt: string
   updatedAt: string
   objects: LayoutObject[]
-  /** Fluxo board data — belongs to the same project as `objects` (Layout), see docs/ARCHITECTURE.md
+  /** Fluxo board data, belongs to the same project as `objects` (Layout), see docs/ARCHITECTURE.md
    * § Fluxo. Optional/absent on layouts saved before this field existed. */
   flowNodes?: import('./flow').FlowNode[]
   flowConnections?: import('./flow').FlowConnection[]

@@ -4,7 +4,7 @@ import { buildChevrons } from './patternHelpers'
 import type { ObjectRenderProps } from '../types'
 
 /** A conveyor belt: a framed lane with roller ticks across its width and flow chevrons along its
- * length — rotation 0deg carries material toward +X. */
+ * length, rotation 0deg carries material toward +X. */
 export function Conveyor({ widthPx, lengthPx }: ObjectRenderProps) {
   const horizontal = widthPx >= lengthPx
   const rollerCount = Math.max(3, Math.round((horizontal ? widthPx : lengthPx) / 24))

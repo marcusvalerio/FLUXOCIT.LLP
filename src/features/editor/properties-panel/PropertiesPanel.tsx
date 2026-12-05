@@ -26,8 +26,8 @@ interface PropertiesPanelProps {
 }
 
 const BOUNDS_WARNING_TEXT: Partial<Record<BoundsStatus, string>> = {
-  partial: 'Parcialmente fora do ambiente — parte do objeto ultrapassa o limite.',
-  outside: 'Totalmente fora do ambiente — o objeto está fora dos limites definidos.',
+  partial: 'Parcialmente fora do ambiente, parte do objeto ultrapassa o limite.',
+  outside: 'Totalmente fora do ambiente, o objeto está fora dos limites definidos.',
 }
 
 export function PropertiesPanel({ object, hasOverlap, boundsStatus }: PropertiesPanelProps) {
@@ -69,7 +69,7 @@ export function PropertiesPanel({ object, hasOverlap, boundsStatus }: Properties
       {hasOverlap && (
         <div className="flex items-start gap-2 rounded-md bg-danger/10 text-danger text-sm p-2.5">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-          <span className="min-w-0 break-words">Sobreposto com outro porta-paletes ou corredor — ajuste a posição.</span>
+          <span className="min-w-0 break-words">Sobreposto com outro porta-paletes ou corredor, ajuste a posição.</span>
         </div>
       )}
       {boundsWarning && (

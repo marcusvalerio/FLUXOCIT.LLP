@@ -2,7 +2,7 @@ import { Rect } from 'react-konva'
 import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
-/** Faixa de pedestre: listras perpendiculares ao eixo maior, em grafite claro sobre o piso —
+/** Faixa de pedestre: listras perpendiculares ao eixo maior, em grafite claro sobre o piso,
  * a convenção da faixa continua legível sem virar o elemento mais gritante da planta. */
 export function PedestrianLane({ widthPx, lengthPx }: ObjectRenderProps) {
   const horizontal = widthPx >= lengthPx

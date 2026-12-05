@@ -38,7 +38,7 @@ const MARQUEE_MIN_PX = 4
 /** Mesmo limiar do arrasto de objetos (ver canvas/ObjectNode): o encaixe tem uma força só. */
 const SNAP_THRESHOLD_SCREEN_PX = 8
 
-/** O que o encaixe pegou — dito em uma palavra, no ponto onde aconteceu. */
+/** O que o encaixe pegou, dito em uma palavra, no ponto onde aconteceu. */
 const SNAP_LABEL: Record<string, string> = {
   endpoint: 'extremidade',
   center: 'centro',
@@ -73,10 +73,10 @@ export interface EditorCanvasHandle {
 
 interface EditorCanvasProps {
   registerHandle: (handle: EditorCanvasHandle) => void
-  /** Fires whenever any object starts/stops being dragged — lets the mobile properties sheet
+  /** Fires whenever any object starts/stops being dragged, lets the mobile properties sheet
    * collapse out of the way for the duration of the gesture. See docs/UX.md § 2.2. */
   onDraggingChange?: (dragging: boolean) => void
-  /** Conteúdo sobreposto ao canvas (controles flutuantes) — fica aqui dentro para acompanhar
+  /** Conteúdo sobreposto ao canvas (controles flutuantes), fica aqui dentro para acompanhar
    * exatamente a área da prancheta, sem duplicar o cálculo de tamanho. */
   overlay?: ReactNode
   /** Minimapa no canto inferior direito (desktop/tablet). */
@@ -127,7 +127,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
   const setSpacePanActive = useEditorStore((s) => s.setSpacePanActive)
   /** Gesto de desenho em andamento (parede, área, medição), em coordenadas de mundo (cm). */
   const [draft, setDraft] = useState<{ start: PointCm; end: PointCm } | null>(null)
-  /** Alvo do último encaixe de ponto — desenhado como marcador enquanto o gesto acontece. */
+  /** Alvo do último encaixe de ponto, desenhado como marcador enquanto o gesto acontece. */
   const [draftSnap, setDraftSnap] = useState<{ point: PointCm; kind: SnapPointKind } | null>(null)
   const shiftDownRef = useRef(false)
   const scalePxPerMeter = useEditorStore((s) => s.scalePxPerMeter)
@@ -149,7 +149,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
     return map
   }, [objects, envWidthM, envHeightM])
   // Corredor bloqueado, conflito equipamento×estrutura, área operacional sobreposta, corredor
-  // estreito, doca bloqueada (Fase 8 § Regras logísticas básicas) — layered onto the same
+  // estreito, doca bloqueada (Fase 8 § Regras logísticas básicas), layered onto the same
   // red/orange outlines as the existing overlap/bounds checks above (see ObjectNode).
   const { criticalViolationIds, warningViolationIds } = useMemo(() => {
     const violations = computeSpatialViolations(objects, envWidthM * 100, envHeightM * 100)
@@ -253,7 +253,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
   }, [setSpacePanActive])
 
   // A ferramenta ativa define o cursor de repouso: mãozinha para "mover prancheta", seta para
-  // "selecionar" — feedback imediato de qual gesto o arraste vai produzir.
+  // "selecionar", feedback imediato de qual gesto o arraste vai produzir.
   useEffect(() => {
     if (mouseModeRef.current === 'pan') return
     setCursor(tool.cursor)
@@ -428,7 +428,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
     return result.point
   }
 
-  /** Extremidade do rascunho: trava de ângulo (Shift) antes do encaixe, nunca depois — senão a
+  /** Extremidade do rascunho: trava de ângulo (Shift) antes do encaixe, nunca depois, senão a
    * trava desfaria o encaixe que o usuário acabou de ver acontecer. */
   function resolveDraftEnd(start: PointCm, raw: PointCm): PointCm {
     const angled = shiftDownRef.current && activeTool !== 'area' ? constrainAngle(start, raw) : raw
@@ -467,7 +467,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
     const isMiddleButton = e.evt.button === 1
     const isRightButton = e.evt.button === 2
 
-    // Deslocar a prancheta (pan) — quatro caminhos equivalentes, e todos funcionam mesmo com o
+    // Deslocar a prancheta (pan), quatro caminhos equivalentes, e todos funcionam mesmo com o
     // cursor sobre um objeto, exceto o arraste comum com o botão esquerdo (esse continua sendo
     // "mover o objeto"). É essa separação que garante: PAN nunca move objeto, mover objeto nunca
     // move a prancheta. Ver docs/UX.md § Navegação da prancheta.
@@ -487,7 +487,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
     }
 
     // Ferramentas de desenho e de inserção assumem o clique esquerdo em qualquer ponto da
-    // prancheta — inclusive sobre um objeto, já que desenhar uma parede por cima de um rack é
+    // prancheta, inclusive sobre um objeto, já que desenhar uma parede por cima de um rack é
     // legítimo. Só a ferramenta Selecionar chega no marquee/seleção abaixo.
     if (e.evt.button === 0 && (tool.draws || activeTool === 'place')) {
       const point = pointerWorldCm(stage)
@@ -555,7 +555,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
         maxX: pxToCm(marqueeRect.x + marqueeRect.width, scalePxPerMeter),
         maxY: pxToCm(marqueeRect.y + marqueeRect.height, scalePxPerMeter),
       }
-      // Interseção com a pegada real (rotacionada) de cada objeto, não com seu bounding box —
+      // Interseção com a pegada real (rotacionada) de cada objeto, não com seu bounding box,
       // ver shared/lib/geometry.rectIntersectsObject.
       const hits = objects.filter((o) => rectIntersectsObject(rectCm, o)).map((o) => o.id)
       if (hits.length > 0) selectMany(hits, marqueeShiftRef.current)
@@ -582,7 +582,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
     const stage = e.target.getStage()
     const touches = e.evt.touches
 
-    // Com uma ferramenta de desenho ativa, um dedo desenha (não desloca a prancheta) — dois
+    // Com uma ferramenta de desenho ativa, um dedo desenha (não desloca a prancheta), dois
     // dedos continuam sendo zoom/pan, então o gesto de navegar nunca é confundido com traçar.
     if (touches.length === 1 && stage && (tool.draws || activeTool === 'place')) {
       const point = pointerWorldCm(stage)
@@ -650,7 +650,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
       const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, oldZoom * scaleChange))
 
       // O ponto do mundo sob o centro dos dois dedos é o ponto de interesse: ele fica ancorado
-      // durante o pinch (zoom) e acompanha o deslocamento do centro (pan com dois dedos) — os
+      // durante o pinch (zoom) e acompanha o deslocamento do centro (pan com dois dedos), os
       // dois gestos convivem no mesmo movimento, como em qualquer app de mapa/prancheta.
       const worldX = (lastPinchCenter.current.x - camera.x) / oldZoom
       const worldY = (lastPinchCenter.current.y - camera.y) / oldZoom
@@ -719,7 +719,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
     }
   })()
 
-  /** Converte um ponto da tela (evento DOM) em coordenadas de mundo (cm) — usado pelo drop da
+  /** Converte um ponto da tela (evento DOM) em coordenadas de mundo (cm), usado pelo drop da
    * biblioteca, que chega como evento HTML, fora do Konva. */
   function screenToWorldCm(clientX: number, clientY: number) {
     const rect = containerRef.current?.getBoundingClientRect()
@@ -913,7 +913,7 @@ export function EditorCanvas({ registerHandle, onDraggingChange, overlay, showMi
               />
             )}
             {/* Marcador de encaixe: um losango no ponto exato em que a ponta vai cair. Discreto de
-                propósito — informa o encaixe sem competir com o desenho. */}
+                propósito, informa o encaixe sem competir com o desenho. */}
             {draftSnap && draftSnap.kind !== 'grid' && (
               <Rect
                 x={cmToPx(draftSnap.point.x, scalePxPerMeter)}

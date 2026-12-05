@@ -18,7 +18,7 @@ import { ThemeToggle } from '../../shared/ui/ThemeToggle'
 import { BrandMark } from '../../shared/ui/BrandMark'
 import type { LayoutSummary } from '../../types/layout'
 
-/** Ambiente de projetos — a porta de entrada do app. Abre sem conta e sem sessão: os projetos
+/** Ambiente de projetos, a porta de entrada do app. Abre sem conta e sem sessão: os projetos
  * ficam neste dispositivo (LocalLayoutRepository, via a facade shared/data/repository). */
 const cardMenuItem =
   'flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-surface-alt md:min-h-9'
@@ -190,7 +190,7 @@ export function LayoutsListPage() {
             </div>
           </div>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-            {/* Identidade da conta só existe no modo multiusuário — no modo local não há sessão
+            {/* Identidade da conta só existe no modo multiusuário, no modo local não há sessão
                 para exibir nem de onde sair. Ver shared/data/authMode. */}
             {accountMode && user && (
               <span className="hidden truncate text-xs text-text-secondary sm:inline">{user.email}</span>
@@ -234,7 +234,7 @@ export function LayoutsListPage() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-              placeholder="Ex.: CD São Paulo — Galpão 1"
+              placeholder="Ex.: CD São Paulo, Galpão 1"
               className="w-full rounded-md border border-border px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-primary/40 mb-3"
             />
             <label className="block text-sm font-medium text-text-secondary mb-2">Descrição (opcional)</label>

@@ -9,7 +9,7 @@ export interface AuthUser {
   isAdmin?: boolean
 }
 
-/** 'loading' only while the initial session check (bootstrap) is in flight — every other state
+/** 'loading' only while the initial session check (bootstrap) is in flight, every other state
  * change resolves to 'authenticated' or 'unauthenticated' synchronously with the store update. */
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
 
@@ -34,7 +34,7 @@ function messageFor(err: unknown): string {
   return 'Ocorreu um erro inesperado. Tente novamente.'
 }
 
-/** Session/account state (Fase 9) — see docs/ARCHITECTURE.md § Autenticação. Owns switching the
+/** Session/account state (Fase 9), see docs/ARCHITECTURE.md § Autenticação. Owns switching the
  * active LayoutRepository (local vs. remote) alongside every state transition, so no other part
  * of the app needs to know about the swap. */
 export const useAuthStore = create<AuthState>((set) => ({
@@ -88,7 +88,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await apiFetch('/api/auth/logout', { method: 'POST' })
     } catch {
-      // Best-effort — the local session state is cleared regardless, so the user is never stuck
+      // Best-effort, the local session state is cleared regardless, so the user is never stuck
       // "logged in" in the UI just because the network call failed.
     }
     activateLocalRepository()

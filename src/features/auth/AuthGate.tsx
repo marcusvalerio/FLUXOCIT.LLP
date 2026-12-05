@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from './state/useAuthStore'
 
 /** Runs the one-time session check (GET /api/auth/me) on app boot and blocks rendering until it
- * resolves — every route decision below assumes `status` is no longer 'loading'. */
+ * resolves, every route decision below assumes `status` is no longer 'loading'. */
 export function AuthBootstrap({ children }: { children: ReactNode }) {
   const status = useAuthStore((s) => s.status)
   const bootstrap = useAuthStore((s) => s.bootstrap)
@@ -23,7 +23,7 @@ export function AuthBootstrap({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-/** Gate for /projects, /editor/*, /change-password — redirects to /login when signed out, and
+/** Gate for /projects, /editor/*, /change-password, redirects to /login when signed out, and
  * (except on /change-password itself) forces a pending password change before anything else. */
 export function RequireAuth({ children }: { children: ReactElement }) {
   const status = useAuthStore((s) => s.status)
@@ -39,14 +39,14 @@ export function RequireAuth({ children }: { children: ReactElement }) {
   return children
 }
 
-/** Só administradores — o servidor checa de novo em toda rota de /api/admin. */
+/** Só administradores, o servidor checa de novo em toda rota de /api/admin. */
 export function RequireAdmin({ children }: { children: ReactElement }) {
   const user = useAuthStore((s) => s.user)
   if (!user?.isAdmin) return <Navigate to="/projects" replace />
   return children
 }
 
-/** Gate for /login, /signup, /forgot-password, /reset-password — an already-authenticated user
+/** Gate for /login, /signup, /forgot-password, /reset-password, an already-authenticated user
  * has no reason to see these again. */
 export function RedirectIfAuthed({ children }: { children: ReactElement }) {
   const status = useAuthStore((s) => s.status)

@@ -9,7 +9,7 @@ interface AuthLayoutProps {
   children: ReactNode
 }
 
-/** Shared chrome for every auth screen (login, cadastro, troca/recuperação de senha) — same
+/** Shared chrome for every auth screen (login, cadastro, troca/recuperação de senha), same
  * header/branding as the rest of the app so these never read as a bolted-on third-party page. */
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (

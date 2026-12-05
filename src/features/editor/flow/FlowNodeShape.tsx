@@ -18,7 +18,7 @@ interface FlowNodeShapeProps {
   connecting: boolean
   editing: boolean
   onSelect: (id: string) => void
-  /** Início do arraste — usado para registrar a posição de origem no histórico. */
+  /** Início do arraste, usado para registrar a posição de origem no histórico. */
   onDragStart?: (id: string, x: number, y: number) => void
   onDragMove: (id: string, x: number, y: number) => void
   onDragEnd: (id: string, x: number, y: number) => void
@@ -29,7 +29,7 @@ interface FlowNodeShapeProps {
 
 const { width, height } = FLOW_NODE_SIZE
 const RED = '#DC2626'
-/** Soft cap on a Fluxo node's name — generous for any real process-step label, just a safety net
+/** Soft cap on a Fluxo node's name, generous for any real process-step label, just a safety net
  * against pasting something absurdly long into the inline editor (see FlowCanvas's overlay input). */
 export const MAX_NODE_NAME_LENGTH = 80
 
@@ -123,7 +123,7 @@ export function FlowNodeShape({
         </Group>
       )}
       {/* Alça de conexão: pressione e arraste até outra etapa. Eventos simples (sem `draggable`
-          do Konva) — o FlowCanvas desenha a prévia e detecta o alvo no próprio stage. */}
+          do Konva), o FlowCanvas desenha a prévia e detecta o alvo no próprio stage. */}
       <Circle
         x={width}
         y={height / 2}

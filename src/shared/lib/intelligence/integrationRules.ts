@@ -4,7 +4,7 @@ import type { AnalysisContext, Insight } from './types'
 
 /**
  * Regras que só existem porque o ARGUS tem as duas camadas: elas cruzam o **modelo operacional**
- * com o **espaço físico**. É aqui que "planejar o espaço" e "entender a operação" se encontram —
+ * com o **espaço físico**. É aqui que "planejar o espaço" e "entender a operação" se encontram,
  * nenhuma delas seria possível olhando só para o Layout ou só para o Flow.
  */
 
@@ -59,7 +59,7 @@ export function findLongTransfers({ objects, flowNodes, flowConnections }: Analy
       severity: 'warning',
       title: `Percurso longo: ${nodeLabel(from)} → ${nodeLabel(to)}`,
       description: `As áreas vinculadas a estas duas etapas estão a ${distanceM.toFixed(1)} m uma da outra, medidos entre os centros.`,
-      recommendation: 'Aproxime as áreas no Layout ou reveja a sequência — cada metro aqui vira deslocamento repetido todo dia.',
+      recommendation: 'Aproxime as áreas no Layout ou reveja a sequência, cada metro aqui vira deslocamento repetido todo dia.',
       targets: {
         flowNodeIds: [from.id, to.id],
         flowConnectionIds: [connection.id],
@@ -86,7 +86,7 @@ export function findUnlinkedFlow({ objects, flowNodes }: AnalysisContext): Insig
       severity: 'info',
       title: 'Fluxo não está ligado ao espaço',
       description:
-        'O projeto tem áreas no Layout e etapas no Fluxo, mas nenhuma etapa está vinculada a uma área — as duas camadas descrevem a mesma operação sem se encontrarem.',
+        'O projeto tem áreas no Layout e etapas no Fluxo, mas nenhuma etapa está vinculada a uma área, as duas camadas descrevem a mesma operação sem se encontrarem.',
       recommendation: 'Vincule cada etapa à área onde ela acontece; é isso que habilita as análises de distância e gargalo.',
       targets: {},
     },

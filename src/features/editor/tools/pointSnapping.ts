@@ -6,12 +6,12 @@ import type { PointCm } from './draftGeometry'
 /**
  * Snap de ponto para as ferramentas de desenho (Parede, Área, Medir).
  *
- * Diferente do snap de arrasto — que alinha *caixas* por aresta e centro —, desenhar exige
+ * Diferente do snap de arrasto, que alinha *caixas* por aresta e centro, desenhar exige
  * encaixar **pontos**: a ponta de uma parede nova precisa cair exatamente na ponta da parede
  * existente, sem deixar um vão de 3 cm que só aparece quando alguém dá zoom.
  *
  * Prioridade (a primeira que estiver dentro do limiar vence):
- *   1. extremidade de um elemento linear (parede, corredor, faixa) — o encaixe mais preciso;
+ *   1. extremidade de um elemento linear (parede, corredor, faixa), o encaixe mais preciso;
  *   2. centro de um objeto;
  *   3. ponto mais próximo sobre o eixo de um elemento linear (encostar no meio da parede);
  *   4. grade.

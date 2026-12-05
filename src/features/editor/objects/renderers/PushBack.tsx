@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** Push-back racking: storage lanes marked by parallel rail lines with short angled roller ticks,
- * denoting the inclined roller carts that push back as pallets are loaded — distinct from
+ * denoting the inclined roller carts that push back as pallets are loaded, distinct from
  * DriveIn's plain open lanes. */
 export function PushBack({ widthPx, lengthPx }: ObjectRenderProps) {
   const lanes = 3

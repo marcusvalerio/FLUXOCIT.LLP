@@ -29,7 +29,7 @@ export function SignupPage() {
         setInviteInfo(
           invite.projectName
             ? `${invite.createdBy ?? 'Alguém'} convidou você para o projeto “${invite.projectName}”.`
-            : 'Convite válido — é só criar sua conta.',
+            : 'Convite válido, é só criar sua conta.',
         ),
       )
       .catch((err) =>
@@ -109,7 +109,7 @@ export function SignupPage() {
       </form>
       <div className="text-center mt-4 text-sm">
         <Link to="/login" className="text-action hover:underline">
-          Já tenho conta — entrar
+          Já tenho conta, entrar
         </Link>
       </div>
     </AuthLayout>

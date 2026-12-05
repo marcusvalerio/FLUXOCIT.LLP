@@ -12,7 +12,7 @@ import { ChangePasswordPage } from '../features/auth/pages/ChangePasswordPage'
 import { isAccountModeEnabled } from '../shared/data/authMode'
 
 /**
- * Rotas do ARGUS.LLP — modo local, sem conta.
+ * Rotas do ARGUS.LLP, modo local, sem conta.
  *
  * O app entra direto no ambiente de projetos: `/` redireciona para `/projects`, e tanto
  * `/projects` quanto `/editor/:layoutId` abrem sem qualquer verificação de sessão. Nenhum
@@ -23,11 +23,11 @@ function LocalRoutes() {
     <Routes>
       <Route path="/" element={<Navigate to="/projects" replace />} />
       <Route path="/projects" element={<LayoutsListPage />} />
-      {/* Rota antiga (pré-Fase 9) — mantida como redirecionamento silencioso. */}
+      {/* Rota antiga (pré-Fase 9), mantida como redirecionamento silencioso. */}
       <Route path="/layouts" element={<Navigate to="/projects" replace />} />
       <Route path="/editor/:layoutId" element={<EditorPage />} />
 
-      {/* Qualquer outra rota (inclusive /login e /signup) cai no ambiente de projetos — no modo
+      {/* Qualquer outra rota (inclusive /login e /signup) cai no ambiente de projetos, no modo
           local não existe conta para acessar. */}
       <Route path="*" element={<Navigate to="/projects" replace />} />
     </Routes>
@@ -35,7 +35,7 @@ function LocalRoutes() {
 }
 
 /**
- * Rotas do ARGUS.LLP — modo conta (multiusuário).
+ * Rotas do ARGUS.LLP, modo conta (multiusuário).
  *
  * Só entra em cena quando existe uma API configurada (ver shared/data/authMode). A sessão é
  * verificada uma vez no boot (`AuthBootstrap`), `/projects` e `/editor/:id` exigem sessão, e a

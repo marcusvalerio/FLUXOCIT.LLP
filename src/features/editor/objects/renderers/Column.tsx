@@ -4,7 +4,7 @@ import { buildDiagonalHatch } from './patternHelpers'
 import type { ObjectRenderProps } from '../types'
 
 /** Top-down structural column/pillar: a solid hatched square, the standard architectural symbol
- * for a load-bearing post seen from above — distinct from Wall's plain solid bar. */
+ * for a load-bearing post seen from above, distinct from Wall's plain solid bar. */
 export function Column({ widthPx, lengthPx }: ObjectRenderProps) {
   return (
     <>

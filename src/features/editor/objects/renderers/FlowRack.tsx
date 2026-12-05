@@ -3,7 +3,7 @@ import { CATEGORY_COLORS } from '../../../../shared/lib/colors'
 import type { ObjectRenderProps } from '../types'
 
 /** Flow rack (gravity/carton flow): parallel arrows across the depth showing the gravity-fed
- * direction from load side to pick side — distinct from Rack's static bay grid. */
+ * direction from load side to pick side, distinct from Rack's static bay grid. */
 export function FlowRack({ widthPx, lengthPx }: ObjectRenderProps) {
   const lanes = 3
   const arrows = []

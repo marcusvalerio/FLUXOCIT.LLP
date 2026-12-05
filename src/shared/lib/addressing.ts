@@ -2,7 +2,7 @@ import { getBoundingBox, getCenter } from './geometry'
 import type { LayoutObject } from '../../types/layout'
 
 /**
- * Endereçamento e capacidade de armazenagem — o que transforma a planta em número:
+ * Endereçamento e capacidade de armazenagem, o que transforma a planta em número:
  * cada porta-pallet é uma RUA (código digitado em "Endereço/Código" ou letra automática A, B, C…
  * na ordem de leitura da planta: de cima para baixo, da esquerda para a direita), cada vão é
  * numerado (A-01, A-02…) e as posições somam vãos × níveis × pallets por vão.
@@ -53,7 +53,7 @@ export function computeAddressing(objects: LayoutObject[]): Map<string, StreetAd
   const racks = objects
     .filter((o) => o.objectType === 'rack')
     .map((o) => ({ o, c: getCenter(o) }))
-    // Ordem de leitura: faixas de 1 m em y, depois x — ruas lado a lado ficam na mesma linha.
+    // Ordem de leitura: faixas de 1 m em y, depois x, ruas lado a lado ficam na mesma linha.
     .sort((a, b) => Math.round(a.c.y / 100) - Math.round(b.c.y / 100) || a.c.x - b.c.x)
 
   const result = new Map<string, StreetAddress>()

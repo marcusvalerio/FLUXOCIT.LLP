@@ -13,7 +13,7 @@ export interface RectGeometry {
   rotationDeg: number
 }
 
-/** Menor lado aceito ao desenhar (cm) — abaixo disso o gesto foi um clique, não um desenho. */
+/** Menor lado aceito ao desenhar (cm), abaixo disso o gesto foi um clique, não um desenho. */
 export const MIN_DRAFT_SIZE_CM = 10
 
 /**
@@ -28,7 +28,7 @@ export function snapPoint(point: PointCm, stepCm: number, enabled: boolean): Poi
 }
 
 /**
- * Trava o segmento no múltiplo de 15° mais próximo, preservando o comprimento — o equivalente
+ * Trava o segmento no múltiplo de 15° mais próximo, preservando o comprimento, o equivalente
  * de "Shift" em qualquer editor técnico, e o que garante paredes realmente ortogonais.
  */
 export function constrainAngle(start: PointCm, end: PointCm, stepDeg = 15): PointCm {
@@ -85,7 +85,7 @@ export function distanceCm(start: PointCm, end: PointCm): number {
   return Math.hypot(end.x - start.x, end.y - start.y)
 }
 
-/** Rótulo de medição na unidade do projeto — metros, como todo o resto da interface. */
+/** Rótulo de medição na unidade do projeto, metros, como todo o resto da interface. */
 export function formatDistance(cm: number): string {
   const meters = cm / 100
   if (meters < 1) return `${Math.round(cm)} cm`

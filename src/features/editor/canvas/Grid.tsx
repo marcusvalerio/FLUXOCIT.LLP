@@ -7,7 +7,7 @@ interface GridProps {
   camera: { x: number; y: number; zoom: number }
   stageWidth: number
   stageHeight: number
-  /** Grid is clipped to the environment's physical bounds — no grid in the "no man's land" outside it. */
+  /** Grid is clipped to the environment's physical bounds, no grid in the "no man's land" outside it. */
   envWidthPx: number
   envHeightPx: number
 }
@@ -15,7 +15,7 @@ interface GridProps {
 const MAJOR_STEP_M = 1
 
 /** Kept deliberately faint (low opacity, not just a light color) so the environment floor and
- * the objects on it stay the visual focus — the grid is a measuring aid, not the subject. */
+ * the objects on it stay the visual focus, the grid is a measuring aid, not the subject. */
 const GRID_COLOR_LIGHT = '#4B4F58'
 const GRID_COLOR_DARK = '#8B8FA0'
 const GRID_OPACITY = 0.12

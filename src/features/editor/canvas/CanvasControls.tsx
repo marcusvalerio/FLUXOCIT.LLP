@@ -18,7 +18,7 @@ import { useEditorStore } from '../state/useEditorStore'
 import { EDITOR_TOOLS, type EditorToolId } from '../tools/toolRegistry'
 import { IconButton } from '../../../shared/ui/IconButton'
 
-/** Ícone de cada ferramenta — a identidade visual fica aqui, o comportamento no toolRegistry. */
+/** Ícone de cada ferramenta, a identidade visual fica aqui, o comportamento no toolRegistry. */
 const TOOL_ICONS: Record<EditorToolId, ComponentType<{ size?: number }>> = {
   select: MousePointer2,
   pan: Hand,
@@ -105,7 +105,7 @@ export function CanvasControls({
         </Cluster>
       </div>
 
-      {/* Barra de ferramentas — escondida no mobile, onde a barra inferior fixa cumpre o papel. */}
+      {/* Barra de ferramentas, escondida no mobile, onde a barra inferior fixa cumpre o papel. */}
       <div className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 md:block">
         <Cluster>
           {EDITOR_TOOLS.map((toolDef) => {

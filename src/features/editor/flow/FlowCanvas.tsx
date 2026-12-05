@@ -50,7 +50,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
   const panActiveRef = useRef(false)
   const panLastScreenRef = useRef<{ x: number; y: number } | null>(null)
   const singleTouchPan = useRef<{ x: number; y: number } | null>(null)
-  /** Posição do nó no início do arraste — o que o undo precisa restaurar. */
+  /** Posição do nó no início do arraste, o que o undo precisa restaurar. */
   const dragOriginRef = useRef<{ id: string; x: number; y: number } | null>(null)
   const lastPinchDistance = useRef<number | null>(null)
   const lastPinchCenter = useRef<{ x: number; y: number } | null>(null)
@@ -74,7 +74,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
   const pendingFromNode = pendingConnectionFromId ? nodesById_lookup.get(pendingConnectionFromId) : undefined
   const objectNameById = useMemo(() => new Map(layoutObjects.map((o) => [o.id, o.name?.trim() || ''])), [layoutObjects])
   const bottleneckId = useMemo(() => findBottleneckId(flowNodes), [flowNodes])
-  /** Etapa sob o cursor enquanto se arrasta uma nova conexão — acende como alvo. */
+  /** Etapa sob o cursor enquanto se arrasta uma nova conexão, acende como alvo. */
   const dropTargetId =
     pendingFromNode && tempConnectionEnd
       ? flowNodes.find(
@@ -252,7 +252,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
     const isRightButton = e.evt.button === 2
 
     // Mesma gramática de navegação da prancheta de Layout (ver canvas/EditorCanvas): botão
-    // direito, botão do meio ou espaço + arrastar deslocam a prancheta de qualquer ponto —
+    // direito, botão do meio ou espaço + arrastar deslocam a prancheta de qualquer ponto,
     // inclusive sobre um nó, sem arrastá-lo junto.
     if (isMiddleButton || isRightButton || (e.evt.button === 0 && spaceDownRef.current)) {
       panActiveRef.current = true
@@ -329,7 +329,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
     }
     if (touches.length >= 2) {
       // A second finger landing mid-drag (e.g. a pinch starting near a node) hands the gesture
-      // to pinch-zoom instead of letting them fight — same guard as the Layout canvas.
+      // to pinch-zoom instead of letting them fight, same guard as the Layout canvas.
       nodesById.current.forEach((node) => {
         if (node.isDragging()) node.stopDrag()
       })
@@ -517,7 +517,7 @@ export function FlowCanvas({ registerHandle }: FlowCanvasProps) {
       {flowNodes.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <p className="text-text-secondary text-sm text-center max-w-xs px-4">
-            Prancheta de Fluxo vazia — use a biblioteca para adicionar a primeira etapa do
+            Prancheta de Fluxo vazia, use a biblioteca para adicionar a primeira etapa do
             processo (ex.: Recebimento).
           </p>
         </div>
