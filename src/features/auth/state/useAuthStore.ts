@@ -18,7 +18,8 @@ interface AuthState {
   user: AuthUser | null
   error: string | null
   bootstrap: () => Promise<void>
-  signup: (email: string) => Promise<void>
+  /** Cadastro com convite; devolve o projeto do convite, se houver. */
+  register: (email: string, password: string, inviteCode: string) => Promise<string | null>
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>
@@ -52,10 +53,16 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  async signup(email) {
+  async register(email, password, inviteCode) {
     set({ error: null })
     try {
-      await apiFetch('/api/auth/signup', { method: 'POST', body: JSON.stringify({ email }) })
+      const { user, projectId } = await apiFetch<{ user: AuthUser; projectId: string | null }>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, inviteCode }),
+      })
+      activateRemoteRepository(user.id)
+      set({ status: 'authenticated', user, error: null })
+      return projectId
     } catch (err) {
       set({ error: messageFor(err) })
       throw err

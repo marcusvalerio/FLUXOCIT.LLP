@@ -22,13 +22,13 @@ export async function findUserById(env: Env, id: string): Promise<UserRow | null
   return row ?? null
 }
 
-export async function createUser(env: Env, email: string, passwordHash: string): Promise<UserRow> {
+export async function createUser(env: Env, email: string, passwordHash: string, mustChangePassword = true): Promise<UserRow> {
   const id = newId()
   const now = nowIso()
   await env.DB.prepare(
-    'INSERT INTO users (id, email, password_hash, must_change_password, created_at, updated_at) VALUES (?1, ?2, ?3, 1, ?4, ?4)',
+    'INSERT INTO users (id, email, password_hash, must_change_password, created_at, updated_at) VALUES (?1, ?2, ?3, ?5, ?4, ?4)',
   )
-    .bind(id, email, passwordHash, now)
+    .bind(id, email, passwordHash, now, mustChangePassword ? 1 : 0)
     .run()
   return { id, email, password_hash: passwordHash, must_change_password: 1, created_at: now, updated_at: now }
 }
@@ -417,4 +417,99 @@ export async function setProjectTeam(env: Env, id: string, userId: string, teamI
     .bind(teamId, nowIso(), id, userId)
     .run()
   return (r.meta.changes ?? 0) > 0
+}
+
+// --- convites ---
+
+export interface InviteRow {
+  code: string
+  created_by: string
+  project_id: string | null
+  max_uses: number
+  uses: number
+  created_at: string
+  project_name?: string | null
+  creator_email?: string | null
+}
+
+/** Código curto e fácil de digitar (sem 0/O/1/I). */
+function newInviteCode(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const bytes = crypto.getRandomValues(new Uint8Array(8))
+  let out = ''
+  for (const b of bytes) out += alphabet[b % alphabet.length]
+  return `${out.slice(0, 4)}-${out.slice(4)}`
+}
+
+export function normalizeInviteCode(code: string): string {
+  const raw = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+  return raw.length === 8 ? `${raw.slice(0, 4)}-${raw.slice(4)}` : code.trim().toUpperCase()
+}
+
+export async function createInvite(
+  env: Env,
+  createdBy: string,
+  projectId: string | null,
+  maxUses: number,
+): Promise<InviteRow> {
+  const row: InviteRow = { code: newInviteCode(), created_by: createdBy, project_id: projectId, max_uses: maxUses, uses: 0, created_at: nowIso() }
+  await env.DB.prepare('INSERT INTO invites (code, created_by, project_id, max_uses, uses, created_at) VALUES (?1, ?2, ?3, ?4, 0, ?5)')
+    .bind(row.code, row.created_by, row.project_id, row.max_uses, row.created_at)
+    .run()
+  return row
+}
+
+export async function findInvite(env: Env, code: string): Promise<InviteRow | null> {
+  const row = await env.DB.prepare(
+    `SELECT invites.*, projects.name AS project_name, users.email AS creator_email FROM invites
+     LEFT JOIN projects ON projects.id = invites.project_id
+     LEFT JOIN users ON users.id = invites.created_by
+     WHERE invites.code = ?1`,
+  )
+    .bind(normalizeInviteCode(code))
+    .first<InviteRow>()
+  return row ?? null
+}
+
+/** Gasta um uso do convite; false se já esgotou (checagem atômica). */
+export async function consumeInvite(env: Env, code: string): Promise<boolean> {
+  const res = await env.DB.prepare('UPDATE invites SET uses = uses + 1 WHERE code = ?1 AND uses < max_uses')
+    .bind(normalizeInviteCode(code))
+    .run()
+  return (res.meta?.changes ?? 0) > 0
+}
+
+export async function listInvitesBy(env: Env, userId: string | null): Promise<InviteRow[]> {
+  const sql = `SELECT invites.*, projects.name AS project_name, users.email AS creator_email FROM invites
+     LEFT JOIN projects ON projects.id = invites.project_id
+     LEFT JOIN users ON users.id = invites.created_by
+     ${userId ? 'WHERE invites.created_by = ?1' : ''} ORDER BY invites.created_at DESC LIMIT 100`
+  const stmt = env.DB.prepare(sql)
+  const { results } = await (userId ? stmt.bind(userId) : stmt).all<InviteRow>()
+  return results ?? []
+}
+
+export async function deleteInvite(env: Env, code: string, userId: string | null): Promise<boolean> {
+  const res = userId
+    ? await env.DB.prepare('DELETE FROM invites WHERE code = ?1 AND created_by = ?2').bind(normalizeInviteCode(code), userId).run()
+    : await env.DB.prepare('DELETE FROM invites WHERE code = ?1').bind(normalizeInviteCode(code)).run()
+  return (res.meta?.changes ?? 0) > 0
+}
+
+/**
+ * Dá a um usuário acesso a um projeto. O acesso compartilhado é sempre via equipe: se o projeto
+ * ainda é pessoal, cria uma equipe com o nome dele (com o dono dentro) e passa o projeto para ela.
+ */
+export async function grantProjectAccess(env: Env, projectId: string, userId: string): Promise<void> {
+  const project = await env.DB.prepare('SELECT id, name, user_id, team_id FROM projects WHERE id = ?1')
+    .bind(projectId)
+    .first<{ id: string; name: string; user_id: string; team_id: string | null }>()
+  if (!project) return
+  let teamId = project.team_id
+  if (!teamId) {
+    teamId = (await createTeam(env, project.name)).id
+    await addTeamMember(env, teamId, project.user_id)
+    await env.DB.prepare('UPDATE projects SET team_id = ?1 WHERE id = ?2').bind(teamId, projectId).run()
+  }
+  await addTeamMember(env, teamId, userId)
 }

@@ -9,6 +9,7 @@ import { IconButton } from '../../shared/ui/IconButton'
 import { Panel } from '../../shared/ui/Panel'
 import { TextField } from '../../shared/ui/TextField'
 import { AdminTeamsPanel } from './AdminTeamsPanel'
+import { InviteDialog } from '../../shared/ui/InviteDialog'
 
 export interface AdminUser {
   id: string
@@ -42,6 +43,7 @@ export function AdminUsersPage() {
   const [busy, setBusy] = useState(false)
   const [issued, setIssued] = useState<Issued | null>(null)
   const [copied, setCopied] = useState(false)
+  const [inviting, setInviting] = useState(false)
   const [confirm, setConfirm] = useState<{ kind: 'reset' | 'delete'; user: AdminUser } | null>(null)
 
   const load = useCallback(async () => {
@@ -122,6 +124,18 @@ export function AdminUsersPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+        <Panel className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <h2 className="font-heading text-base font-semibold text-text-primary">Código de convite</h2>
+            <p className="text-sm text-text-secondary">
+              A pessoa se cadastra sozinha em /signup com e-mail, senha e o código. Sem código, ninguém entra.
+            </p>
+          </div>
+          <Button variant="primary" onClick={() => setInviting(true)}>
+            <UserPlus size={18} />
+            Gerar convite
+          </Button>
+        </Panel>
         <Panel className="p-4">
           <h2 className="font-heading text-base font-semibold text-text-primary mb-1">Dar acesso a uma pessoa</h2>
           <p className="text-sm text-text-secondary mb-3">
@@ -199,6 +213,16 @@ export function AdminUsersPage() {
         </Panel>
         {users && <AdminTeamsPanel users={users} />}
       </main>
+
+      {inviting && (
+        <InviteDialog
+          title="Convite de cadastro"
+          onClose={() => {
+            setInviting(false)
+            void load()
+          }}
+        />
+      )}
 
       {confirm && (
         <ConfirmDialog

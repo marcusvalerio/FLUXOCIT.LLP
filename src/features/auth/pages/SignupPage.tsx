@@ -1,36 +1,67 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthLayout, ErrorBanner } from '../AuthLayout'
 import { useAuthStore } from '../state/useAuthStore'
+import { apiFetch } from '../../../shared/data/apiClient'
 import { Button } from '../../../shared/ui/Button'
 import { TextField } from '../../../shared/ui/TextField'
 
+/** Cadastro fácil: e-mail, senha e o código do convite (sem convite ninguém se cadastra). */
 export function SignupPage() {
   const navigate = useNavigate()
-  const signup = useAuthStore((s) => s.signup)
+  const [params] = useSearchParams()
+  const register = useAuthStore((s) => s.register)
   const error = useAuthStore((s) => s.error)
   const clearError = useAuthStore((s) => s.clearError)
 
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState(params.get('convite') ?? '')
+  const [inviteInfo, setInviteInfo] = useState<string | null>(null)
+  const [localError, setLocalError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  const initialCode = params.get('convite')
+  useEffect(() => {
+    if (!initialCode) return
+    apiFetch<{ invite: { projectName: string | null; createdBy: string | null } }>(`/api/invites/${encodeURIComponent(initialCode)}`)
+      .then(({ invite }) =>
+        setInviteInfo(
+          invite.projectName
+            ? `${invite.createdBy ?? 'Alguém'} convidou você para o projeto “${invite.projectName}”.`
+            : 'Convite válido — é só criar sua conta.',
+        ),
+      )
+      .catch(() => setLocalError('Esse convite não vale mais. Peça um novo a quem convidou você.'))
+  }, [initialCode])
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (submitting) return
+    if (password.length < 8) {
+      setLocalError('A senha precisa ter pelo menos 8 caracteres.')
+      return
+    }
     setSubmitting(true)
     try {
-      await signup(email.trim())
-      navigate('/login', { replace: true, state: { justSignedUp: true, email: email.trim() } })
+      const projectId = await register(email.trim(), password, code.trim())
+      navigate(projectId ? `/editor/${projectId}` : '/projects', { replace: true })
     } catch {
-      // error already surfaced via the store
+      // erro já exibido pelo store
     } finally {
       setSubmitting(false)
     }
   }
 
+  const clear = () => {
+    if (error) clearError()
+    if (localError) setLocalError(null)
+  }
+
   return (
-    <AuthLayout title="Criar conta" subtitle="Informe seu e-mail — enviaremos uma senha de acesso">
-      {error && <ErrorBanner message={error} />}
+    <AuthLayout title="Criar conta" subtitle="Use o código do convite que você recebeu">
+      {inviteInfo && <p className="mb-3 rounded-md bg-primary/10 p-3 text-sm text-primary">{inviteInfo}</p>}
+      {(localError || error) && <ErrorBanner message={localError ?? error ?? ''} />}
       <form onSubmit={handleSubmit} className="space-y-4">
         <TextField
           label="E-mail"
@@ -41,16 +72,34 @@ export function SignupPage() {
           value={email}
           onChange={(e) => {
             setEmail(e.target.value)
-            if (error) clearError()
+            clear()
+          }}
+        />
+        <TextField
+          label="Senha (mínimo 8 caracteres)"
+          type="password"
+          autoComplete="new-password"
+          required
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            clear()
+          }}
+        />
+        <TextField
+          label="Código do convite"
+          required
+          placeholder="ABCD-1234"
+          value={code}
+          onChange={(e) => {
+            setCode(e.target.value)
+            clear()
           }}
         />
         <Button type="submit" variant="primary" className="w-full" disabled={submitting}>
-          {submitting ? 'Criando conta…' : 'Criar conta'}
+          {submitting ? 'Criando conta…' : 'Criar conta e entrar'}
         </Button>
       </form>
-      <p className="text-xs text-text-secondary mt-3">
-        Você receberá uma senha temporária por e-mail e poderá defini-la novamente no primeiro acesso.
-      </p>
       <div className="text-center mt-4 text-sm">
         <Link to="/login" className="text-primary hover:underline">
           Já tenho conta — entrar

@@ -1,7 +1,10 @@
 import { Hono } from 'hono'
 import {
   createPasswordResetToken,
+  consumeInvite,
   createUser,
+  findInvite,
+  grantProjectAccess,
   deleteAllSessionsForUser,
   findUserByEmail,
   updateUserPassword,
@@ -54,6 +57,39 @@ authRoutes.post('/signup', async (c) => {
   })
 
   return c.json({ email }, 201)
+})
+
+/** Cadastro com código de convite: e-mail + senha + código. Entra direto, sem senha provisória. */
+authRoutes.post('/register', async (c) => {
+  const body = await readJsonBody<{ email?: string; password?: string; inviteCode?: string }>(c)
+  const email = body.email?.trim().toLowerCase() ?? ''
+  const password = body.password ?? ''
+  const code = body.inviteCode?.trim() ?? ''
+  if (!EMAIL_RE.test(email)) return c.json({ error: 'E-mail inválido.' }, 400)
+  if (password.length < 8) return c.json({ error: 'A senha precisa ter pelo menos 8 caracteres.' }, 400)
+  if (!code) return c.json({ error: 'Informe o código do convite.' }, 400)
+
+  const invite = await findInvite(c.env, code)
+  if (!invite || invite.uses >= invite.max_uses) {
+    return c.json({ error: 'Código de convite inválido ou já usado.' }, 400)
+  }
+  if (await findUserByEmail(c.env, email)) {
+    return c.json({ error: 'Este e-mail já tem conta. Entre com sua senha — o convite pode ser aceito depois de entrar.' }, 409)
+  }
+  if (!(await consumeInvite(c.env, invite.code))) {
+    return c.json({ error: 'Código de convite inválido ou já usado.' }, 400)
+  }
+
+  const user = await createUser(c.env, email, await hashPassword(password), false)
+  if (invite.project_id) await grantProjectAccess(c.env, invite.project_id, user.id)
+  await issueSession(c, user.id)
+  return c.json(
+    {
+      user: toPublicUser({ id: user.id, email: user.email, mustChangePassword: false, isAdmin: false }),
+      projectId: invite.project_id,
+    },
+    201,
+  )
 })
 
 authRoutes.post('/login', async (c) => {

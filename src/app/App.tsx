@@ -4,6 +4,8 @@ import { EditorPage } from '../features/editor/EditorPage'
 import { AuthBootstrap, RedirectIfAuthed, RequireAdmin, RequireAuth } from '../features/auth/AuthGate'
 import { AdminUsersPage } from '../features/admin/AdminUsersPage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
+import { SignupPage } from '../features/auth/pages/SignupPage'
+import { InvitePage } from '../features/auth/pages/InvitePage'
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 import { ChangePasswordPage } from '../features/auth/pages/ChangePasswordPage'
@@ -56,8 +58,16 @@ function AccountRoutes() {
             </RedirectIfAuthed>
           }
         />
-        {/* Sem cadastro aberto: quem cria contas é um administrador (/admin/users). */}
-        <Route path="/signup" element={<Navigate to="/login" replace />} />
+        {/* Cadastro só com código de convite (gerado pelo admin ou por quem já está num projeto). */}
+        <Route
+          path="/signup"
+          element={
+            <RedirectIfAuthed>
+              <SignupPage />
+            </RedirectIfAuthed>
+          }
+        />
+        <Route path="/convite/:code" element={<InvitePage />} />
         <Route
           path="/forgot-password"
           element={
