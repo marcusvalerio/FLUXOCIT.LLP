@@ -8,16 +8,19 @@
       "destination": "/api?__path=:path*"
     },
     {
-      "source": "/",
-      "destination": "/landing/index.html"
-    },
-    {
       "source": "/landing",
       "destination": "/landing/index.html"
     },
     {
       "source": "/((?!api/|landing/).*)",
       "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/landing",
+      "permanent": false
     }
   ]
 }
