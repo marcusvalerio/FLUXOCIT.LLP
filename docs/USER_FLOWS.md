@@ -1,6 +1,6 @@
-# ARGUS.LLP — Fluxos de Usuário
+# ARGUS.LLP, Fluxos de Usuário
 
-## 0. Entrada (versão atual — Fase 10, sem conta)
+## 0. Entrada (versão atual, Fase 10, sem conta)
 
 1. Usuário abre o ARGUS.LLP → cai direto em `/projects` (lista de
    projetos deste dispositivo). Não há login, cadastro nem sessão.
@@ -13,7 +13,7 @@
    são compartilhados entre máquinas nem entre usuários (é o que a
    seção 1 passa a resolver quando a versão multiusuário for retomada).
 
-## 1. Cadastro e login (Fase 9 — fora do fluxo na versão atual)
+## 1. Cadastro e login (Fase 9, fora do fluxo na versão atual)
 
 1. Usuário acessa o ARGUS.LLP sem sessão ativa → pode navegar como
    visitante (persistência local) ou ir para a tela de login.
@@ -35,7 +35,7 @@
    sensíveis (ex.: não diferenciar "usuário não existe" de "senha
    errada").
 8. Se o usuário tinha projetos salvos localmente (visitante) antes de
-   criar conta, a lista de projetos oferece migrá-los para a conta —
+   criar conta, a lista de projetos oferece migrá-los para a conta,
    nunca automático, nunca sobrescreve um projeto remoto existente (ver
    `docs/ARCHITECTURE.md` § 2.4).
 
@@ -55,7 +55,7 @@
    dimensões iniciais do espaço (ou usa padrão editável depois).
 3. Sistema cria o layout vazio e abre o editor imediatamente.
 
-## 4. Editar layout — fluxo central
+## 4. Editar layout, fluxo central
 
 1. Usuário abre um layout → editor 2D carrega o canvas com os objetos
    existentes (ou canvas vazio se novo).
@@ -114,14 +114,14 @@
 - Ação inválida (ex.: excluir objeto já removido por outra sessão):
   mensagem clara, estado da UI se recompõe com os dados atuais.
 
-## 8. Fluxo mobile — considerações específicas
+## 8. Fluxo mobile, considerações específicas
 
 1. Biblioteca de objetos abre como painel inferior (bottom sheet)
    retrátil, para não ocupar a tela toda permanentemente.
 2. Painel de propriedades abre como painel inferior ou lateral
    deslizante ao selecionar um objeto, com botão claro de fechar.
 3. Zoom por pinça e pan por arraste de um dedo no canvas não devem
-   conflitar com o scroll da página — o canvas captura o gesto quando o
+   conflitar com o scroll da página, o canvas captura o gesto quando o
    toque começa dentro da área de trabalho.
 4. Controles críticos (inserir, duplicar, excluir, desfazer, refazer)
    ficam acessíveis em uma barra de ações fixa, com alvos de toque

@@ -70,7 +70,7 @@ describe('sessão (me / logout)', () => {
     expect(body.user.email).toBe(user.email)
   })
 
-  it('logout invalida a sessão — /me passa a retornar 401', async () => {
+  it('logout invalida a sessão, /me passa a retornar 401', async () => {
     const { cookie } = await signupAndLogin('logout@example.com')
     const logoutRes = await api('/api/auth/logout', { method: 'POST', cookie })
     expect(logoutRes.status).toBe(204)
@@ -116,7 +116,7 @@ describe('change-password', () => {
       cookie,
       body: JSON.stringify({ currentPassword: tempPassword, newPassword: 'outraSenhaSegura123' }),
     })
-    // A sessão emitida ANTES da troca (capturada em `cookie`) não deve mais funcionar — apenas a
+    // A sessão emitida ANTES da troca (capturada em `cookie`) não deve mais funcionar, apenas a
     // nova sessão retornada pelo próprio change-password (que o cliente adotaria no navegador).
     const meWithOldCookie = await api('/api/auth/me', { cookie })
     expect(meWithOldCookie.status).toBe(401)

@@ -1,6 +1,6 @@
-# ARGUS.LLP — Definição do Produto
+# ARGUS.LLP, Definição do Produto
 
-**ARGUS.LLP — Logistics Planning & Intelligence.**
+**ARGUS.LLP, Logistics Planning & Intelligence.**
 
 > "Planejar o espaço. Entender a operação."
 
@@ -22,8 +22,8 @@ depois inteligência sobre esse modelo. IA não é ponto de partida.
 ## 1. Problema
 
 Operações logísticas (galpões, centros de distribuição, armazéns) precisam
-planejar e comunicar o layout físico do espaço operacional — onde ficam
-racks, corredores, docas, áreas de picking, equipamentos — mas hoje esse
+planejar e comunicar o layout físico do espaço operacional, onde ficam
+racks, corredores, docas, áreas de picking, equipamentos, mas hoje esse
 planejamento normalmente é feito em:
 
 - planilhas sem noção espacial real;
@@ -43,10 +43,10 @@ como o espaço está (ou deveria estar) organizado.
   (indústria, varejo, distribuição) que precisam organizar e comunicar o
   layout de galpões, CDs e áreas de armazenagem.
 - **Usuários finais:**
-  - Analistas / coordenadores de logística e operações — montam e
+  - Analistas / coordenadores de logística e operações, montam e
     mantêm os layouts.
-  - Gerentes de operação — revisam e aprovam layouts, avaliam cenários.
-  - Equipe de armazém — consulta o layout para entender a operação
+  - Gerentes de operação, revisam e aprovam layouts, avaliam cenários.
+  - Equipe de armazém, consulta o layout para entender a operação
     (leitura, principalmente).
 - **Perfil de acesso:** o produto deve funcionar bem em celular, já que o
   uso ocorre tanto na mesa quanto em campo (piso de fábrica/armazém).
@@ -56,22 +56,22 @@ como o espaço está (ou deveria estar) organizado.
 ARGUS.LLP é uma ferramenta de **planejamento visual de layout logístico em
 2D**, focada em ser:
 
-- **Rápida de usar** — montar um layout deve ser tão fluido quanto
+- **Rápida de usar**, montar um layout deve ser tão fluido quanto
   organizar blocos em um editor de desenho, sem exigir conhecimento de
   CAD.
-- **Especializada em logística** — os objetos disponíveis (pallets,
+- **Especializada em logística**, os objetos disponíveis (pallets,
   porta-paletes, empilhadeiras, docas, corredores, áreas) já
   representam conceitos operacionais reais, com dimensões e
   comportamento coerentes com a operação.
-- **Precisa** — o layout mantém relação real com a escala física do
+- **Precisa**, o layout mantém relação real com a escala física do
   espaço (metros, não apenas pixels), permitindo decisões de
   dimensionamento confiáveis.
-- **Acessível em qualquer lugar** — utilizável em celular, tablet ou
+- **Acessível em qualquer lugar**, utilizável em celular, tablet ou
   desktop, com persistência em nuvem.
 
 A referência de experiência de montagem (arrastar, posicionar, girar,
 duplicar objetos livremente) é inspirada em ferramentas como o SketchUp,
-mas aplicada a um editor exclusivamente 2D e voltado a logística — não é
+mas aplicada a um editor exclusivamente 2D e voltado a logística, não é
 um CAD genérico nem um modelador 3D.
 
 ## 4. Funcionalidades (visão geral)
@@ -110,7 +110,7 @@ um CAD genérico nem um modelador 3D.
 - Visualização 3D do layout: existe como **aba 3D** (visualizador em
   `public/simulations/projeto-3d.html`, carregado num iframe, fora do bundle do app). O modo
   Editar do 3D faz edições básicas (selecionar, mover, girar 90°, duplicar, excluir, adicionar),
-  sempre pedidas ao editor por `postMessage` e aplicadas pelas mesmas ações do 2D — mesmo
+  sempre pedidas ao editor por `postMessage` e aplicadas pelas mesmas ações do 2D, mesmo
   histórico de desfazer e mesmo salvamento. A prancheta 2D continua sendo onde se faz o
   planejamento preciso (medidas, propriedades, Fluxo).
 - Integração com sistemas de WMS/ERP.
@@ -128,15 +128,15 @@ Ver detalhamento em `docs/USER_FLOWS.md`. Resumo:
 
 ## 6. Entidades centrais (visão de produto)
 
-- **Usuário** — pessoa que acessa o sistema.
-- **Organização** (workspace) — agrupa usuários e layouts. (Proposta —
+- **Usuário**, pessoa que acessa o sistema.
+- **Organização** (workspace), agrupa usuários e layouts. (Proposta,
   ver seção 7.)
-- **Layout (Projeto)** — um plano de galpão/CD, com nome, dimensões de
+- **Layout (Projeto)**, um plano de galpão/CD, com nome, dimensões de
   referência (escala) e conjunto de objetos.
-- **Objeto de layout** — instância de um tipo de objeto (pallet,
+- **Objeto de layout**, instância de um tipo de objeto (pallet,
   porta-paletes, parede, área, equipamento etc.) posicionada em um
   layout, com propriedades próprias (posição, dimensão, rotação, nome).
-- **Tipo de objeto (definição de catálogo)** — a definição reutilizável
+- **Tipo de objeto (definição de catálogo)**, a definição reutilizável
   de um objeto (ex.: "Pallet PBR", "Empilhadeira contrabalançada"), com
   metadados de renderização e dimensões padrão.
 
@@ -149,15 +149,15 @@ Detalhamento técnico das entidades em `docs/DATABASE.md`.
 > autonomia; decisões de maior impacto estão sinalizadas para validação.
 
 - **REVISTO (Fase 9):** a proposta original de um conceito de
-  "Organização" (workspace) desde o início não foi levada adiante — o
+  "Organização" (workspace) desde o início não foi levada adiante, o
   modelo implementado é projetos isolados por usuário individual, sem
   workspace/organização compartilhados (ver `docs/BUSINESS_RULES.md`
   BR-40, `docs/DATABASE.md`). Pode ser revisitado se o produto evoluir
   para exigir colaboração entre usuários.
 - **DECISÃO PROPOSTA:** unidade de medida padrão é o metro, com
-  precisão de centímetros (2 casas decimais). *(Baixo risco — seguindo
+  precisão de centímetros (2 casas decimais). *(Baixo risco, seguindo
   com autonomia.)*
-- **RESOLVIDO (Fase 9):** modelo de autenticação — conta própria
+- **RESOLVIDO (Fase 9):** modelo de autenticação, conta própria
   (e-mail/senha) sobre backend Cloudflare Workers + D1, não Supabase;
   decisão explícita do usuário, ver `docs/TECH_STACK.md` § Backend.
   Cadastro gera uma senha temporária enviada por e-mail, com troca

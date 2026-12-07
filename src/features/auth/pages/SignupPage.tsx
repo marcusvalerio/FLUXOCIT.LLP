@@ -108,7 +108,7 @@ export function SignupPage() {
         </Button>
       </form>
       <div className="text-center mt-4 text-sm">
-        <Link to="/login" className="text-action hover:underline">
+        <Link to={code.trim() ? `/login?convite=${encodeURIComponent(code.trim())}` : '/login'} className="text-action hover:underline">
           Já tenho conta, entrar
         </Link>
       </div>

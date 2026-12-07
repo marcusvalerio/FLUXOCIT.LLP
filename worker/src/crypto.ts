@@ -1,11 +1,11 @@
 /**
- * Password hashing and token utilities — Web Crypto only (native to the Workers runtime, no
+ * Password hashing and token utilities, Web Crypto only (native to the Workers runtime, no
  * WASM/native bindings needed). See docs/DEPLOYMENT.md § Segurança for the reasoning.
  *
- * Passwords are hashed with PBKDF2-HMAC-SHA256 (100k iterations, random 16-byte salt) — a real,
+ * Passwords are hashed with PBKDF2-HMAC-SHA256 (100k iterations, random 16-byte salt), a real,
  * standards-based password KDF (not a bare SHA-256 digest, which is unsuitable for passwords
  * because it's too fast to brute-force). Session/reset tokens are high-entropy random values
- * already, so they're hashed with plain SHA-256 before storage — that's enough to stop a DB leak
+ * already, so they're hashed with plain SHA-256 before storage, that's enough to stop a DB leak
  * from being directly usable as a session, without the deliberate slowness PBKDF2 adds (which
  * would be pointless work for a value that's never guessed, only issued).
  */
@@ -37,7 +37,7 @@ async function pbkdf2(password: string, salt: Uint8Array, iterations: number): P
   )
 }
 
-/** Returns `pbkdf2$<iterations>$<saltHex>$<hashHex>` — self-describing so the iteration count
+/** Returns `pbkdf2$<iterations>$<saltHex>$<hashHex>`, self-describing so the iteration count
  * can be bumped later without invalidating existing hashes. */
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES))
@@ -63,20 +63,20 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return timingSafeEqualHex(toHex(hash), expectedHex)
 }
 
-/** Random opaque token (hex) for session cookies and password-reset links — 32 bytes of entropy. */
+/** Random opaque token (hex) for session cookies and password-reset links, 32 bytes of entropy. */
 export function generateToken(): string {
   return toHex(crypto.getRandomValues(new Uint8Array(32)).buffer)
 }
 
 /** SHA-256 digest of a token, for storing session/reset tokens without keeping the raw value at
- * rest — a DB read alone is never enough to impersonate a session. */
+ * rest, a DB read alone is never enough to impersonate a session. */
 export async function hashToken(token: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
   return toHex(digest)
 }
 
 /** A readable, unambiguous temporary password for the first-access flow (BR: "senha aleatória
- * segura", never shown in the UI, only ever sent by email) — excludes look-alike characters
+ * segura", never shown in the UI, only ever sent by email), excludes look-alike characters
  * (0/O, 1/l/I) so it's easy to retype correctly if the user copies it by hand. */
 export function generateTempPassword(): string {
   const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'

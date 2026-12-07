@@ -9,7 +9,7 @@ export async function readJsonBody<T extends object>(c: Context): Promise<T> {
 /**
  * Texto vindo do cliente, tratado como texto. O corpo é JSON arbitrário: um campo declarado como
  * string pode chegar como número, objeto ou nulo, e chamar `.trim()` nele derrubaria o handler
- * com 500 — erro de servidor para o que é, na verdade, entrada inválida do cliente.
+ * com 500, erro de servidor para o que é, na verdade, entrada inválida do cliente.
  */
 export function readString(value: unknown): string | undefined {
   return typeof value === 'string' ? value.trim() || undefined : undefined

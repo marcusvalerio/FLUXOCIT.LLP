@@ -17,7 +17,7 @@ function sessionCookieFrom(res: Response): string {
 }
 
 /** Signs a fresh user up, captures the temp password from the console-logged "email", and logs
- * in — returning the session cookie for authenticated requests in tests. */
+ * in, returning the session cookie for authenticated requests in tests. */
 export async function signupAndLogin(email: string): Promise<{
   cookie: string
   user: { id: string; email: string; mustChangePassword: boolean }

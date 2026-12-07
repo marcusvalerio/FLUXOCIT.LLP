@@ -1,34 +1,34 @@
-# ARGUS.LLP — Design System
+# ARGUS.LLP, Design System
 
 Referência de implementação: Tailwind CSS (tokens abaixo mapeiam para
-`tailwind.config` — cores customizadas, escala de espaçamento padrão do
+`tailwind.config`, cores customizadas, escala de espaçamento padrão do
 Tailwind, fontes). Ver `docs/UX.md` para diretrizes de interação.
 
 ## 1. Identidade visual
 
-ARGUS.LLP é uma ferramenta técnica e profissional — a interface deve
+ARGUS.LLP é uma ferramenta técnica e profissional, a interface deve
 transmitir precisão e clareza, não decoração. Referência de tom:
 software de engenharia/planejamento, não um app de consumo lúdico.
 
 Princípios:
-- **Neutro por padrão, cor com propósito** — a UI de chrome (painéis,
+- **Neutro por padrão, cor com propósito**, a UI de chrome (painéis,
   botões, texto) é neutra (cinza/slate); cor é reservada para
   categorias de objetos no canvas, estados (sucesso/erro/aviso) e ações
   primárias.
-- **Canvas é o protagonista** — a UI ao redor do canvas deve ocupar o
+- **Canvas é o protagonista**, a UI ao redor do canvas deve ocupar o
   mínimo de espaço necessário, especialmente no mobile.
-- **Alvos de toque generosos** — nunca menor que 40×40px para controles
+- **Alvos de toque generosos**, nunca menor que 40×40px para controles
   interativos.
 
 ## 2. Cores
 
 ### 2.1 Paleta de interface (chrome)
 
-Paleta de marca (Fase 1): neutros de base — **Authentic Black**
-`#08080C`, **White Sand** `#EDE9E3`, **Cute Silver** `#E3E6EB` — e cores
-de identidade/interação — **Regal Blue** `#03355E`, **Smooth Blue**
+Paleta de marca (Fase 1): neutros de base, **Authentic Black**
+`#08080C`, **White Sand** `#EDE9E3`, **Cute Silver** `#E3E6EB`, e cores
+de identidade/interação, **Regal Blue** `#03355E`, **Smooth Blue**
 `#0796D7`, **Endless Sky** `#024C7B`, **Royal Light Blue** `#B8DCEF`.
-Princípio: **neutro por padrão, cor por significado** — o branco puro
+Princípio: **neutro por padrão, cor por significado**, o branco puro
 (`#FFFFFF`) nunca é a superfície principal, e o azul de identidade é
 reservado para ações/seleção/foco, nunca dominando a interface inteira.
 
@@ -42,7 +42,7 @@ reservado para ações/seleção/foco, nunca dominando a interface inteira.
 | `--color-text-secondary` | `#4B4F58` | `#A7ABB5` | Texto secundário/legendas. |
 | `--color-text-disabled` | `#9A9CA3` | `#6B6E76` | Texto/ícones desabilitados. |
 | `--color-primary` | `#0796D7` (Smooth Blue) | `#0796D7` (Smooth Blue) | Ação primária, seleção, foco. |
-| `--color-primary-hover` | `#024C7B` (Endless Sky) | `#48BDEC` | Hover/active do primário — escurece no claro, clareia no escuro (mantém contraste contra o fundo). |
+| `--color-primary-hover` | `#024C7B` (Endless Sky) | `#48BDEC` | Hover/active do primário, escurece no claro, clareia no escuro (mantém contraste contra o fundo). |
 | `--color-primary-subtle` | `#B8DCEF` (Royal Light Blue) | `#12293A` | Fundos sutis/badges relacionados à ação primária. |
 | `--color-accent-deep` | `#03355E` (Regal Blue) | `#B8DCEF` (Royal Light Blue) | Acento reservado a ênfases pontuais (não usado em áreas grandes de UI). |
 | `--color-success` | `#16A34A` | `#22C55E` | Confirmações, "salvo". |
@@ -52,13 +52,13 @@ reservado para ações/seleção/foco, nunca dominando a interface inteira.
 Os dois temas são implementados via as mesmas variáveis CSS
 redefinidas em `:root[data-theme="dark"]` (seleção explícita,
 persistida em `localStorage`) e em `prefers-color-scheme: dark`
-(fallback do sistema) — nenhum componente lê um valor de cor fixo,
+(fallback do sistema), nenhum componente lê um valor de cor fixo,
 todos consomem os tokens. Ver `src/app/index.css` e
 `src/shared/state/useThemeStore.ts`.
 
 ### 2.2 Cores por categoria de objeto (canvas)
 
-Cada categoria tem uma cor de identificação, usada como contorno/preenchimento leve dos objetos no canvas — permite reconhecimento rápido sem depender só do ícone:
+Cada categoria tem uma cor de identificação, usada como contorno/preenchimento leve dos objetos no canvas, permite reconhecimento rápido sem depender só do ícone:
 
 | Categoria | Cor | Token |
 |-----------|-----|-------|
@@ -91,18 +91,18 @@ visualmente com objetos sólidos por cima delas:
 
 ## 3. Tipografia
 
-Três famílias, cada uma com um papel fixo — não substituíveis
+Três famílias, cada uma com um papel fixo, não substituíveis
 arbitrariamente:
 
 | Token | Fonte | Uso |
 |-------|-------|-----|
 | `--font-display` (`font-display`) | **Familjen Grotesk** (via `fonts.googleapis.com`) | Títulos principais (nome do layout no cabeçalho, título da lista de layouts). |
 | `--font-heading` (`font-heading`) | **Supreme** (via `api.fontshare.com`) | Títulos secundários e rótulos de seção (título de painel, título de bottom sheet, cabeçalho de propriedades do objeto). |
-| `--font-sans` (padrão do `body`) | **Sora** (via `fonts.googleapis.com`) | Texto de UI e corpo — labels, botões, inputs, listas. |
+| `--font-sans` (padrão do `body`) | **Sora** (via `fonts.googleapis.com`) | Texto de UI e corpo, labels, botões, inputs, listas. |
 
 Todas com fallback `system-ui, sans-serif`. `Sora` é a fonte padrão do
 `<body>`, então qualquer texto sem classe explícita já usa a fonte
-correta — `font-display`/`font-heading` são aplicadas pontualmente aos
+correta, `font-display`/`font-heading` são aplicadas pontualmente aos
 títulos listados acima.
 
 - Escala (mobile-first, cresce em telas maiores via classes
@@ -128,24 +128,24 @@ Escala padrão do Tailwind (múltiplos de 4px): `1` (4px), `2` (8px), `3`
 
 ## 5. Componentes base
 
-- **Botão primário** — fundo `--color-primary`, texto branco, altura
+- **Botão primário**, fundo `--color-primary`, texto branco, altura
   mínima 44px (mobile) / 36px (desktop), cantos `rounded-md` (6px).
-- **Botão secundário** — fundo `--color-surface`, borda
+- **Botão secundário**, fundo `--color-surface`, borda
   `--color-border`, mesmo padding do primário.
 - **Botão de ícone** (ações rápidas do editor: duplicar, excluir,
-  girar) — quadrado 44×44px (mobile) / 36×36px (desktop), ícone
+  girar), quadrado 44×44px (mobile) / 36×36px (desktop), ícone
   centralizado, estado ativo com fundo `--color-primary`/10%.
-- **Input numérico** (painel de propriedades) — largura fixa curta,
+- **Input numérico** (painel de propriedades), largura fixa curta,
   sufixo de unidade (`m`, `°`) exibido dentro do campo, alinhado à
   direita; incrementos por toque longo/setas quando no desktop.
-- **Painel (Panel)** — `--color-surface`, borda `--color-border`,
+- **Painel (Panel)**, `--color-surface`, borda `--color-border`,
   sombra leve (`shadow-sm`), cantos `rounded-lg` (8px).
-- **Bottom sheet (mobile)** — painel deslizante a partir da base da
+- **Bottom sheet (mobile)**, painel deslizante a partir da base da
   tela, alça de arraste no topo, usado para biblioteca de objetos e
   propriedades em telas pequenas.
-- **Badge de status de salvamento** — texto pequeno + ícone
+- **Badge de status de salvamento**, texto pequeno + ícone
   (`Salvando…`, `Salvo`, `Erro ao salvar` em `--color-danger`).
-- **Item de biblioteca de objetos** — miniatura da representação 2D do
+- **Item de biblioteca de objetos**, miniatura da representação 2D do
   objeto + rótulo, em grade responsiva (2 colunas mobile, 3–4 desktop).
 
 ## 6. Iconografia
@@ -153,7 +153,7 @@ Escala padrão do Tailwind (múltiplos de 4px): `1` (4px), `2` (8px), `3`
 - Biblioteca: `lucide-react` (ícones de linha, consistentes,
   leves) para UI de chrome (menus, ações, navegação).
 - Representações de objetos do canvas **não** usam ícones genéricos de
-  biblioteca — são desenhos vetoriais próprios (formas Konva),
+  biblioteca, são desenhos vetoriais próprios (formas Konva),
   desenhados para parecerem reconhecíveis na escala do canvas (ver
   `docs/UX.md` § representação de objetos).
 

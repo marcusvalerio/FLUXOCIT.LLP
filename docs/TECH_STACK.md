@@ -1,9 +1,9 @@
-# ARGUS.LLP — Stack Tecnológica
+# ARGUS.LLP, Stack Tecnológica
 
 > Decisões técnicas de baixo risco assumidas com autonomia, conforme
 > autorizado no prompt mestre. Onde há dependência de credencial/conta
 > externa (ex.: conta Cloudflare, conta Resend), isso é sinalizado
-> explicitamente — ver `DEPLOYMENT.md` para a lista exata de passos
+> explicitamente, ver `DEPLOYMENT.md` para a lista exata de passos
 > manuais.
 
 ## 1. Frontend
@@ -24,7 +24,7 @@
 
 ## 2. Backend / dados
 
-**DECISÃO (Fase 9 — substituiu a proposta original de Supabase por
+**DECISÃO (Fase 9, substituiu a proposta original de Supabase por
 instrução explícita do usuário):** **Cloudflare Workers + D1 + Hono**,
 sem nenhuma dependência de Supabase.
 
@@ -32,28 +32,28 @@ sem nenhuma dependência de Supabase.
 |--------|---------|----------------|
 | Runtime de API | Cloudflare Workers | Sem servidor para manter, deploy via `wrangler`, roda na mesma conta/CDN que hospeda o frontend. |
 | Framework HTTP | Hono | Router leve e tipado, feito para o runtime de Workers (`hono/factory` para middleware tipado), sem overhead de um framework Node tradicional. |
-| Banco de dados | Cloudflare D1 (SQLite gerenciado) | Banco relacional real dentro do mesmo ecossistema Cloudflare — evita uma segunda conta/provedor externo só para o banco. Migrations versionadas em `worker/migrations/`. |
-| Hash de senha | PBKDF2-HMAC-SHA256 (100.000 iterações, salt aleatório de 16 bytes) via `crypto.subtle` (Web Crypto nativa do runtime de Workers) | Atende à exigência explícita de **nunca** guardar senha em texto puro nem usar SHA-256 puro como substituto de password hashing — `crypto.subtle` é o único mecanismo criptográfico forte disponível nativamente no runtime de Workers, sem adicionar uma dependência externa de hashing. |
+| Banco de dados | Cloudflare D1 (SQLite gerenciado) | Banco relacional real dentro do mesmo ecossistema Cloudflare, evita uma segunda conta/provedor externo só para o banco. Migrations versionadas em `worker/migrations/`. |
+| Hash de senha | PBKDF2-HMAC-SHA256 (100.000 iterações, salt aleatório de 16 bytes) via `crypto.subtle` (Web Crypto nativa do runtime de Workers) | Atende à exigência explícita de **nunca** guardar senha em texto puro nem usar SHA-256 puro como substituto de password hashing, `crypto.subtle` é o único mecanismo criptográfico forte disponível nativamente no runtime de Workers, sem adicionar uma dependência externa de hashing. |
 | Sessão | Cookie `HttpOnly` + `Secure` (quando HTTPS) + `SameSite=Lax` carregando um token aleatório de 32 bytes; só o **hash SHA-256** do token é persistido em `sessions.id` | Um vazamento do banco sozinho não permite forjar sessões existentes (o token bruto nunca é gravado). Evita guardar token de sessão em `localStorage`, mais exposto a XSS. |
-| Envio de e-mail | Abstração `EmailSender` (`worker/src/email.ts`) com duas implementações: `ConsoleEmailSender` (dev — loga o e-mail no terminal do `wrangler dev`) e `ResendEmailSender` (produção — HTTP API da Resend) | O binding nativo `send_email` do Cloudflare Workers só entrega para um endereço de destino fixo e pré-verificado — estruturalmente incompatível com enviar a senha temporária para o e-mail que o usuário acabou de digitar no cadastro. Um provedor HTTP (Resend) resolve isso sem trocar de plataforma; a interface `EmailSender` mantém o provedor trocável. A chave da API (`RESEND_API_KEY`) é um secret do Worker (`wrangler secret put`), nunca chega ao frontend. |
+| Envio de e-mail | Abstração `EmailSender` (`worker/src/email.ts`) com duas implementações: `ConsoleEmailSender` (dev, loga o e-mail no terminal do `wrangler dev`) e `ResendEmailSender` (produção, HTTP API da Resend) | O binding nativo `send_email` do Cloudflare Workers só entrega para um endereço de destino fixo e pré-verificado, estruturalmente incompatível com enviar a senha temporária para o e-mail que o usuário acabou de digitar no cadastro. Um provedor HTTP (Resend) resolve isso sem trocar de plataforma; a interface `EmailSender` mantém o provedor trocável. A chave da API (`RESEND_API_KEY`) é um secret do Worker (`wrangler secret put`), nunca chega ao frontend. |
 | Testes do backend | `@cloudflare/vitest-pool-workers` (Vitest + Miniflare) | Roda os testes contra um D1 real localmente (aplica as migrations antes de cada suíte), sem precisar de conta Cloudflare nem mocks do banco. |
 
 **Por que não Supabase:** a proposta original (registrada abaixo, por
 histórico) foi descartada por instrução explícita do usuário na Fase 9,
 que definiu a arquitetura como Cloudflare Workers + D1 desde o início
-da integração de conta/persistência real — nenhuma integração com
+da integração de conta/persistência real, nenhuma integração com
 Supabase chegou a ser criada.
 
 **Implicação de credencial/configuração manual:** ativar o backend em
 produção exige passos manuais numa conta Cloudflare real (criar o banco
-D1, publicar o Worker, configurar a Resend) — nada disso é simulado ou
+D1, publicar o Worker, configurar a Resend), nada disso é simulado ou
 inventado neste repositório. A lista exata de passos e o que cada um
 faz está em `DEPLOYMENT.md`. Em desenvolvimento local (`wrangler dev`),
 tudo funciona sem nenhuma credencial: o D1 roda localmente (SQLite em
 disco) e o envio de e-mail cai automaticamente no `ConsoleEmailSender`.
 
 **Repositório de persistência do frontend:** o núcleo do editor nunca
-fala com o Worker diretamente — consome a interface `LayoutRepository`
+fala com o Worker diretamente, consome a interface `LayoutRepository`
 (ver `ARCHITECTURE.md`), que tem uma implementação local
 (`LocalLayoutRepository`, IndexedDB/localStorage, usada por usuários não
 autenticados e como origem da migração) e uma implementação remota
@@ -61,24 +61,24 @@ autenticados e como origem da migração) e uma implementação remota
 execução conforme o estado de sessão (`useAuthStore`).
 
 <details>
-<summary>Proposta original (Fase 1-8, substituída — mantida apenas como histórico)</summary>
+<summary>Proposta original (Fase 1-8, substituída, mantida apenas como histórico)</summary>
 
 Usar **Supabase** (Postgres gerenciado + Auth + Storage) como backend as
 a service, com Row Level Security cobrindo o isolamento por
 organização e chaves públicas (`SUPABASE_URL`/`SUPABASE_ANON_KEY`) no
-frontend. Nunca chegou a ser implementada — nenhum projeto Supabase foi
+frontend. Nunca chegou a ser implementada, nenhum projeto Supabase foi
 criado neste repositório.
 
 </details>
 
 Alternativa descartada: backend próprio em Node/Express fora do
-ecossistema Cloudflare — mais controle, porém exigiria hospedagem e
+ecossistema Cloudflare, mais controle, porém exigiria hospedagem e
 deploy próprios sem benefício claro sobre Workers para este produto.
 
 ## 3. Hospedagem / deploy
 
 Frontend estático (Vite build) e backend (Cloudflare Worker + D1) na
-mesma conta Cloudflare. Nenhum servidor próprio para manter — deploy do
+mesma conta Cloudflare. Nenhum servidor próprio para manter, deploy do
 frontend é o build estático de sempre (qualquer host de arquivos
 estáticos, incluindo Cloudflare Pages); deploy do backend é
 `wrangler deploy` a partir de `worker/`. Passos manuais de configuração
@@ -87,7 +87,7 @@ inicial (criação do banco D1, domínio de e-mail) documentados em
 
 ## 4. Estrutura de repositório
 
-Monorepo com dois pacotes independentes — o frontend (raiz) e o Worker
+Monorepo com dois pacotes independentes, o frontend (raiz) e o Worker
 (`worker/`), cada um com seu próprio `package.json`/`tsconfig.json` e
 sua própria suíte de testes (`npx vitest run` na raiz roda só o
 frontend; `npm test` dentro de `worker/` roda o backend):
@@ -112,7 +112,7 @@ fluxocid/
       lib/                # utilitários (geometria, conversão de unidades)
       data/               # camada de repositório (local + remoto via Worker)
     types/                # tipos compartilhados (modelo de objetos etc.)
-  worker/                # API Cloudflare Workers (Hono + D1) — pacote independente
+  worker/                # API Cloudflare Workers (Hono + D1), pacote independente
     src/
       routes/             # handlers HTTP (auth, projects)
       db.ts               # queries D1

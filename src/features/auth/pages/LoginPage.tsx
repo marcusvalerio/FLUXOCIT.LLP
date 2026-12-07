@@ -19,6 +19,7 @@ export function LoginPage() {
   const error = useAuthStore((s) => s.error)
   const clearError = useAuthStore((s) => s.clearError)
 
+  const convite = new URLSearchParams(location.search).get('convite')
   const [email, setEmail] = useState(locationState?.email ?? '')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -30,7 +31,7 @@ export function LoginPage() {
     try {
       await login(email.trim(), password)
       const { user } = useAuthStore.getState()
-      navigate(user?.mustChangePassword ? '/change-password' : '/projects', { replace: true })
+      navigate(user?.mustChangePassword ? '/change-password' : convite ? `/convite/${encodeURIComponent(convite)}` : '/projects', { replace: true })
     } catch {
       // error already surfaced via the store
     } finally {
@@ -44,6 +45,9 @@ export function LoginPage() {
         <SuccessBanner message="Conta criada! Confira seu e-mail para a senha temporária de acesso." />
       )}
       {locationState?.justReset && <SuccessBanner message="Senha redefinida com sucesso. Faça login com a nova senha." />}
+      {convite && !error && (
+        <p className="mb-3 rounded-md bg-primary/10 p-3 text-sm text-action">Entre com sua conta para aceitar o convite. Você vai direto para o projeto.</p>
+      )}
       {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
         <TextField
@@ -76,8 +80,8 @@ export function LoginPage() {
         <Link to="/forgot-password" className="text-action hover:underline">
           Esqueci minha senha
         </Link>
-        <Link to="/signup" className="text-action hover:underline">
-          Tenho um convite
+        <Link to={convite ? `/signup?convite=${encodeURIComponent(convite)}` : '/signup'} className="text-action hover:underline">
+          {convite ? 'Não tenho conta' : 'Tenho um convite'}
         </Link>
       </div>
     </AuthLayout>

@@ -1,4 +1,4 @@
-# ARGUS.LLP — Requisitos
+# ARGUS.LLP, Requisitos
 
 Convenção: cada requisito tem um ID (`RF` = requisito funcional, `RNF` =
 requisito não funcional), prioridade (`MVP`, `P1`, `P2`, `Futuro`) e
@@ -99,7 +99,7 @@ status (`DEFINIDO`, `PROPOSTO`).
 | RF-72 | O sistema deve computar e exibir a capacidade de um porta-paletes (vãos × níveis) sem exigir entrada manual redundante. | P1 | DEFINIDO |
 | RF-73 | O sistema deve computar e exibir a área ocupada (m²) de um objeto do tipo "área". | P1 | DEFINIDO |
 | RF-74 | Empilhadeiras e paleteiras devem permitir um código de identificação/patrimônio, independente do nome livre do objeto. | P1 | DEFINIDO |
-| RF-75 | O sistema deve sinalizar visualmente quando dois porta-paletes/corredores se sobrepõem, sem bloquear a edição — ver `docs/BUSINESS_RULES.md` BR-60. | P1 | DEFINIDO |
+| RF-75 | O sistema deve sinalizar visualmente quando dois porta-paletes/corredores se sobrepõem, sem bloquear a edição, ver `docs/BUSINESS_RULES.md` BR-60. | P1 | DEFINIDO |
 | RF-76 | O usuário deve poder exportar o layout atual como imagem (PNG), preservando a escala e a composição do ambiente (piso, grid, objetos), sem os elementos de edição (seleção, transformer, guias, réguas). | P1 | DEFINIDO |
 | RF-77 | O PNG exportado deve sempre ter fundo opaco (nunca transparente) e deve incluir objetos posicionados parcial ou totalmente fora do ambiente, sem cortá-los. | MVP | DEFINIDO |
 
@@ -122,28 +122,28 @@ status (`DEFINIDO`, `PROPOSTO`).
 | RF-93 | O usuário deve poder conectar dois nós através de uma alça de conexão, formando uma seta direcional com um tipo de fluxo (materiais, pallets, pessoas, empilhadeiras, picking). | MVP | DEFINIDO |
 | RF-94 | O usuário deve poder selecionar e excluir uma conexão, alterar seu tipo de fluxo e identificação, e inverter sua direção (trocar origem/destino). | MVP | DEFINIDO |
 | RF-95 | Excluir um nó deve excluir também as conexões que o referenciam (nunca deixar uma conexão "pendurada"). | MVP | DEFINIDO |
-| RF-96 | O usuário deve poder associar um nó de fluxo a uma área/objeto já existente na Prancheta de Layout, sem duplicar os dados do objeto — apenas uma referência (`linkedObjectId`). | P1 | DEFINIDO |
+| RF-96 | O usuário deve poder associar um nó de fluxo a uma área/objeto já existente na Prancheta de Layout, sem duplicar os dados do objeto, apenas uma referência (`linkedObjectId`). | P1 | DEFINIDO |
 | RF-97 | Layout e Fluxo devem ser persistidos juntos, no mesmo projeto (mesmo layout salvo), e restaurados juntos ao reabrir. | MVP | DEFINIDO |
-| RF-98 | O usuário deve poder exibir/ocultar, sobre a Prancheta de Layout, as conexões de fluxo cujos dois extremos estejam associados a áreas/objetos do Layout — sem bloquear a edição do Layout. | P1 | DEFINIDO |
+| RF-98 | O usuário deve poder exibir/ocultar, sobre a Prancheta de Layout, as conexões de fluxo cujos dois extremos estejam associados a áreas/objetos do Layout, sem bloquear a edição do Layout. | P1 | DEFINIDO |
 
 ### 1.10 Métricas e propriedades de equipamento (P8)
 
 | ID | Descrição | Prioridade | Status |
 |----|-----------|-----------|--------|
 | RF-99 | O sistema deve exibir um painel de métricas do projeto: área total, área de armazenagem, área operacional, área de circulação, ocupação, posições de pallet, quantidade de equipamentos, quantidade de docas, comprimento de corredores, quantidade de áreas e quantidade de etapas de fluxo. | P1 | DEFINIDO |
-| RF-100 | Empilhadeira, paleteira e carrinho de carga/plataforma devem permitir registrar capacidade (kg), raio de giro (m) e largura mínima de corredor (m) — informativo nesta fase, preparado para validações espaciais automáticas futuras. | P2 | DEFINIDO |
+| RF-100 | Empilhadeira, paleteira e carrinho de carga/plataforma devem permitir registrar capacidade (kg), raio de giro (m) e largura mínima de corredor (m), informativo nesta fase, preparado para validações espaciais automáticas futuras. | P2 | DEFINIDO |
 
-### 1.11 Fase 8 — Inteligência visual e logística
+### 1.11 Fase 8, Inteligência visual e logística
 
 | ID | Descrição | Prioridade | Status |
 |----|-----------|-----------|--------|
-| RF-101 | Todo objeto da biblioteca deve ter um desenho técnico 2D real (nunca quadrado colorido, emoji ou ícone genérico) exibido no card da biblioteca, e o objeto inserido no canvas (e na exportação PNG) deve usar exatamente o mesmo desenho — um único sistema de símbolos por tipo de objeto. | MVP | DEFINIDO |
+| RF-101 | Todo objeto da biblioteca deve ter um desenho técnico 2D real (nunca quadrado colorido, emoji ou ícone genérico) exibido no card da biblioteca, e o objeto inserido no canvas (e na exportação PNG) deve usar exatamente o mesmo desenho, um único sistema de símbolos por tipo de objeto. | MVP | DEFINIDO |
 | RF-102 | A biblioteca deve incluir os seguintes objetos de estrutura, cada um com representação visual própria: coluna/pilar, portão, escada. | P1 | DEFINIDO |
 | RF-103 | A biblioteca deve incluir as seguintes variantes de armazenagem, cada uma com representação visual própria: drive-in, push-back, flow rack, cantilever. | P1 | DEFINIDO |
 | RF-104 | A biblioteca deve incluir os seguintes equipamentos, cada um com representação visual própria: reach truck, rebocador, order picker. | P1 | DEFINIDO |
 | RF-105 | A biblioteca deve incluir os seguintes objetos de unitização, cada um com representação visual própria: caixa, container, gaiola (pallet já existente). | P1 | DEFINIDO |
 | RF-106 | Um corredor deve permitir definir um tipo de tráfego (pedestres/empilhadeira/misto/pallets/picking) e um sentido (mão única/mão dupla); o painel de propriedades deve exibir a largura mínima recomendada calculada para o tipo selecionado. | P1 | DEFINIDO |
-| RF-107 | O sistema deve sinalizar visualmente (contorno no canvas) e em texto (painel de alertas) as seguintes situações, cada uma com severidade de atenção ou conflito: objeto invadindo um corredor, corredor com largura abaixo da recomendação, equipamento móvel sobreposto a parede/coluna, duas áreas operacionais sobrepostas, doca obstruída total ou parcialmente — sem bloquear a ação do usuário. | P1 | DEFINIDO |
+| RF-107 | O sistema deve sinalizar visualmente (contorno no canvas) e em texto (painel de alertas) as seguintes situações, cada uma com severidade de atenção ou conflito: objeto invadindo um corredor, corredor com largura abaixo da recomendação, equipamento móvel sobreposto a parede/coluna, duas áreas operacionais sobrepostas, doca obstruída total ou parcialmente, sem bloquear a ação do usuário. | P1 | DEFINIDO |
 | RF-108 | O painel de métricas do projeto deve incluir uma seção de alertas listando cada violação de regra espacial com uma mensagem legível (ex.: "Porta-paletes invade o corredor C03."), atualizada conforme o layout muda, com um estado "nenhum conflito" quando não há violações. | P1 | DEFINIDO |
 
 ## 2. Requisitos não funcionais
@@ -162,8 +162,8 @@ status (`DEFINIDO`, `PROPOSTO`).
 ## 3. Fora de escopo (explícito)
 
 - Visualização e edição 3D (câmera 3D, modelos volumétricos, orbit
-  controls) — não implementar nesta fase.
+  controls), não implementar nesta fase.
 - Simulação logística complexa (fluxo de pessoas/materiais em tempo
   real, otimização automática de layout).
 - Integrações com WMS/ERP externos.
-- Aplicativo nativo (iOS/Android) — o produto é web responsivo.
+- Aplicativo nativo (iOS/Android), o produto é web responsivo.

@@ -52,8 +52,12 @@ export function RedirectIfAuthed({ children }: { children: ReactElement }) {
   const status = useAuthStore((s) => s.status)
   const user = useAuthStore((s) => s.user)
 
+  const location = useLocation()
   if (status === 'authenticated') {
-    return <Navigate to={user?.mustChangePassword ? '/change-password' : '/projects'} replace />
+    // Veio de um link de convite: depois de entrar, volta para o convite para aceitá-lo.
+    const convite = new URLSearchParams(location.search).get('convite')
+    const next = convite ? `/convite/${encodeURIComponent(convite)}` : '/projects'
+    return <Navigate to={user?.mustChangePassword ? '/change-password' : next} replace />
   }
   return children
 }

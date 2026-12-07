@@ -261,7 +261,7 @@ describe('endurecimento: entradas inválidas e sessões', () => {
   it('campo de tipo errado nunca vira erro de servidor', async () => {
     const { cookie } = await signupAndLogin('robusto-c@example.com')
     // Nome ausente ou vazio cai no padrão de propósito; tipo errado é ignorado com segurança.
-    // O que não pode acontecer, em nenhum caso, é 500 — entrada do cliente não é falha do servidor.
+    // O que não pode acontecer, em nenhum caso, é 500, entrada do cliente não é falha do servidor.
     for (const body of ['{"name":""}', '{"name":123}', '{"name":{"a":1}}', '{"widthM":"muito"}', '{}', 'não é json']) {
       const res = await api('/api/projects', { method: 'POST', cookie, body })
       expect(res.status).toBeLessThan(500)

@@ -2,7 +2,7 @@ import { neon } from '@neondatabase/serverless'
 import type { Db, DbStatement } from './types'
 
 /**
- * Adaptador Postgres (Neon) com a mesma interface mínima do D1 que `db.ts` usa — prepare/bind/
+ * Adaptador Postgres (Neon) com a mesma interface mínima do D1 que `db.ts` usa, prepare/bind/
  * first/all/run e `meta.changes`. Assim as rotas rodam iguais no Cloudflare (D1) e na Vercel
  * (Postgres): as consultas só trocam `?N` por `$N` e perdem o `COLLATE NOCASE` (no Postgres o
  * e-mail é `citext`, que já compara sem diferenciar maiúsculas).

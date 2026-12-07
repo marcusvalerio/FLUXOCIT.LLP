@@ -3,7 +3,7 @@ import { listTeamsForUser } from '../db'
 import { requireAuth } from '../middleware'
 import type { Env, SessionUser } from '../types'
 
-/** As equipes de quem está logado — para escolher onde criar/mover um projeto. */
+/** As equipes de quem está logado, para escolher onde criar/mover um projeto. */
 export const teamRoutes = new Hono<{ Bindings: Env; Variables: { user: SessionUser } }>()
 teamRoutes.use('*', requireAuth)
 teamRoutes.get('/', async (c) => {

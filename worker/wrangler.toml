@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 # Preenchido após `wrangler d1 create argus-db` (ver docs/DEPLOYMENT.md).
 # database_id é um identificador público (não é secreto), mas só existe depois
-# que o banco é criado numa conta Cloudflare real — por isso o placeholder.
+# que o banco é criado numa conta Cloudflare real, por isso o placeholder.
 [[d1_databases]]
 binding = "DB"
 database_name = "argus-db"
@@ -21,8 +21,8 @@ EMAIL_FROM_ADDRESS = "no-reply@argus.example"
 # Cadastro aberto ligado só no Cloudflare/dev local; na Vercel fica desligado e um admin cria as contas.
 ALLOW_PUBLIC_SIGNUP = "true"
 
-# Secrets (nunca commitados — configurados via `wrangler secret put <NOME>`):
-#   RESEND_API_KEY   — chave da API de e-mail transacional (ver docs/DEPLOYMENT.md).
+# Secrets (nunca commitados, configurados via `wrangler secret put <NOME>`):
+#   RESEND_API_KEY  , chave da API de e-mail transacional (ver docs/DEPLOYMENT.md).
 # Em dev local sem esse secret, o envio de e-mail cai automaticamente para um
-# ConsoleEmailSender (loga o conteúdo no terminal do wrangler) — nunca falha
+# ConsoleEmailSender (loga o conteúdo no terminal do wrangler), nunca falha
 # silenciosamente, mas também nunca finge ter enviado de verdade.

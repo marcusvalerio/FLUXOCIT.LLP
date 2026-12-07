@@ -11,7 +11,7 @@ export interface EmailSender {
 }
 
 /**
- * Dev/fallback sender — logs to the Worker console instead of delivering anything. Used whenever
+ * Dev/fallback sender, logs to the Worker console instead of delivering anything. Used whenever
  * no real email provider is configured, so local development and tests never depend on external
  * infrastructure, and a missing secret fails loudly (in logs) rather than pretending to work.
  */
@@ -22,11 +22,11 @@ export class ConsoleEmailSender implements EmailSender {
 }
 
 /**
- * Real transactional email via Resend's HTTP API (https://resend.com) — chosen because it's a
+ * Real transactional email via Resend's HTTP API (https://resend.com), chosen because it's a
  * plain fetch() call with no SDK, works natively from Workers, and has a free tier suitable for
  * an app this size. This is NOT the Cloudflare Email Routing `send_email` binding: that binding
  * only delivers to a fixed, pre-verified destination address configured in the dashboard, so it
- * cannot send to arbitrary user-supplied signup addresses — the wrong tool for auth email. See
+ * cannot send to arbitrary user-supplied signup addresses, the wrong tool for auth email. See
  * docs/DEPLOYMENT.md § E-mail transacional for exactly what manual setup this requires
  * (Resend account, verified sending domain, RESEND_API_KEY secret) and how to swap providers.
  */

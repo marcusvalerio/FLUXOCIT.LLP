@@ -1,4 +1,4 @@
--- FluxoCit — esquema inicial para Postgres (Neon, usado na Vercel). Mesmo modelo de
+-- FluxoCit, esquema inicial para Postgres (Neon, usado na Vercel). Mesmo modelo de
 -- worker/migrations/0001_init.sql (D1); o e-mail é citext para comparar sem caixa.
 CREATE EXTENSION IF NOT EXISTS citext;
 

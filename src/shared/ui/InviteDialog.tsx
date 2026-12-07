@@ -13,7 +13,7 @@ interface Invite {
  * ganha acesso ao projeto; sem projectId (só admin) é um convite de cadastro geral.
  */
 export function InviteDialog({ projectId, title, onClose }: { projectId?: string; title: string; onClose: () => void }) {
-  const [maxUses, setMaxUses] = useState(1)
+  const [maxUses, setMaxUses] = useState(projectId ? 5 : 1)
   const [invite, setInvite] = useState<Invite | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -38,7 +38,7 @@ export function InviteDialog({ projectId, title, onClose }: { projectId?: string
   }
 
   async function copy() {
-    const text = `Você foi convidado para o ARGUS.LLP.\nEntre por este link: ${link}\nOu cadastre-se em ${location.origin}/signup com o código ${invite?.code}`
+    const text = `Você foi convidado para um projeto no ARGUS.LLP.\nAbra este link: ${link}\nSe já tem conta, é só entrar. Se não tem, crie a sua com o código ${invite?.code}`
     await navigator.clipboard?.writeText(text).catch(() => {})
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
@@ -52,7 +52,7 @@ export function InviteDialog({ projectId, title, onClose }: { projectId?: string
           <>
             <p className="text-sm text-text-secondary mb-4">
               {projectId
-                ? 'Quem entrar pelo convite cria a conta (e-mail e senha) e já cai neste projeto, podendo editar junto.'
+                ? 'Quem já tem conta entra e o projeto aparece na lista dela. Quem não tem cria a conta pelo próprio convite. Nos dois casos a pessoa cai direto neste projeto e edita junto.'
                 : 'Libera o cadastro de novas pessoas, sem projeto. Cada uso é uma conta.'}
             </p>
             <label className="flex items-center gap-2 text-sm text-text-secondary mb-4">

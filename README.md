@@ -1,7 +1,7 @@
-# ARGUS.LLP — Logistics Planning & Intelligence
+# ARGUS.LLP, Logistics Planning & Intelligence
 
 > Antes chamado FluxoCit.LLP. Mesmo produto, mesmo repositório, mesmo
-> histórico — o nome mudou junto com o posicionamento: de "ferramenta
+> histórico, o nome mudou junto com o posicionamento: de "ferramenta
 > para desenhar um galpão" para **plataforma que planeja o espaço e
 > entende a operação que acontece nele**.
 
@@ -32,13 +32,13 @@ mesmo projeto e são persistidas juntas.
 
 > Nesta fase o produto é exclusivamente 2D. Ver `docs/PRODUCT.md`.
 
-> **Versão atual: local, sem conta.** O app abre direto em `/projects` —
-> sem login, cadastro ou sessão — e guarda os projetos neste dispositivo
+> **Versão atual: local, sem conta.** O app abre direto em `/projects`,
+> sem login, cadastro ou sessão, e guarda os projetos neste dispositivo
 > (`localStorage`). Não depende de Cloudflare Worker, D1 nem de nenhuma
 > API: o frontend sozinho (ex.: publicado no Vercel) já é o produto
 > funcionando. O backend (`worker/`, `migrations/`) e o código de
 > autenticação (`src/features/auth`, `RemoteLayoutRepository`) continuam
-> no repositório, intactos, para a futura versão multiusuário — apenas
+> no repositório, intactos, para a futura versão multiusuário, apenas
 > fora do fluxo. Ver `docs/ARCHITECTURE.md` § Persistência.
 
 ## Documentação
@@ -60,10 +60,10 @@ mesmo projeto e são persistidas juntas.
 
 React + TypeScript + Vite, Konva/react-konva (canvas 2D), Zustand
 (estado), Tailwind CSS no frontend; Cloudflare Workers + D1 + Hono no
-backend (conta real, e-mail/senha, projetos por usuário — ver
+backend (conta real, e-mail/senha, projetos por usuário, ver
 `docs/TECH_STACK.md`), hoje **desligado do fluxo**. O app roda o editor
 inteiramente no navegador, com persistência local (`localStorage`)
-atrás da mesma interface de repositório (`LayoutRepository`) — trocar
+atrás da mesma interface de repositório (`LayoutRepository`), trocar
 para o backend remoto é uma questão de reativar
 `activateRemoteRepository` e definir `VITE_API_BASE_URL`.
 
@@ -79,14 +79,14 @@ npm run lint      # lint (oxlint)
 
 ## Estado atual
 
-- [x] Fase 1 — Definição do produto
-- [x] Fase 2 — Arquitetura
-- [x] Fase 3 — UX/UI e Design System
-- [x] Fase 4 — Fundação técnica (app React/Vite, rotas, persistência local)
-- [x] Fase 5 — Núcleo do editor 2D (canvas, grid, zoom/pan, seleção,
+- [x] Fase 1, Definição do produto
+- [x] Fase 2, Arquitetura
+- [x] Fase 3, UX/UI e Design System
+- [x] Fase 4, Fundação técnica (app React/Vite, rotas, persistência local)
+- [x] Fase 5, Núcleo do editor 2D (canvas, grid, zoom/pan, seleção,
       mover, rotacionar, duplicar, excluir, undo/redo, snapping,
       propriedades, biblioteca de objetos, persistência)
-- [x] Fase 6 — Refinamento do editor: seleção múltipla (shift-clique,
+- [x] Fase 6, Refinamento do editor: seleção múltipla (shift-clique,
       marquee, long-press mobile), mover/duplicar/excluir/rotacionar em
       grupo, alinhar e distribuir, snapping entre objetos com guias
       visuais, handles de redimensionar/rotacionar (Konva Transformer)
@@ -94,7 +94,7 @@ npm run lint      # lint (oxlint)
       arraste, pan via espaço/botão do meio no desktop (arraste
       simples agora faz seleção por marquee), refinamento visual de
       porta-paletes e corredor, indicador undo/redo sempre visível
-- [x] Fase 7 — Funcionalidades logísticas: objeto de fluxo de circulação
+- [x] Fase 7, Funcionalidades logísticas: objeto de fluxo de circulação
       (pessoas/empilhadeiras/materiais, categoria própria "Fluxos"),
       endereçamento por código em porta-paletes e áreas, capacidade
       computada (vãos × níveis) do porta-paletes, área ocupada (m²)
@@ -103,7 +103,7 @@ npm run lint      # lint (oxlint)
 
 ### Roadmap de evolução (3 fases, executadas nesta ordem)
 
-- [x] Fase 2 — Editor profissional + escala real: ambiente com
+- [x] Fase 2, Editor profissional + escala real: ambiente com
       dimensões reais (m) definidas na criação e editáveis depois, piso
       distinto do espaço "fora" com grid restrito aos seus limites,
       réguas em metros acompanhando pan/zoom, leitura de coordenadas do
@@ -111,12 +111,12 @@ npm run lint      # lint (oxlint)
       layout), painel do ambiente (dimensões, área total, ocupação
       estimada), aviso visual de objeto parcial/totalmente fora do
       ambiente, snapping às bordas do ambiente
-- [x] Fase 3 — Biblioteca logística + operação + exportação: 19 novos
+- [x] Fase 3, Biblioteca logística + operação + exportação: 19 novos
       tipos de objeto com representação visual própria (armazenagem,
-      operação, fluxo, equipamentos — ver "Biblioteca de objetos"
+      operação, fluxo, equipamentos, ver "Biblioteca de objetos"
       abaixo), exportação do layout como imagem PNG preservando escala
       e composição do ambiente
-- [x] Fase 1 — Design system + refinamento visual: paleta de marca
+- [x] Fase 1, Design system + refinamento visual: paleta de marca
       (Authentic Black/White Sand/Cute Silver + Regal/Smooth/Endless/
       Royal Light Blue) e tipografia (Familjen Grotesk/Supreme/Sora)
       como tokens claro/escuro persistidos localmente, canvas
@@ -128,56 +128,56 @@ npm run lint      # lint (oxlint)
 
 ### Roadmap LLP: Layout + Fluxo (em andamento)
 
-- [x] P1 — Exportação PNG sempre com fundo opaco, incluindo objetos
+- [x] P1, Exportação PNG sempre com fundo opaco, incluindo objetos
       fora dos limites do ambiente (sem cortar), em ambos os temas
-- [x] P2 — Biblioteca visual já auditada (todos os 27 tipos de objeto
+- [x] P2, Biblioteca visual já auditada (todos os 27 tipos de objeto
       têm representação técnica 2D própria, herdada das fases
       anteriores)
-- [x] P3/P4/P5/P6 — Prancheta de Fluxo: segunda prancheta do mesmo
+- [x] P3/P4/P5/P6, Prancheta de Fluxo: segunda prancheta do mesmo
       projeto (alternância Layout/Fluxo em desktop e mobile), nós de
       etapa de processo (criar/mover/editar/duplicar/excluir),
       conexões direcionais tipadas (materiais/pallets/pessoas/
       empilhadeiras/picking) via alça de arraste, associação de um nó
       a uma área/objeto do Layout (sem duplicar dados), persistência
       de Layout + Fluxo no mesmo projeto
-- [x] P7 — Visualizar o fluxo sobreposto ao Layout: toggle "Mostrar
+- [x] P7, Visualizar o fluxo sobreposto ao Layout: toggle "Mostrar
       fluxo sobre o layout" desenha as conexões (cor/estilo por tipo)
       entre os objetos associados, somente leitura
-- [x] P8 — Evoluir regras espaciais e métricas: painel de Métricas
+- [x] P8, Evoluir regras espaciais e métricas: painel de Métricas
       (área total/armazenagem/operacional/circulação, ocupação,
       posições de pallet, contagem de equipamentos/docas/áreas,
       comprimento de corredores, etapas de fluxo); empilhadeira,
       paleteira e carrinho passam a registrar capacidade, raio de giro
       e largura mínima de corredor (informativo, preparado para
       validações automáticas futuras)
-- [x] P9 — QA completo: adiciona inverter direção de conexão (ação
+- [x] P9, QA completo: adiciona inverter direção de conexão (ação
       antes ausente no fluxograma) e pinch-zoom de duas dedos na
       Prancheta de Fluxo (paridade de toque com o Layout); revalidados
       redimensionar, seleção múltipla/alinhar/distribuir, undo/redo,
       exportação com fundo sólido em mobile, e persistência completa
-      Layout+Fluxo após reload — 63 testes automatizados, sem
+      Layout+Fluxo após reload, 63 testes automatizados, sem
       regressões encontradas
 
-### Roadmap — Fase 8 e Fase 9
+### Roadmap, Fase 8 e Fase 9
 
-- [x] Fase 8 — Sistema de símbolos técnicos, catálogo de objetos
+- [x] Fase 8, Sistema de símbolos técnicos, catálogo de objetos
       expandido (estrutura/armazenagem/equipamentos/unitização),
       corredor inteligente (tipo/sentido) com regras espaciais
       ampliadas, painel de análise/alertas
-- [x] Fase 9 — Conta, persistência real e experiência de projeto:
+- [x] Fase 9, Conta, persistência real e experiência de projeto:
       backend próprio em **Cloudflare Workers + D1 + Hono** (nunca
-      Supabase — decisão explícita, ver `docs/TECH_STACK.md`), cadastro
+      Supabase, decisão explícita, ver `docs/TECH_STACK.md`), cadastro
       com senha temporária por e-mail e troca obrigatória no primeiro
       acesso, sessão via cookie `HttpOnly`, projetos isolados por
       usuário, persistência remota com autosave e estados discretos,
       migração aditiva localStorage → D1, z-order consolidado, áreas
       sempre como camada de fundo, edição inline do nome de um nó de
       Fluxo direto no canvas (sem `window.prompt`), conexões de Fluxo
-      como curvas com roteamento direcional básico — ver
+      como curvas com roteamento direcional básico, ver
       `docs/DEPLOYMENT.md` para os passos manuais de configuração da
       conta Cloudflare/Resend necessários antes de publicar em produção.
 
-- [x] Fase 10 — Versão local para uso imediato da equipe:
+- [x] Fase 10, Versão local para uso imediato da equipe:
       autenticação retirada do fluxo de navegação (entrada direta em
       `/projects`, `/editor/:layoutId` sem gate, nenhuma rota leva a
       `/login`), persistência local como backend ativo, frontend sem
@@ -185,7 +185,7 @@ npm run lint      # lint (oxlint)
       passa a ser opt-in explícito, sem fallback para `localhost:8787`)
       e `vercel.json` com fallback SPA para publicar o frontend sozinho
 
-- [x] Fase 11 — Redesign do editor (UX de produto): cabeçalho com
+- [x] Fase 11, Redesign do editor (UX de produto): cabeçalho com
       prancheta ativa ao centro e status de salvamento, biblioteca com
       busca e linhas densas (ícone técnico + função), painel direito com
       abas Propriedades/Ambiente/Métricas e estados vazios, controles
@@ -196,7 +196,7 @@ npm run lint      # lint (oxlint)
       solto, etiqueta de dimensões na seleção e camada de motion curta
       com `prefers-reduced-motion` respeitado
 
-- [x] Fase 12 — ARGUS.LLP: renomeação e posicionamento do produto (marca
+- [x] Fase 12, ARGUS.LLP: renomeação e posicionamento do produto (marca
       própria, camadas Layout → Flow → Intelligence → Simulation), sistema
       de ferramentas do editor (selecionar, mover prancheta, parede, área,
       medir, inserir objeto, com atalhos e faixa de contexto), seleção em
@@ -205,7 +205,7 @@ npm run lint      # lint (oxlint)
       Fluxo, e autenticação da aplicação por modo (local sem conta /
       multiusuário contra Worker + D1) com ownership verificado no servidor
 
-- [x] Fase 13 — Snapping avançado (extremidade, eixo e centro ao desenhar;
+- [x] Fase 13, Snapping avançado (extremidade, eixo e centro ao desenhar;
       alvos logísticos ao arrastar), Flow com metadata operacional
       (capacidade e tempo por tipo de etapa), camada de Intelligence
       determinística e explicável (regras de layout, fluxo e integração com

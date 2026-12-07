@@ -25,7 +25,7 @@ const toInvite = (i: InviteRow) => ({
 
 /**
  * Convites. Qualquer pessoa logada convida para um projeto que ela acessa; convite geral (sem
- * projeto) só o admin gera — é o que impede qualquer um de se cadastrar.
+ * projeto) só o admin gera, é o que impede qualquer um de se cadastrar.
  */
 export const inviteRoutes = new Hono<{ Bindings: Env; Variables: { user: SessionUser } }>()
 
@@ -63,7 +63,7 @@ inviteRoutes.post('/:code/accept', async (c) => {
   const user = c.get('user')
   const invite = await findInvite(c.env, c.req.param('code'))
   if (!invite || invite.uses >= invite.max_uses) return c.json({ error: 'Convite inválido ou já usado.' }, 404)
-  if (!invite.project_id) return c.json({ error: 'Você já tem conta — esse convite é só para cadastro.' }, 400)
+  if (!invite.project_id) return c.json({ error: 'Você já tem conta, esse convite é só para cadastro.' }, 400)
   if (!(await findProjectForUser(c.env, invite.project_id, user.id))) {
     if (!(await consumeInvite(c.env, invite.code))) return c.json({ error: 'Convite inválido ou já usado.' }, 404)
     await grantProjectAccess(c.env, invite.project_id, user.id)

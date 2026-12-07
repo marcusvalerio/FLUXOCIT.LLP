@@ -51,7 +51,7 @@ authRoutes.post('/signup', async (c) => {
       '',
       `Senha temporária: ${tempPassword}`,
       '',
-      'Use essa senha para entrar pela primeira vez — você será solicitado a definir uma nova senha em seguida.',
+      'Use essa senha para entrar pela primeira vez, você será solicitado a definir uma nova senha em seguida.',
       'Se você não solicitou esta conta, ignore este e-mail.',
     ].join('\n'),
   })
@@ -74,7 +74,7 @@ authRoutes.post('/register', async (c) => {
     return c.json({ error: 'Código de convite inválido ou já usado.' }, 400)
   }
   if (await findUserByEmail(c.env, email)) {
-    return c.json({ error: 'Este e-mail já tem conta. Entre com sua senha — o convite pode ser aceito depois de entrar.' }, 409)
+    return c.json({ error: 'Este e-mail já tem conta. Entre com sua senha, o convite pode ser aceito depois de entrar.' }, 409)
   }
   if (!(await consumeInvite(c.env, invite.code))) {
     return c.json({ error: 'Código de convite inválido ou já usado.' }, 400)
@@ -141,7 +141,7 @@ authRoutes.post('/change-password', async (c) => {
 
   const newHash = await hashPassword(newPassword)
   await updateUserPassword(c.env, user.id, newHash, false)
-  // Trocar a senha invalida todas as sessões (inclusive a atual) — força um login limpo com a
+  // Trocar a senha invalida todas as sessões (inclusive a atual), força um login limpo com a
   // nova senha, e uma nova sessão é emitida na sequência para não deslogar quem acabou de trocar.
   await deleteAllSessionsForUser(c.env, user.id)
   await issueSession(c, user.id)
@@ -153,7 +153,7 @@ authRoutes.post('/forgot-password', async (c) => {
   const body = await readJsonBody<{ email?: string }>(c)
   const email = body.email?.trim().toLowerCase() ?? ''
 
-  // Resposta genérica sempre — não revela se o e-mail existe (diferente do /signup, onde a
+  // Resposta genérica sempre, não revela se o e-mail existe (diferente do /signup, onde a
   // clareza da UX de "já tem conta" importa mais do que o risco de enumeração aqui).
   const genericResponse = {
     message: 'Se este e-mail estiver cadastrado, enviaremos instruções de recuperação em instantes.',
@@ -168,14 +168,14 @@ authRoutes.post('/forgot-password', async (c) => {
   const resetUrl = `${c.env.FRONTEND_ORIGIN}/reset-password?token=${token}`
   await getEmailSender(c.env).send({
     to: user.email,
-    subject: 'Redefinição de senha — ARGUS.LLP',
+    subject: 'Redefinição de senha, ARGUS.LLP',
     text: [
       'Recebemos um pedido para redefinir sua senha no ARGUS.LLP.',
       '',
       `Acesse o link abaixo para escolher uma nova senha (válido por 1 hora):`,
       resetUrl,
       '',
-      'Se você não pediu isso, ignore este e-mail — sua senha continua a mesma.',
+      'Se você não pediu isso, ignore este e-mail, sua senha continua a mesma.',
     ].join('\n'),
   })
 

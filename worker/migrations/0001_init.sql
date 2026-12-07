@@ -1,7 +1,7 @@
--- FluxoCit — esquema inicial D1 (Fase 9)
+-- FluxoCit, esquema inicial D1 (Fase 9)
 --
 -- Um "projeto" já carrega Layout + Fluxo no mesmo registro (mesmo modelo da Fase 8, onde
--- `Layout.objects` + `Layout.flowNodes/flowConnections` pertencem ao mesmo projeto) — por isso
+-- `Layout.objects` + `Layout.flowNodes/flowConnections` pertencem ao mesmo projeto), por isso
 -- layout_objects/flow_nodes/flow_connections vivem como colunas JSON em `projects`, em vez de
 -- tabelas PROJECT_LAYOUT/PROJECT_FLOW separadas: os boards são sempre lidos/gravados por inteiro
 -- (nunca objeto a objeto), então JSON evita um custo de N escritas a cada autosave sem perder

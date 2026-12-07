@@ -1,4 +1,4 @@
-/** O subconjunto do D1 que `db.ts` usa — atendido pelo D1 (Cloudflare) e por `pgDb` (Postgres/Vercel). */
+/** O subconjunto do D1 que `db.ts` usa, atendido pelo D1 (Cloudflare) e por `pgDb` (Postgres/Vercel). */
 export interface DbStatement {
   bind(...args: unknown[]): DbStatement
   first<T = Record<string, unknown>>(): Promise<T | null>
@@ -14,7 +14,7 @@ export interface Env {
   FRONTEND_ORIGIN: string
   EMAIL_FROM_NAME: string
   EMAIL_FROM_ADDRESS: string
-  /** Optional — when unset, email sending falls back to logging (see email.ts). */
+  /** Optional, when unset, email sending falls back to logging (see email.ts). */
   RESEND_API_KEY?: string
   /** 'true' libera o cadastro aberto (/api/auth/signup). Desligado, só um admin cria contas. */
   ALLOW_PUBLIC_SIGNUP?: string
