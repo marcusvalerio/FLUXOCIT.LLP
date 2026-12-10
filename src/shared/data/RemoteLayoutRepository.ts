@@ -69,6 +69,7 @@ function toLayout(p: ApiProjectFull, userId: string): Layout {
     objects: p.objects,
     flowNodes: p.flowNodes,
     flowConnections: p.flowConnections,
+    version: p.version,
   }
 }
 
@@ -131,15 +132,11 @@ export class RemoteLayoutRepository implements LayoutRepository {
   async updateLayoutSettings(
     id: string,
     settings: Partial<Pick<Layout, 'widthM' | 'heightM'>>,
-    objects?: LayoutObject[],
+    _objects?: LayoutObject[],
   ): Promise<void> {
-    // O endpoint grava objetos + tamanho juntos. Usa os objetos do editor: buscar os do servidor
-    // apagava alterações ainda não enviadas pelo autosave.
-    const current = objects ?? (await this.getLayout(id))?.objects ?? []
-    await apiFetch(`/api/projects/${id}/layout`, {
-      method: 'PUT',
-      body: JSON.stringify({ objects: current, ...settings }),
-    })
+    // Só o tamanho: mandar a lista inteira apagava o que outra pessoa tinha acabado de colocar.
+    void _objects
+    await apiFetch(`/api/projects/${id}/changes`, { method: 'POST', body: JSON.stringify(settings) })
   }
 
   async saveFlowBoard(id: string, flowNodes: FlowNode[], flowConnections: FlowConnection[]): Promise<void> {

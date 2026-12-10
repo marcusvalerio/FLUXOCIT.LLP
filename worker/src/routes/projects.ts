@@ -14,6 +14,7 @@ import {
 } from '../db'
 import { isArrayBody, readJsonBody, readNumber, readString } from '../http'
 import { requireAuth } from '../middleware'
+import { applyOps, isEmptyOps, readOps } from '../../../src/shared/lib/listOps'
 import type { Env, ProjectRow, SessionUser } from '../types'
 
 export const projectRoutes = new Hono<{ Bindings: Env; Variables: { user: SessionUser } }>()
@@ -144,6 +145,86 @@ projectRoutes.put('/:id/layout', async (c) => {
   if ((widthM !== undefined && widthM !== before.width_m) || (heightM !== undefined && heightM !== before.height_m)) diff.env = true
   await recordActivity(c.env, id, userId, diff).catch(() => {}) // histórico nunca derruba o salvamento
   return c.body(null, 204)
+})
+
+/** Estado atual do projeto, só se mudou desde a versão que o app já tem (204 = nada novo).
+ * O editor consulta isso a cada poucos segundos para ver o que a equipe mudou. */
+projectRoutes.get('/:id/state', async (c) => {
+  const row = await findProjectForUser(c.env, c.req.param('id'), c.get('user').id)
+  if (!row) return c.json({ error: 'Projeto não encontrado.' }, 404)
+  const since = Number(c.req.query('since'))
+  if (Number.isFinite(since) && since === row.version) return c.body(null, 204)
+  return c.json(stateOf(row))
+})
+
+function stateOf(row: ProjectRow) {
+  return {
+    version: row.version,
+    widthM: row.width_m ?? undefined,
+    heightM: row.height_m ?? undefined,
+    objects: safeParse(row.layout_objects),
+    flowNodes: safeParse(row.flow_nodes),
+    flowConnections: safeParse(row.flow_connections),
+  }
+}
+
+/**
+ * Salvamento por alteração: o app manda só o que mudou (itens novos/alterados e ids apagados)
+ * e o servidor aplica sobre a versão atual. Assim duas pessoas no mesmo projeto não apagam o
+ * trabalho uma da outra. A gravação só vale se ninguém gravou no meio (versão igual); se
+ * alguém gravou, relê e aplica de novo.
+ */
+projectRoutes.post('/:id/changes', async (c) => {
+  const userId = c.get('user').id
+  const id = c.req.param('id')
+  const body = await readJsonBody<Record<string, unknown>>(c)
+  const objOps = readOps(body.objects)
+  const nodeOps = readOps(body.flowNodes)
+  const connOps = readOps(body.flowConnections)
+  const widthM = readNumber(body.widthM)
+  const heightM = readNumber(body.heightM)
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const row = await findProjectForUser(c.env, id, userId)
+    if (!row) return c.json({ error: 'Projeto não encontrado.' }, 404)
+    const beforeObjects = safeParse(row.layout_objects)
+    const objects = applyOps(beforeObjects, objOps)
+    const flowNodes = applyOps(safeParse(row.flow_nodes), nodeOps)
+    const flowConnections = applyOps(safeParse(row.flow_connections), connOps)
+    const envChanged = (widthM !== undefined && widthM !== row.width_m) || (heightM !== undefined && heightM !== row.height_m)
+    const nothing = isEmptyOps(objOps) && isEmptyOps(nodeOps) && isEmptyOps(connOps) && !envChanged
+    if (nothing) return c.json(stateOf(row))
+    const r = await c.env.DB.prepare(
+      `UPDATE projects SET layout_objects = ?1, flow_nodes = ?2, flow_connections = ?3,
+         width_m = COALESCE(?4, width_m), height_m = COALESCE(?5, height_m),
+         version = version + 1, updated_at = ?6
+       WHERE id = ?7 AND version = ?8`,
+    )
+      .bind(
+        JSON.stringify(objects),
+        JSON.stringify(flowNodes),
+        JSON.stringify(flowConnections),
+        widthM ?? null,
+        heightM ?? null,
+        new Date().toISOString(),
+        id,
+        row.version,
+      )
+      .run()
+    if ((r.meta.changes ?? 0) === 0) continue // alguém gravou no meio: relê e aplica de novo
+    const diff = diffObjects(beforeObjects, objects)
+    if (envChanged) diff.env = true
+    if (!isEmptyOps(nodeOps) || !isEmptyOps(connOps)) diff.flow = true
+    await recordActivity(c.env, id, userId, diff).catch(() => {})
+    return c.json({
+      version: row.version + 1,
+      widthM: widthM ?? row.width_m ?? undefined,
+      heightM: heightM ?? row.height_m ?? undefined,
+      objects,
+      flowNodes,
+      flowConnections,
+    })
+  }
+  return c.json({ error: 'Muitas gravações ao mesmo tempo. Tente de novo.' }, 409)
 })
 
 projectRoutes.put('/:id/flow', async (c) => {

@@ -94,6 +94,8 @@ export interface Layout {
   heightM?: number
   createdAt: string
   updatedAt: string
+  /** Versão no servidor (modo conta); base da sincronização entre pessoas da equipe. */
+  version?: number
   objects: LayoutObject[]
   /** Fluxo board data, belongs to the same project as `objects` (Layout), see docs/ARCHITECTURE.md
    * § Fluxo. Optional/absent on layouts saved before this field existed. */

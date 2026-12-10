@@ -48,6 +48,7 @@ import { printPlan } from './export/printPlan'
 import { getTool, toolForShortcut } from './tools/toolRegistry'
 import { isRemoteRepositoryActive, layoutRepository } from '../../shared/data/repository'
 import { clearDraft, draftIsNewer, readDraft, sendOnExit, writeDraft } from '../../shared/data/unsavedDraft'
+import { pullChanges, pushChanges, pushOnExit, startSync, stopSync, syncActive, type ProjectData } from '../../shared/data/projectSync'
 import { findStorageOverlaps, getBoundsStatus } from '../../shared/lib/spatialRules'
 import { Button } from '../../shared/ui/Button'
 import { IconButton } from '../../shared/ui/IconButton'
@@ -113,6 +114,14 @@ function PanelHeader({ title, children }: { title: string; children?: ReactNode 
       {children}
     </div>
   )
+}
+
+function readEditor(): ProjectData {
+  const s = useEditorStore.getState()
+  return { objects: s.objects, flowNodes: s.flowNodes, flowConnections: s.flowConnections, widthM: s.envWidthM, heightM: s.envHeightM }
+}
+function writeEditor(d: ProjectData) {
+  useEditorStore.getState().applyRemote(d)
 }
 
 export function EditorPage() {
@@ -242,9 +251,21 @@ export function EditorPage() {
         // Modo conta: se a última sessão fechou com alterações ainda não confirmadas pelo
         // servidor, o rascunho de segurança traz de volta (e o autosave abaixo as envia).
         const draft = isRemoteRepositoryActive() ? readDraft(layoutId) : null
+        if (isRemoteRepositoryActive() && layout.version !== undefined) {
+          startSync(layoutId, {
+            version: layout.version,
+            objects: layout.objects,
+            flowNodes: layout.flowNodes ?? [],
+            flowConnections: layout.flowConnections ?? [],
+            widthM: layout.widthM,
+            heightM: layout.heightM,
+          })
+        }
         if (draft && draftIsNewer(draft, layout.updatedAt)) {
           loadLayout({ ...layout, objects: draft.objects, flowNodes: draft.flowNodes, flowConnections: draft.flowConnections })
           setRecoveredDraft(true)
+          // Rascunho antigo: só acrescenta/atualiza, nunca apaga o que a equipe pôs depois.
+          draftPushRef.current = true
         } else {
           if (draft) clearDraft(layoutId)
           loadLayout(layout)
@@ -255,6 +276,7 @@ export function EditorPage() {
     load()
     return () => {
       cancelled = true
+      if (layoutId) stopSync(layoutId)
     }
   }, [layoutId, loadLayout])
 
@@ -280,7 +302,8 @@ export function EditorPage() {
       const st = useEditorStore.getState()
       const data = { objects: st.objects, flowNodes: st.flowNodes, flowConnections: st.flowConnections }
       writeDraft(id, data)
-      sendOnExit(id, data)
+      if (syncActive(id)) pushOnExit(id, { ...data, widthM: st.envWidthM, heightM: st.envHeightM })
+      else sendOnExit(id, data)
     }
     function onBeforeUnload(e: BeforeUnloadEvent) {
       if (!pending()) return
@@ -319,6 +342,28 @@ export function EditorPage() {
     return () => clearTimeout(timer)
   }, [saveStatus])
 
+  // Modo conta com equipe: envia só o que esta tela mudou e puxa o que os outros mudaram.
+  const draftPushRef = useRef(false)
+  async function pushNow(id: string) {
+    await pushChanges(id, readEditor, writeEditor, { keepRemovals: !draftPushRef.current })
+    draftPushRef.current = false
+  }
+  useEffect(() => {
+    if (loading || !layoutId2) return
+    const id = layoutId2
+    function tick() {
+      if (document.visibilityState !== 'visible' || !syncActive(id)) return
+      if (useEditorStore.getState().saveStatus === 'saving') return
+      void pullChanges(id, readEditor, writeEditor).catch(() => {})
+    }
+    const timer = window.setInterval(tick, 4000)
+    window.addEventListener('focus', tick)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', tick)
+    }
+  }, [loading, layoutId2])
+
   // Autosave (debounced) on every committed change (undo history entry) after the initial load,
   // not on every live-drag frame, which changes `objects` without touching history.
   useEffect(() => {
@@ -326,7 +371,8 @@ export function EditorPage() {
     setSaveStatus('saving')
     const timer = setTimeout(async () => {
       try {
-        await layoutRepository.saveLayoutObjects(layoutId2, useEditorStore.getState().objects)
+        if (syncActive(layoutId2)) await pushNow(layoutId2)
+        else await layoutRepository.saveLayoutObjects(layoutId2, useEditorStore.getState().objects)
         setSaveStatus('saved')
       } catch {
         setSaveStatus('error')
@@ -345,7 +391,8 @@ export function EditorPage() {
     const timer = setTimeout(async () => {
       try {
         const state = useEditorStore.getState()
-        await layoutRepository.saveFlowBoard(layoutId2, state.flowNodes, state.flowConnections)
+        if (syncActive(layoutId2)) await pushNow(layoutId2)
+        else await layoutRepository.saveFlowBoard(layoutId2, state.flowNodes, state.flowConnections)
         setSaveStatus('saved')
       } catch {
         setSaveStatus('error')
@@ -362,8 +409,13 @@ export function EditorPage() {
     setSaveStatus('saving')
     try {
       const state = useEditorStore.getState()
-      await layoutRepository.saveLayoutObjects(layoutId2, state.objects)
-      await layoutRepository.saveFlowBoard(layoutId2, state.flowNodes, state.flowConnections)
+      if (syncActive(layoutId2)) {
+        await pushNow(layoutId2)
+        await pullChanges(layoutId2, readEditor, writeEditor)
+      } else {
+        await layoutRepository.saveLayoutObjects(layoutId2, state.objects)
+        await layoutRepository.saveFlowBoard(layoutId2, state.flowNodes, state.flowConnections)
+      }
       setSaveStatus('saved')
       setJustSaved(true)
       window.setTimeout(() => setJustSaved(false), 1600)

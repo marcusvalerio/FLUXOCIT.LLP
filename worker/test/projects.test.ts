@@ -330,3 +330,21 @@ describe('endurecimento: entradas inválidas e sessões', () => {
     expect(res.status).toBe(401)
   })
 })
+
+describe('salvamento por alteração (/changes)', () => {
+  it('duas gravações com a mesma base não apagam uma à outra', async () => {
+    const { cookie } = await signupAndLogin('equipe@example.com')
+    const created = await (await api('/api/projects', { method: 'POST', cookie, body: JSON.stringify({ name: 'CD' }) })).json<{ project: { id: string } }>()
+    const id = created.project.id
+    const post = (body: unknown) => api(`/api/projects/${id}/changes`, { method: 'POST', cookie, body: JSON.stringify(body) })
+    expect((await post({ objects: { upsert: [{ id: 'a', v: 1 }], remove: [] } })).status).toBe(200)
+    // Ana acrescenta x; Rafa, com a tela antiga, só edita a
+    await post({ objects: { upsert: [{ id: 'x', v: 1 }], remove: [] } })
+    const res = await post({ objects: { upsert: [{ id: 'a', v: 2 }], remove: [] } })
+    const state = await res.json<{ objects: { id: string; v: number }[]; version: number }>()
+    expect(state.objects).toEqual([{ id: 'a', v: 2 }, { id: 'x', v: 1 }])
+    // /state só responde quando há versão nova
+    expect((await api(`/api/projects/${id}/state?since=${state.version}`, { cookie })).status).toBe(204)
+    expect((await api(`/api/projects/${id}/state?since=1`, { cookie })).status).toBe(200)
+  })
+})

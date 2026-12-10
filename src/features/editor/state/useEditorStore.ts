@@ -86,6 +86,9 @@ interface EditorState {
   pendingConnectionFromId: string | null
 
   loadLayout: (layout: Layout) => void
+  /** Troca o conteúdo pelo que veio do servidor (mudanças da equipe), sem mexer no desfazer e
+   * sem disparar o salvamento automático. */
+  applyRemote: (data: { objects: LayoutObject[]; flowNodes: FlowNode[]; flowConnections: FlowConnection[]; widthM?: number; heightM?: number }) => void
   setEnvironmentSize: (widthM: number, heightM: number) => void
   addObject: (objectType: ObjectTypeKey, worldXCm: number, worldYCm: number) => void
   /** Cria um objeto com geometria explícita (ferramentas Parede/Área), mesma entrada de
@@ -238,6 +241,21 @@ export const useEditorStore = create<EditorState>((rawSet, get) => {
       selectedFlowNodeId: null,
       selectedFlowConnectionId: null,
       pendingConnectionFromId: null,
+    }),
+
+  applyRemote: (data) =>
+    set((s) => {
+      const ids = new Set(data.objects.map((o) => o.id))
+      const nodeIds = new Set(data.flowNodes.map((n) => n.id))
+      return {
+        objects: data.objects,
+        flowNodes: data.flowNodes,
+        flowConnections: data.flowConnections,
+        selectedIds: s.selectedIds.filter((id) => ids.has(id)),
+        selectedFlowNodeId: s.selectedFlowNodeId && nodeIds.has(s.selectedFlowNodeId) ? s.selectedFlowNodeId : null,
+        ...(data.widthM && data.widthM > 0 ? { envWidthM: data.widthM } : {}),
+        ...(data.heightM && data.heightM > 0 ? { envHeightM: data.heightM } : {}),
+      }
     }),
 
   setEnvironmentSize: (widthM, heightM) =>
