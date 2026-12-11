@@ -356,7 +356,7 @@ export function EditorPage() {
       if (useEditorStore.getState().saveStatus === 'saving') return
       void pullChanges(id, readEditor, writeEditor).catch(() => {})
     }
-    const timer = window.setInterval(tick, 4000)
+    const timer = window.setInterval(tick, 20000)
     window.addEventListener('focus', tick)
     return () => {
       window.clearInterval(timer)

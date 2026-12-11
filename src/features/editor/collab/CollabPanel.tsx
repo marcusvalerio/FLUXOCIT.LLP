@@ -32,7 +32,7 @@ interface Message {
   at: string
 }
 
-const POLL_MS = 8000
+const POLL_MS = 30000
 const who = (email: string) => email.split('@')[0]
 
 function label(o: ObjRef): string {
