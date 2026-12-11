@@ -1,0 +1,13 @@
+name = "argus"
+main = "index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Os arquivos do dist/ entram no bundle como dados (ver static.gen.ts, gerado no deploy).
+[[rules]]
+type = "Data"
+globs = ["**/*.bin"]
+fallthrough = false
+
+# Secret (wrangler secret put DATABASE_URL): string de conexão da Neon.
